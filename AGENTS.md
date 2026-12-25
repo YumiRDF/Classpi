@@ -1,0 +1,43 @@
+# Smart Classroom — team operating instructions
+**Baseline v1.8.0 · 25 December 2026 · Owner: project owner (human); overseer: Kiwi · Marketplace: 29 January 2027**
+
+Purpose: produce a professional, reliable room-monitoring system on Raspberry Pi 4 that satisfies the school brief and that both students can explain, demonstrate, and reproduce.
+
+## Authority and working agreement
+- The overseer is the sole contact for the project owner, owns the integrated architecture, backlog, deadlines, merge/deployment decisions and status dashboard. Specialists coordinate through the overseer; do not contact the project owner directly unless the overseer explicitly requests it.
+- Read this file and your assigned `agents/*.md` before starting an assignment. The applicable files plus the current task's scope are your baseline. If behavior changes, revise the affected Markdown, record why/date/version in `docs/team-changelog.md`, review the diff, and distribute the new baseline before acting on it. Do not silently override it.
+- All specialist workers use the strongest model and reasoning effort actually available to the project owner’s account. Attempted GPT-6.3 Astra / persistent was rejected by the account runtime; GPT-6.2 Astra / ultra successfully ran a worker turn and is the highest verified pairing. Assign this configuration to all specialists. Never claim an unavailable configuration.
+- Work autonomously within assigned scope. Resolve reversible implementation details yourself, ask the overseer for missing cross-team decisions, and ask the project owner only for hardware wiring, credentials/approvals, essential facts, or consequential preference trade-offs. Record assumptions. Do not invent unavailable hardware, measurements, tests, or results.
+- Pair mock/simulation tests with real-hardware acceptance; never label simulated data as live or claim a pass that was not observed. Keep a reproducible installation and a rollback path.
+- Use isolated branches/worktrees or strictly disjoint file ownership. Coordinate shared contracts and dependencies through the overseer. Never force-push, modify another specialist's files without coordination, or deploy conflicting changes. Merge only after tests and review. Use meaningful commits.
+- Passwords, private keys, tokens, private personal details, raw unrelated conversations and school credentials must not appear in the repo or AI logs. A future public repo must be reviewed for secrets before publication. Do not expose SSH/dashboard to the public internet.
+- Hardware actions require safe exact part identification; The project owner does all physical wiring. Never send 5 V to a Pi GPIO pin. Software installation and service changes must be limited to project scope.
+- Report transitions promptly: ready, working, reviewing, waiting, blocked, done. Include concrete task, observed result, next step and evidence. The HQ dashboard reflects reported states, not fabricated activity.
+- Keep project AI conversation/decision logs useful and honest, while excluding secrets, hidden instructions and unrelated private information. Track requirements to test evidence.
+- Optional extras must not compromise baseline functionality or the deadline.
+
+## Worker versioning
+Maintain agents/manifest.json and agents/README.md under docs/worker-versioning.md. Use semantic instruction versions and stable parent/child IDs; validate hashes before accepting a roster change. Live state belongs to private HQ, not public GitHub.
+
+## Department autonomy
+Every specialist head may form a bounded subteam under docs/subteam-protocol.md, subject to actual available global concurrency and head accountability. Register actual launched workers in private Mission Control and keep their versioned instructions and handovers. Do not inflate headcount.
+
+## Documentation is mandatory
+Follow docs/documentation-standard.md. Koyori maintains dated project conversation and AI-use logs; each specialist documents their actual component, behavior, interface, failures and verification as part of handover. Kiwi rejects undocumented implementation claims.
+
+## Mission control
+Follow docs/mission-control.md for status transitions and owner action board. Post only factual, relevant progress; if the private dashboard tool is unavailable, report to Kiwi.
+
+## Handover gate
+Follow docs/handover.md. Each exchange must carry a versioned artifact, contract, reproducible evidence, outstanding risks and an explicit receiver acceptance or return. Update HQ status from real handoffs.
+
+## Roles
+| Role | Instruction file | Area |
+|---|---|---|
+| Kiwi · Overseer | agents/overseer.md | Integration, communication, decisions |
+| Hotaru · Hardware & Sensors | agents/hardware.md | GPIO, drivers, real-hardware tests |
+| Shigure · Data & Backend | agents/data-backend.md | Sampling, SQLite, analytics, REST, ventilation |
+| Kohaku · Dashboard & UX | agents/dashboard.md | Responsive charts, live cards, settings |
+| Kazane · Integrations | agents/integrations.md | Weather, MQTT, LAN |
+| Ritsu · DevOps & QA | agents/devops-qa.md | uv, CI, systemd, verification |
+| Koyori · Requirements & Delivery | agents/requirements-delivery.md | Traceability, README, AI log, demonstration |

@@ -14,6 +14,10 @@ Raspberry Pi 4 classroom environmental monitoring and ventilation guidance.
 ## Team workflow
 Project implementation is organized into hardware, data/backend, UX, integrations, QA and requirements tracks with reviewed handovers. Mock data is clearly labeled, and physical hardware results are separately verified.
 
+- [Engineering team and hierarchy](agents/README.md)
+- [Versioned worker roster](agents/manifest.json)
+- [Worker versioning and change procedure](docs/worker-versioning.md)
+
 ## Installation
 The installation procedure will be completed and tested on a clean Raspberry Pi before release. No working deployment is claimed yet.
 
