@@ -6,40 +6,36 @@ Hi! Hier ist der aktuelle Stand unseres Smart-Classroom-Projekts, damit du schne
 
 ## Was bauen wir?
 
-Unser Raspberry Pi 4 soll das Raumklima überwachen. Zwei Sensoren (DHT22 und BME280) liefern unabhängig voneinander Temperatur und Luftfeuchtigkeit. Der BME280 misst zusätzlich den Luftdruck. Die Messwerte sollen auf einer Webseite am Handy oder PC zu sehen sein, gespeichert und als Diagramme ausgewertet werden. Eine LED-Ampel soll uns zeigen, wann Lüften sinnvoll ist. Dazu kommen Wetterdaten von Open-Meteo und das Senden der rohen Messwerte an den MQTT-Server der Schule.
+Unser Raspberry Pi 4 soll das Raumklima überwachen. DHT22 und BME280 liefern unabhängig voneinander Temperatur und Luftfeuchtigkeit; der BME280 zusätzlich den Luftdruck. Auf einer Webseite am Handy oder PC sollen Messwerte, Diagramme und Lüftungsempfehlung sichtbar sein. Die LED-Ampel soll die Empfehlung anzeigen. Wetterinformationen und die Übertragung der rohen Messwerte an den Schulserver gehören ebenfalls dazu.
 
-## Was ist schon fertig?
+## Was funktioniert schon?
 
-Wir haben einen **lauffähigen Software-Prototyp mit simulierten Messwerten** entwickelt:
+**Der Software-Prototyp wurde jetzt auf unserem echten Raspberry Pi installiert und gestartet – im Simulationsmodus.**
 
-- Der Programmcode für den Pi läuft bisher auf einem Testrechner, liest dort zwei getrennte virtuelle Sensoren aus und speichert die Werte in einer kleinen Datenbank (SQLite).
-- Die Webseite kann Messwerte, Historie, Statistiken und eine Lüftungsempfehlung anzeigen. Temperatur- und Luftfeuchtigkeitsgrenzen sind im autorisierten Testbetrieb einstellbar.
-- Eine simulierte LED-Ampel erhält dieselbe Empfehlung wie die Webseite. Fehlende Messwerte werden nicht erfunden, sondern als Fehler oder fehlend markiert.
-- Wetter- und MQTT-Module sind programmiert und mit kontrollierten Testdaten geprüft. Im normalen Simulationsbetrieb senden sie **keine** Daten an externe Dienste.
+- Der geprüfte Projektcode wurde direkt aus dem öffentlichen GitHub-Repository geladen. Das Installationsskript installierte die festgelegten Python-Abhängigkeiten; kein Betriebssystem wurde neu installiert oder aktualisiert.
+- Ein Windows-PC hat die Webseite über das lokale Netzwerk erreicht. In Chrome haben wir die Übersicht mit dem klaren MOCK-Hinweis, zwei getrennten simulierten Sensoren, Diagramm und Statusanzeigen sowie die Historie mit Statistik und die schreibgeschützten Einstellungen gesehen.
+- Die gespeicherten **simulierten** Werte blieben beim Stoppen und Neustarten des Programms erhalten; neue Werte kamen hinzu.
+- Zuvor bestanden im Cloud-Testsystem 73 Python-Tests plus 24 Untertests auf zwei Python-Versionen und 6 JavaScript-Logiktests.
 
-Der Code wurde überprüft: **73 Python-Tests und 24 Untertests bestanden auf zwei Python-Versionen; zusätzlich 6 JavaScript-Logiktests.** Ein echter lokaler Programmstart, API-Aufrufe, das Stoppen und Neustarten sowie der Erhalt der simulierten Daten und Einstellungen wurden getestet. Das ist ein wichtiger Fortschritt, aber noch kein Test mit echten Sensoren am Raspberry Pi.
+Das bedeutet: Webseite, Datenbank und Software laufen bereits zusammen auf einem echten Pi. **Die angezeigten Messwerte und LED-Befehle sind noch simuliert.** Es wurden keine echten Temperaturen gemessen und keine physische Lampe geschaltet.
 
-## Was ist noch nicht fertig?
+## Was ist noch zu tun?
 
-- Die echten DHT22- und BME280-Sensoren müssen sicher angeschlossen und getestet werden. Laut Produktanzeige ist die bestellte Ampel ein GERUI-Modul (3,3–5 V; Rot/Gelb je 13 mA, Grün 25 mA). Die tatsächliche Pinbelegung und Polung sind noch nicht geklärt. Die Ampel darf wegen der angegebenen Ströme nicht direkt an Pi-GPIO-Pins angeschlossen werden; ein geeigneter Treiber ist vorgesehen. **Bitte noch nichts anschließen.**
-- Zusätzlich ist ein ARCeli-Modul mit ENS160+AHT21 bestellt. Es liefert einen geschätzten eCO₂-Wert (keine direkte CO₂-Messung), Informationen zu flüchtigen organischen Verbindungen (TVOC) sowie Temperatur und Luftfeuchtigkeit. Es ist optional und noch nicht integriert oder an echter Hardware getestet.
-- Die Webseite muss noch in echten Browsern auf dem Handy und PC getestet werden. Bisher waren die Browser-Tests durch einen fehlenden Browser blockiert; funktionierende Programmlogik beweist noch nicht, dass die Darstellung auf jedem Gerät passt.
-- Der Pi muss noch ohne Bildschirm im Dauerbetrieb getestet werden, einschließlich Neustart, Zugriff im lokalen Netzwerk und Wartung über SSH.
-- Gruppe **04** ist bestätigt. Die genaue MQTT-Serveradresse und der Topic-Präfix der Schule fehlen noch. Deshalb senden wir noch keine echten Daten an den Schulserver.
-- Die fertige Installation, eine reale Vorführung und die Abgabe samt KI-Dokumentation stehen noch aus.
+- Die echten DHT22- und BME280-Sensoren müssen sicher angeschlossen und geprüft werden. Die GERUI-Ampel darf nicht direkt an GPIO-Pins angeschlossen werden; genaue Pinbelegung, Polung und separater Treiber werden noch geprüft. **Bitte noch nichts anschließen.**
+- Zusätzlich ist ein ARCeli-Modul mit ENS160+AHT21 vorgesehen. Es liefert geschätztes eCO₂ (keine direkte CO₂-Messung), TVOC sowie Temperatur und Luftfeuchtigkeit. Es ist optional und noch nicht integriert oder an echter Hardware getestet.
+- Wir müssen die Handyansicht noch tatsächlich testen. Der Desktop-Browser-Test ist bestanden; eine vollständige Browserprüfung und Nutzung im Schulnetz stehen aus.
+- Der Pi soll später ohne Bildschirm automatisch starten. Dauerbetrieb, systemd, Neustart des gesamten Pi und Wartung der installierten Dienstversion sind noch nicht getestet.
+- Gruppe **04** ist bestätigt; die Serverdetails/der genaue Topic-Präfix der Schule und Wetterkonfiguration fehlen. Noch keine echten Wetter- oder MQTT-Daten abgerufen/gesendet.
+- Dein frisch eingerichteter Pi ist separat zu testen. Auch die Präsentation und endgültige Abgabe stehen noch aus.
 
 ## Welches Betriebssystem verwenden wir?
 
-Unser bisheriger Pi hat bereits **Raspberry Pi OS 64 Bit (Debian 13 Trixie)**. Wir behalten dieses System und stellen den Betrieb ohne Bildschirm später kontrolliert um. Für einen frisch eingerichteten zweiten Pi empfehlen wir **Raspberry Pi OS Lite 64 Bit**, da für die Webseite keine lokale Desktop-Oberfläche nötig ist.
-
-Du brauchst keine Kopie unseres gesamten Raspberry-Pi-Datenträgers und keine fremden Passwörter. Du bekommst den Projektcode aus GitHub und eine einfache Anleitung mit einem Setup-Skript, das die benötigten Projektbestandteile installiert. So kannst du deinen eigenen Pi mit deinem eigenen Benutzerkonto sicher verwenden. Der aktuelle Stand ist noch der Simulationsprototyp. Die Installations- und Startskripte wurden im Cloud-Testsystem geprüft; die Installation auf einem echten zweiten Raspberry Pi steht noch aus.
+Unser Pi hat Raspberry Pi OS 64 Bit (Debian 13 Trixie). Dieses System behalten wir. Auf einem neuen Pi empfehlen wir Raspberry Pi OS Lite 64 Bit (Trixie), ohne Desktop-Oberfläche. Der getestete bisherige Pi hat noch seine grafische Boot-Konfiguration; echte Headless-Verifikation steht aus.
 
 ## Wie kannst du einsteigen?
 
-**GitHub:** [ClassPi – gemeinsamer Projektordner](https://github.com/YumiRDF/Classpi). Der vollständige, im Simulationsbetrieb geprüfte Prototyp und die Setup-Skripte werden in Kürze dort freigegeben. Warte bitte auf unsere Bestätigung, bevor du mit der Installation beginnst.
+**GitHub:** [ClassPi – Projektcode und Dokumentation](https://github.com/YumiRDF/Classpi). Der geprüfte Mock-Prototyp ist öffentlich verfügbar. Die [deutschsprachige Installationsanleitung](installation-de.md) enthält den kurzen Vier-Befehle-Start und die Vorbereitung für deinen eigenen Pi. Bitte verwende nur den getesteten bzw. gemeinsam freigegebenen Stand.
 
-Die ausführliche technische Erklärung befindet sich im Projekt unter `docs/technical-guide.md`. Sie beschreibt die Sensoren, die Datenbank, die Lüftungsregeln, die Webseite und die Netzwerkverbindungen. Die [deutschsprachige Schritt-für-Schritt-Installationsanleitung](installation-de.md) erklärt den kurzen Vier-Befehle-Start und alle Vorbereitungsschritte. Die Skripte sind geprüft, der echte Pi-Installationslauf steht aber noch aus; bitte erst nach Freigabe ausführen.
+Du brauchst keine Kopie unseres Datenträgers und keine fremden Passwörter. Mit GitHub-Quellcode und Skripten richtest du ClassPi unter deinem eigenen Konto ein. Das wurde bereits auf unserem bestehenden Pi geprüft; dein eigener Pi mit frischer Lite-Installation ist der nächste separate Test. Die [technische Erklärung](technical-guide.md) hilft dir zu verstehen, wie Sensoren, Datenbank, Lüftungsregeln, Webseite und Netzwerk zusammenarbeiten.
 
-Nächste Schritte: den zweiten Pi einrichten, den Simulationsbetrieb nach Anleitung ausprobieren, echte Hardware mit geprüfter Verkabelung testen, die Webseite am Handy/PC prüfen, Schulserver konfigurieren und die gemeinsame Präsentation vorbereiten.
-
-Die KI hilft uns beim Programmieren, Testen und Dokumentieren. Wir entscheiden, was gebaut wird, führen die Arbeiten an der Hardware durch und müssen beide erklären können, wie das fertige System funktioniert.
+Wir richten deinen Simulationsbetrieb gemeinsam ein, klären dann die sichere Hardware-Verkabelung und arbeiten die echten Mess- und Netzwerktests ab. KI hilft uns beim Programmieren, Testen und Dokumentieren. Wir entscheiden, arbeiten an der Hardware und müssen beide erklären können, wie das System funktioniert.

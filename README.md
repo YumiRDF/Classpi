@@ -2,7 +2,7 @@
 
 Raspberry Pi 4 classroom environmental monitoring and ventilation guidance, built by a student-led AI-assisted team.
 
-**Development status (25 December 2026): runnable local mock prototype, package v0.1.0. Not a classroom release.** The accepted source contains simulated independent sensors, SQLite history and analytics, one ventilation policy, simulated traffic-light commands, a local dashboard, settings and isolated weather/MQTT components. The default application deliberately refuses live mode; it does not read actual hardware or contact the school broker. See the [requirements and evidence matrix](docs/requirements-matrix.md).
+**Development status (25 December 2026): mock prototype v0.1.0 installed and run on an actual ARM64 Raspberry Pi; desktop Chrome verified on the local network. Not a physical classroom release.** The accepted source contains simulated independent sensors, SQLite history and analytics, one ventilation policy, simulated traffic-light commands, a local dashboard, settings and isolated weather/MQTT components. The default application deliberately refuses live mode; it does not read actual hardware or contact the school broker. See the [requirements and evidence matrix](docs/requirements-matrix.md).
 
 ## What works in the mock prototype
 
@@ -12,9 +12,24 @@ Raspberry Pi 4 classroom environmental monitoring and ventilation guidance, buil
 - Weather and raw MQTT parsing/publishing/cache/queue behavior under controlled fixtures; normal mock operation has weather unconfigured and MQTT disabled.
 - Reproducible locked Python environment, foreground service, tests and a reviewed mock-only systemd deployment scaffold.
 
-Physical sensors, wiring and actual indicator colors; real browser layout and phone/PC LAN; fresh Pi installation/headless service operation; authorized real weather and school MQTT all remain unverified.
+The actual Pi mock installation, read-only local-network access from a Windows desktop, rendered Chrome views and simulated history retention after process restart are observed. Physical sensors, wiring and actual indicator colors; mobile/full browser testing; independent fresh partner Lite install, systemd/headless boot; authorized real weather and school MQTT remain unverified.
 
-## Quick start — local mock only
+## Quick start on a Raspberry Pi — mock only
+
+Tested public source candidate: `addfe05b8054071399bdb188b19f40a9a333e1b2`. On an approved Pi running Raspberry Pi OS Trixie 64-bit with system Python 3.13, Git and a permitted private LAN, use the reviewed public source:
+
+```sh
+git clone https://github.com/YumiRDF/Classpi.git
+cd Classpi
+bash scripts/install-pi.sh
+bash scripts/start-pi.sh --lan
+```
+
+Open the URL printed by the start script from another device on that approved LAN. The app is read-only MOCK; stop it with Ctrl+C. Both scripts support `--dry-run` for prechecks. Check the cloned commit against the approved candidate before treating those observations as applicable; changed inputs need rechecking. If Git or the required bootstrap packages are missing, or for a fresh Lite Pi, follow the [German beginner guide](docs/installation-de.md) and [deployment procedure](deploy/README.md).
+
+The four main commands passed on the existing ARM64 Pi, with pinned uv 0.13.15 and locked production dependencies, no OS upgrade. One Windows desktop using Chrome rendered Overview, History and Settings. The application still refuses live sensor mode. See [actual Pi mock evidence](docs/evidence/2026-12-25-pi-mock-install.md) for what was and was not verified. The partner's fresh Lite Pi has not yet been independently tested.
+
+## Development quick start — local mock only
 
 These commands are for a reviewed full source checkout on a Linux/POSIX development machine. Use Python **3.12 or 3.13** and uv. Python 3.12.16 and 3.13.5 were both tested in the cloud on x86_64; that is not ARM64/Pi installation proof.
 
@@ -64,29 +79,29 @@ python3 scripts/validate_roster.py
 
 Node is needed only for frontend development tests, not runtime. The optional [browser smoke harness](docs/components/dashboard.md) requires an approved installed Playwright/Chromium environment; no browser download or workaround is part of these instructions.
 
-**Observed checkpoint:** Ritsu verified the application inputs at local candidate `37524668aafd6c8664e55bf0a4e99eacdb7491f4`. Locked Python: 73 tests and 24 subtests passed on each cloud interpreter (one TestClient deprecation warning); Node logic: 6/6 passed; local HTTP/entrypoint, isolated process/restart/retained SQLite history/settings and global lint/format passed at the recorded check. Later changes require rechecking affected gates. Actual rendered desktop/mobile browser tests were blocked before assertions by unavailable Chromium; an authorized pinned temporary browser download was denied. No viewport, real Pi/live sensor, physical LED, classroom LAN, external broker or hosted-CI acceptance is claimed. See [deployment verification evidence](docs/components/deployment.md).
+**Observed checkpoint:** Ritsu verified the application inputs at local candidate `37524668aafd6c8664e55bf0a4e99eacdb7491f4`. Locked Python: 73 tests and 24 subtests passed on each cloud interpreter (one TestClient deprecation warning); Node logic: 6/6 passed; local HTTP/entrypoint, isolated process/restart/retained SQLite history/settings and global lint/format passed at the recorded check. Later changes require rechecking affected gates. At that cloud checkpoint, rendered browser tests were blocked before assertions by unavailable Chromium; an authorized pinned temporary browser download was denied. The separate later actual Pi/Windows Chrome desktop observation described above supersedes the general desktop-availability blocker only, not the missed cloud/browser assertions or mobile coverage. No live sensor, physical LED, mobile, headless systemd, external broker or hosted-CI acceptance is claimed. See [deployment verification evidence](docs/components/deployment.md).
 
-## Raspberry Pi installation — staged, not yet validated on a fresh Pi
+## Raspberry Pi installation — existing Pi passed in mock; fresh partner Pi pending
 
-The actual target has Raspberry Pi OS 64-bit, Debian 13.8 (Trixie), ARM64 and Python 3.13.5, with graphical boot configuration. uv was absent at the read-only platform inspection. The owner agreed to retain that installation; do **not** reimage the existing device or switch boot targets merely to try the mock.
+The actual target has Raspberry Pi OS 64-bit, Debian 13.8 (Trixie), ARM64 and Python 3.13.5, with graphical boot configuration. uv was absent at the original inspection; the reviewed project installer later installed pinned uv and the locked private project environment on this Pi. Retain the existing OS; do **not** reimage or switch boot targets merely to try the mock.
 
-For a separate fresh-device test, use **Raspberry Pi OS Lite 64-bit** ([official getting-started guide](https://www.raspberrypi.com/documentation/computers/getting-started.html)) and a reviewed local-network SSH/recovery path. Before any installation:
+For a separate fresh-device test, use **Raspberry Pi OS Lite 64-bit** ([official getting-started guide](https://www.raspberrypi.com/documentation/computers/getting-started.html)) and a reviewed local-network SSH/recovery path. For a separate fresh-device attempt, follow the reviewed script and verify:
 
 - Identify all sensor and traffic-light module variants, power/logic/pin labels and electrical compatibility. Follow the [sensor component](docs/components/sensors.md) and [traffic-light identification gate](docs/hardware/traffic-light.md); the project owner wires the hardware only after review, unpowered. Never feed 5 V into Pi GPIO signals.
-- Read-only check the target OS/architecture, Python, uv and current boot target. Verify supported Python and approve a compatible uv release before installing it; [uv installation guidance](https://docs.astral.sh/uv/getting-started/installation/) is the upstream reference. No Pi package installation is claimed yet.
+- Read-only check the target OS/architecture, Python, uv and current boot target. Verify supported Python and approve a compatible uv release before installing it; [uv installation guidance](https://docs.astral.sh/uv/getting-started/installation/) is the upstream reference. Actual existing-Pi project installation is verified; independent fresh partner setup and APT bootstrap path are pending.
 - Use the exact reviewed candidate and a clean source checkout. With the verified supported Python executable available, follow [the deployment scaffold](deploy/README.md). For the staged systemd release environment its proposed dependency command is `uv sync --locked --no-dev --python /usr/bin/python3`, only after interpreter compatibility is checked. The development test suite above uses the full dev environment.
 - Run the read-only static candidate check `bash deploy/preflight.sh .`, then reproduce the isolated mock smoke. A preflight pass is not deployment or hardware acceptance.
 
 The reviewed [mock service template](deploy/smart-classroom.service) uses a dedicated unprivileged user, loopback-only configuration, release-specific virtual environment and persistent private state. It is not yet installed on the actual Pi. Its device isolation intentionally blocks GPIO. **Do not remove the application's live-mode refusal or service device protections to obtain a demo.**
 
-After approval, the [future service lifecycle, headless transition, update and rollback procedure](deploy/README.md) defines the staged checks. A verified installed service can be inspected with `systemctl status smart-classroom --no-pager` and `journalctl -u smart-classroom --no-pager`; actual start/stop/restart/enable/reboot require reviewed deployment and recovery steps. Retain the previous release and consistent SQLite backup before updates. When LAN access is approved, verify the local hostname/IP and actual phone and PC access. Never expose SSH or the dashboard publicly or send an admin credential over shared plaintext HTTP.
+After approval, the [future service lifecycle, headless transition, update and rollback procedure](deploy/README.md) defines the staged checks. A verified installed service can be inspected with `systemctl status smart-classroom --no-pager` and `journalctl -u smart-classroom --no-pager`; actual start/stop/restart/enable/reboot require reviewed deployment and recovery steps. Retain the previous release and consistent SQLite backup before updates. The existing Pi was reached from one actual Windows desktop on the approved LAN; verify mobile and intended classroom access separately. Never expose SSH or the dashboard publicly or send an admin credential over shared plaintext HTTP.
 
 ## Documentation and traceability
 
 - [How every component works](docs/technical-guide.md): implemented mock architecture, data flow, configuration, limitations and verification.
 - Components: [sensors](docs/components/sensors.md), [backend](docs/components/backend.md), [dashboard](docs/components/dashboard.md), [integrations](docs/components/integrations.md), [deployment/QA](docs/components/deployment.md).
 - [School requirements and acceptance](docs/requirements-matrix.md) · [Test plan](docs/test-plan.md) · [Deployment procedure](deploy/README.md).
-- [Deutschsprachige Partner-Übersicht](docs/partner-briefing-de.md) · [Deutschsprachige Installationsanleitung](docs/installation-de.md) (review draft; actual Pi installation not yet verified).
+- [Deutschsprachige Partner-Übersicht](docs/partner-briefing-de.md) · [Deutschsprachige Installationsanleitung](docs/installation-de.md) (reviewed setup with actual existing-Pi mock verification; fresh partner Lite installation pending).
 - [Engineering team and hierarchy](agents/README.md) · [Versioned worker roster](agents/manifest.json) · [Worker versioning](docs/worker-versioning.md).
 - [Public AI-use summary](docs/ai-use-summary.md). Detailed conversation documentation is prepared separately for the teacher through the approved private submission route; live team activity and owner actions remain private.
 

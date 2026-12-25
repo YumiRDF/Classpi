@@ -1,19 +1,19 @@
 # ClassPi portable platform manifest (sanitized)
 
-**Version 1.0 · 25 December 2026 · Ritsu · Setup scope: mock-first**
+**Version 1.0 with actual Pi observation · 25 December 2026 · Ritsu/Kiwi · Setup scope: mock-first**
 
 A partner recreates the project from the reviewed public source repository and dependency lock, not from another person's disk or home directory. This is a specification and observed platform inventory, **not an SD-card image, exported live configuration, or verified fresh Pi installation**.
 
-| Item | Existing Pi (observed by Kiwi via read-only SSH, 18:55 CET) | Recommended fresh partner target |
+| Item | Existing Pi (initial read-only inspection and later verified mock install) | Recommended fresh partner target |
 |---|---|---|
 | Hardware/OS | Raspberry Pi, Debian GNU/Linux 13.8 Trixie; Raspberry Pi reference image 2026-12-11 / pi-gen stage4 | Raspberry Pi 4; Raspberry Pi OS Lite 64-bit, Trixie |
 | CPU/kernel | `aarch64`; dpkg `arm64` | `aarch64` / `arm64` |
 | Boot | Default `graphical.target`; Xorg installed | Headless Lite default; verify actual service/autostart separately |
 | Python | System Python 3.13.5 | System Python 3.13.x |
-| uv | Not present on observed Pi | Pinned official uv 0.13.15 ARM64, or reuse an already installed exact version |
-| Source | Reviewed project Git commit, not existing private files | Clone `https://github.com/YumiRDF/Classpi.git`, choose reviewed commit |
-| Dependencies | Cloud x86_64 locked environment checked on Python 3.12.16 and 3.13.5; not installed on Pi | `uv sync --locked --no-dev` using system Python 3.13, project-owned `.venv` |
-| Runtime | Not deployed/verified on actual Pi yet | Default mock mode, loopback HTTP 8080, no settings write token, MQTT off/unconfirmed, no location/real weather; optional explicit private-LAN read-only binding |
+| uv | Absent at initial platform inspection; pinned project-local uv 0.13.15 later installed by reviewed script | Pinned official uv 0.13.15 ARM64, or reuse an already installed exact version |
+| Source | Actual reviewed public clone `addfe05b8054071399bdb188b19f40a9a333e1b2`, not existing private files | Clone `https://github.com/YumiRDF/Classpi.git`, choose reviewed commit |
+| Dependencies | Cloud checks on Python 3.12.16 and 3.13.5; later actual ARM64 Python 3.13.5 private project venv with 19 locked production dependencies installed | `uv sync --locked --no-dev` using system Python 3.13, project-owned `.venv` |
+| Runtime | Actual existing-Pi read-only foreground MOCK LAN start, Windows desktop HTTP/Chrome and retained mock history after process restart observed | Default mock mode, loopback HTTP 8080, no settings write token, MQTT off/unconfirmed, no location/real weather; optional explicit private-LAN read-only binding |
 
 The owner approved keeping the existing 64-bit OS and later reviewing a headless target transition. Do not reflash or uninstall its graphical environment. Lite 64-bit is the recommended **separate fresh-device** target. Owner/partner provide their own user account, hostname, secure password or SSH key, Wi-Fi access and approved local network. Do not copy these values or the existing Pi disk, home directory, SSH private keys, GitHub device authorization, package-manager credentials, live SQLite state, Wi-Fi configuration, browser tokens, logs or school broker settings into the repo or partner device. No actual hostname, serial number, IP address, account name or credential belongs in this manifest.
 
@@ -25,4 +25,4 @@ The owner approved keeping the existing 64-bit OS and later reviewing a headless
 - `scripts/start-pi.sh` clears inherited app configuration and starts only mock mode with no token/MQTT. Bare invocation binds loopback; explicit `--lan` binds a locally assigned private RFC1918 Ethernet/Wi-Fi IPv4, never an internet-facing wildcard, VPN/container or guessed address. The owner chooses an approved LAN; no firewall, port-forward, network or systemd change is made. Local generated state is owner-private, marked and separate from another user's data.
 - Real sensor drivers, exact electrical wiring, a secure administrator route, authorized teacher MQTT configuration/location and Pi/headless service deployment are separate future gates.
 
-**Observed QA evidence:** official ARM64 archive checksum and expected member path verified in a temporary cloud download; ARM executable was not run. Installer and starter Bash syntax and safe target rejection checked. Cloud starter dry-run fixtures and actual isolated loopback mock startup/restart passed; no actual ARM64 package install, Pi, LAN phone/PC, service, physical hardware or fresh OS verification. See [deployment component evidence](../docs/components/deployment.md) for exact scope and results.
+**Observed QA evidence:** initial cloud ARM64 archive checksum/member verification did not execute ARM binary. Cloud Bash syntax, target rejection, dry-run fixtures, loopback mock start/restart passed. Later Kiwi verified existing-Pi ARM64 installer dry-run and actual install, with APT prerequisites already present, pinned uv archive checksum and 19 locked production dependencies, no OS upgrade; foreground LAN mock state was accessed in actual Windows desktop Chrome and retained history through restart. See [actual Pi mock evidence](../docs/evidence/2026-12-25-pi-mock-install.md) and [cloud deployment component evidence](../docs/components/deployment.md). A separate fresh partner Lite installation, actual APT bootstrap package installation, mobile and full browser coverage, systemd/headless service, real sensors/LED and external acceptance remain unverified. No private connection information is recorded.

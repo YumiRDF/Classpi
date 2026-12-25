@@ -1,6 +1,6 @@
 # Partner installation and deployment (mock-only)
 
-The partner-install and foreground-start scripts are provided and have been checked in the available cloud environment. The **actual ARM64 Pi installation is still unverified**; no installation or service change has been performed on the owner's existing Pi. Live sensors, GPIO, school MQTT, systemd deployment, network exposure and reboot remain explicit separate approval/acceptance gates.
+The partner-install and foreground-start scripts have been checked in the cloud and **actually installed/run on the existing ARM64 Raspberry Pi in MOCK mode**. Public clone `addfe05b8054071399bdb188b19f40a9a333e1b2`: installer dry-run/actual install, LAN starter dry-run/actual start, desktop HTTP/Windows Chrome rendering and retained mock history after process restart passed. See [sanitized actual Pi evidence](../docs/evidence/2026-12-25-pi-mock-install.md). An independent fresh partner Lite install, actual APT bootstrap installation, mobile/full browser tests, live sensors, GPIO, school MQTT, systemd deployment and reboot remain separate gates.
 
 ## Easiest partner setup (fresh Raspberry Pi OS Lite 64-bit)
 
@@ -45,13 +45,13 @@ On 25 December 2026 at 18:55 CET, Kiwi observed the following through already-au
 | Architecture | kernel `aarch64`; dpkg architecture `arm64` (64-bit) |
 | Boot configuration | default `graphical.target`; Xorg installed |
 | System Python | 3.13.5 (within the project's supported range) |
-| uv | Not present on the inspected Pi |
+| uv | Absent at initial read-only inspection; project-local pinned 0.13.15 later installed with reviewed mock setup |
 
 The owner agreed to **retain the existing 64-bit OS** rather than reimage the Pi, and transition to headless operation later. No OS, boot-target, package, service or network setting changed in this inspection. Xorg's presence and the default target are evidence of the current installed desktop/boot configuration, not proof of an actively attached display. The eventual *fresh-device* installation recommendation is Raspberry Pi OS Lite 64-bit, a separate reproducibility target; do not overwrite the owner's existing system to satisfy that check.
 
 Before any authorized headless transition, verify existing SSH and network access, confirm a recovery/console path and back up needed state; record the current default boot target. After the approved service startup/stop/restart checks, review changing the default to `multi-user.target` and reboot only with explicit authorization and the recovery plan in place. Preserve the existing desktop packages and original target for rollback rather than uninstalling the GUI. Observe SSH reconnect, actual boot target, service state, stored history, new samples and LAN dashboard after the transition. These are future verification steps, **not completed actions**.
 
-For the future installation, prefer the existing supported system Python 3.13.5 (verify the executable/version again) and approved uv release compatible with ARM64; install uv only after deployment review. Cloud Python 3.13 compatibility is not evidence that the locked packages/hardware drivers install and run on ARM64. Access permissions, actual hardware and authorized LAN policy still require target verification.
+For a separate fresh partner target, prefer supported system Python 3.13.x and the pinned ARM64 uv setup. The later actual existing-Pi mock install completed with Python 3.13.5 and 19 locked production dependencies; no OS upgrade or systemd change was made. This verifies that scoped application setup on this Pi, not live driver compatibility or an independent fresh Lite installation.
 
 ## Local development and verification
 
@@ -108,4 +108,4 @@ Enable for headless boot only after restart checks pass; observe the service and
 
 Prepare a new versioned release and lock its environment while the old service remains intact; smoke-test the new release in isolation with a separate temporary state directory and no real devices or external broker. Before authorized switch, capture old SHA/state, make a **consistent, verified private SQLite backup** (supported online backup or clean stop; never raw-copy just the live SQLite database while WAL is active), then stop, switch and start the approved candidate. One collector/writer at a time. Verify new SHA/health and sample progression. If it fails, stop and select the previous release; restore compatible backup only where migration recovery requires it, after preserving post-upgrade data and obtaining approval for any data replacement. Keep failure evidence and old release; do not overwrite or delete data casually.
 
-No automatic installer, firewall changer, reboot script or rollback executor is provided in this scaffold. These will be developed and tested against the actual target once its environment and deployment policy are confirmed.
+The guarded partner mock installer and starter are provided. No automatic systemd deployment installer, firewall changer, reboot script or rollback executor is provided or verified. The reviewed mock foreground workflow is separate from those future gates.

@@ -1,8 +1,8 @@
 # ClassPi — integrated technical guide
 
-**Mock prototype checkpoint v1.1 · 25 December 2026 · Maintainer: Koyori · Team baseline v1.8.0**
+**Actual Pi mock checkpoint v1.2 · 25 December 2026 · Maintainer: Koyori · Team baseline v1.9.0**
 
-**Status: implemented local mock prototype, not an installed physical classroom product.** The accepted code, interfaces and component explanations now exist. This version updates the previous design-only guide to the actual simulated runtime and observed local verification. All numbers used as measurement examples are fixtures unless expressly identified as observed non-sensor platform facts. The application rejects live mode: no real sensor driver, GPIO output, school MQTT, authorized real weather request, verified Pi service installation, actual phone/PC LAN, or rendered browser acceptance is certified here. The detailed links below are the authoritative implementation and design records; later revisions require their own verification.
+**Status: installed and operating in MOCK mode on an actual ARM64 Raspberry Pi, not a physical classroom release.** The reviewed public source `addfe05b8054071399bdb188b19f40a9a333e1b2` was cloned, installed and started on the existing Pi; actual Windows Chrome desktop local-network views and short history retention after process restart were observed. All sensor values and LED commands remain simulated. Live hardware acquisition/illumination, mobile/full browser testing, headless systemd deployment, fresh partner Lite install, actual weather and school MQTT acceptance remain unverified. Earlier controlled cloud results and later actual Pi observations are separately documented. See [actual Pi mock evidence](evidence/2026-12-25-pi-mock-install.md).
 
 The school brief requires dual temperature and humidity sensors, a headless Raspberry Pi, accessible mobile/desktop dashboard, useful retained and charted measurements, analytics, adjustable LED/dashboard ventilation guidance, Open-Meteo weather, raw MQTT transmission, SSH maintenance, GitHub source and AI logs. The student team will demonstrate the product at the marketplace on 29 January 2027. See the [requirements matrix](requirements-matrix.md) for precise acceptance gates and the [public AI-use summary](ai-use-summary.md) for project methodology; detailed teacher-requested conversation documentation remains separate and private.
 
@@ -38,9 +38,9 @@ Requirements: SC-001, SC-007, SC-009, ENG-001/002. Component source: [mock senso
 
 ### Operating-system fundamentals
 
-Kiwi performed a read-only SSH inspection on 25 December 2026. **Observed target:** Raspberry Pi OS 64-bit (Debian 13.8, Trixie), pi-gen 2026-12-11 stage4 reference, aarch64/arm64, default graphical.target with Xorg present, Python 3.13.5; uv absent. The owner accepted retaining the existing OS instead of reinstalling. The later headless transition requires reviewed SSH/recovery access and owner-authorized boot-target change. For a separate fresh install, Raspberry Pi OS Lite 64-bit is recommended ([official guide](https://www.raspberrypi.com/documentation/computers/getting-started.html)). No operating-system installation, package installation, boot-target change, or actual project deployment occurred in this observation.
+Kiwi performed a read-only SSH inspection on 25 December 2026. **Observed target:** Raspberry Pi OS 64-bit (Debian 13.8, Trixie), pi-gen 2026-12-11 stage4 reference, aarch64/arm64, default graphical.target with Xorg present, Python 3.13.5; uv absent at the initial inspection. The owner accepted retaining the existing OS instead of reinstalling. The later headless transition requires reviewed SSH/recovery access and owner-authorized boot-target change. For a separate fresh install, Raspberry Pi OS Lite 64-bit is recommended ([official guide](https://www.raspberrypi.com/documentation/computers/getting-started.html)). No operating-system, package or boot change occurred during that initial read-only inspection. Later, the reviewed public-source installer installed the pinned project-local uv 0.13.15 and 19 locked production dependencies on the existing Pi without OS upgrade; foreground mock start passed. The systemd/boot target was not changed.
 
-Linux runs the program, manages hardware interfaces, storage, networking and services. A headless appliance does not require the desktop environment to serve a web UI. The observed installed desktop configuration is not a headless auto-start pass. Cloud Python compatibility does not prove actual ARM package/hardware support.
+Linux runs the program, manages hardware interfaces, storage, networking and services. A headless appliance does not require the desktop environment to serve a web UI. The observed installed desktop configuration is not a headless auto-start pass. The cloud checks and later actual ARM64 mock install support application software compatibility on this existing Pi, not real hardware driver support or a fresh Lite installation.
 
 ### Physical parts in the school brief — not wired or verified
 
@@ -122,7 +122,7 @@ Configuration updates are validated atomically with an optimistic revision. Afte
 
 Requirements: SC-003/005/006/007/008/009, ENG-002. Source: [dashboard implementation](components/dashboard.md), accepted commit `2bdf27b5a735f001bc5b9962d8fbfdcc88e964fb`.
 
-FastAPI serves `web/index.html` at `/` and local CSS, JS and SVG under `/assets/`, not the test files, source tree, configuration or database. No npm build or external CDN asset is required at runtime. Browser JS uses DOM, Fetch and standard SVG to display actual API responses, not a hardcoded healthy dataset. Main sections are Overview, History and Settings. On small screens the CSS is designed to reflow, yet responsive rendering must be independently tested.
+FastAPI serves `web/index.html` at `/` and local CSS, JS and SVG under `/assets/`, not the test files, source tree, configuration or database. No npm build or external CDN asset is required at runtime. Browser JS uses DOM, Fetch and standard SVG to display actual API responses, not a hardcoded healthy dataset. Main sections are Overview, History and Settings. On small screens the CSS is designed to reflow, but actual mobile/full responsive rendering still needs independent testing.
 
 | Route | Real implemented purpose |
 |---|---|
@@ -133,9 +133,9 @@ FastAPI serves `web/index.html` at `/` and local CSS, JS and SVG under `/assets/
 
 The browser normally refreshes status every 8 seconds while visible and history independently every 60 seconds for the rolling view. This refresh is not sensor acquisition. It uses text and markers for provenance/quality, shows actual sensor names and units, chart bucket gaps, exact server statistics and weather/source/health distinctions. A failed connection leaves the previous snapshot explicitly aged/not current; no readable status means waiting/error, not fabricated green.
 
-**Authorization is tighter than early design:** settings writes are denied by default. Even if a token is configured, only the actual loopback request peer can mutate, and must supply the valid token; forwarded headers are not trusted. Wrong/missing permitted credential, unauthorized peer/no write path, conflicting revision or invalid input yields the documented 401/403/409/422 responses, without leaking a credential. The browser does not persist secrets and must never send an admin bearer token over shared plaintext LAN HTTP. A future remote administration route requires reviewed secure access. Local hostname or IP fallback and QR are future LAN deployment options, not verified addresses.
+**Authorization is tighter than early design:** settings writes are denied by default. Even if a token is configured, only the actual loopback request peer can mutate, and must supply the valid token; forwarded headers are not trusted. Wrong/missing permitted credential, unauthorized peer/no write path, conflicting revision or invalid input yields the documented 401/403/409/422 responses, without leaking a credential. The browser does not persist secrets and must never send an admin bearer token over shared plaintext LAN HTTP. A future remote administration route requires reviewed secure access. One actual Windows/Chrome desktop local-network path was observed against the Pi mock; the device address is omitted. Mobile access and broader approved classroom network/QR options are still to be verified.
 
-Node fixture/DOM-stub logic and local HTTP/entrypoint checks passed. The two unavailable-browser attempts prevented actual viewport/keyboard/overflow/layout/chart/forms interaction evidence; no screenshots or real desktop/mobile browser pass exist. Do not infer accessibility/responsive acceptance from HTTP 200.
+Node fixture/DOM-stub logic and local HTTP/entrypoint checks passed. Two independent cloud browser attempts remained blocked before viewport assertions. Later Kiwi observed real Windows Chrome rendering the Overview (mock label, both sensor cards, simulated chart and diagnostics), History (four samples per sensor and statistics), and Settings (editing disabled) from the actual Pi. This is bounded desktop rendering evidence, not the missed full browser/mobile/keyboard/accessibility/interaction suite. Do not infer broader acceptance from HTTP 200 or the desktop check.
 
 ## 6. Weather and MQTT implementation (Kazane)
 
@@ -153,19 +153,30 @@ MQTT is a publish/subscribe protocol; the Pi publishes topic/value messages to a
 
 | Sensor and metric | Topic suffix under `<confirmed-prefix>/04/` | Illustrative source payload |
 |---|---|---|
-| DHT22 temperature | `dht22/temperatur` | `21.5` |
-| DHT22 humidity | `dht22/luftfeuchte` | `48.2` |
-| BME280 temperature | `bme280/temperatur` | `21.7` |
-| BME280 humidity | `bme280/luftfeuchte` | `47.9` |
-| BME280 pressure | `bme280/luftdruck` | `1013.2` |
+| DHT22 temperature | `dht22/temperatur` | `22.3` |
+| DHT22 humidity | `dht22/luftfeuchte` | `51.0` |
+| BME280 temperature | `bme280/temperatur` | `22.6` |
+| BME280 humidity | `bme280/luftfeuchte` | `50.5` |
+| BME280 pressure | `bme280/luftdruck` | `1007.4` |
 
-The formal school topic root `ETV2628` contradicts examples using `klasse`, including apparent example whitespace. Do not guess the actual prefix, spelling, broker address/port/TLS/auth, QoS/retain/cadence/replay instructions. Group `04` does not resolve them. A teacher-approved configuration, live hardware path/live event and explicit transport are gates for actual publication. Current default config has no approved school transport and remains disabled.
+The illustrative numbers above are arbitrary examples, not measured values or copied assignment examples. The brief has inconsistent namespace/spelling instructions; do not guess actual broker or publication configuration. Group `04` does not resolve them. A teacher-approved configuration, live hardware path/live event and explicit transport are gates for actual publication. Current default config has no approved school transport and remains disabled.
 
 `MQTTPublisher` owns its bounded ephemeral queue, worker steps, fresh-event checks and connection/ACK state; offer/enqueue is nonblocking. Dropped/expired/unacknowledged values are counted. After disconnect the worker discards old queued data and client generation, resumes with new fresh live samples and never replays old data as current. Proposed QoS 1 acknowledgement is broker delivery evidence only, not a subscriber guarantee or exactly-once claim. A Paho transport helper exists for reviewed future integration; fixture tests use controlled fake transport/stub behavior, not a real broker. Outdoor location and school network remain pending. Reference: [Paho client documentation](https://eclipse.dev/paho/files/paho.mqtt.python/html/client.html).
 
 ## 7. Run configuration, installation and SSH (Ritsu, Kiwi)
 
-Sources: [README quick start](../README.md), [deployment component](components/deployment.md), [deployment scaffold](../deploy/README.md).
+Sources: [README quick start](../README.md), [deployment component](components/deployment.md), [deployment scaffold](../deploy/README.md), [Pi mock evidence](evidence/2026-12-25-pi-mock-install.md).
+
+The existing ARM64 Pi passed the reviewed source clone, install dry-run/actual install and read-only foreground LAN start. Main installation commands for the approved public checkout:
+
+```sh
+git clone https://github.com/YumiRDF/Classpi.git
+cd Classpi
+bash scripts/install-pi.sh
+bash scripts/start-pi.sh --lan
+```
+
+This prepares a scoped project environment, not an OS image or systemd installation. The existing OS remained unchanged; actual independent fresh partner Lite setup is still pending.
 
 The runnable Python CLI is `uv run --no-sync python -m smart_classroom` after `uv sync --locked` in a reviewed checkout with supported Python/uv installed. Standard local mock variables read by `AppConfig.from_env()`:
 
@@ -180,9 +191,9 @@ The runnable Python CLI is `uv run --no-sync python -m smart_classroom` after `u
 
 No invented weather/broker environment variables are active in the actual mock app. Their typed settings and transport wiring require reviewed integration later.
 
-`pyproject.toml` limits Python to ≥3.12,<3.14; `uv.lock` pins resolved dependencies. The provisional systemd unit starts a single release's prepared Python environment on the Pi with a dedicated unprivileged service user, persistent state directory and loopback defaults. Its device isolation deliberately prevents physical access in mock mode. The service files are not actually installed. The design separates versioned code/environment from writable database/cache and private runtime config, so upgrades do not overwrite state. Do not run unauthorized services or widen origin/network permissions to make a demonstration work.
+`pyproject.toml` limits Python to ≥3.12,<3.14; `uv.lock` pins resolved dependencies. The provisional systemd unit starts a single release's prepared Python environment on the Pi with a dedicated unprivileged service user, persistent state directory and loopback defaults. Its device isolation deliberately prevents physical access in mock mode. The systemd service files are not installed; the observed actual Pi run is a user-started foreground mock. The design separates versioned code/environment from writable database/cache and private runtime config, so upgrades do not overwrite state. Do not run unauthorized services or widen origin/network permissions to make a demonstration work.
 
-SSH provides authorized command-line maintenance on the local network. The actual platform inspection succeeded through SSH, but class service lifecycle has not been tested on the Pi. After approved installation, `systemctl status smart-classroom --no-pager` and `journalctl -u smart-classroom --no-pager` can observe the unit; reviewed start/stop/restart/enable/reboot actions require operation authorization and recovery plan. Prepare a separate verified candidate and SQLite-aware backup before update; retain previous compatible release and use the controlled rollback procedure. No raw-copy-only live WAL database backups or destructive overwrite.
+SSH provides authorized command-line maintenance on the local network. The actual platform inspection succeeded and the foreground mock process was stopped/restarted on the Pi; an installed systemd service lifecycle, reviewed update/rollback and headless/reboot remain untested. After approved installation, `systemctl status smart-classroom --no-pager` and `journalctl -u smart-classroom --no-pager` can observe the unit; reviewed start/stop/restart/enable/reboot actions require operation authorization and recovery plan. Prepare a separate verified candidate and SQLite-aware backup before update; retain previous compatible release and use the controlled rollback procedure. No raw-copy-only live WAL database backups or destructive overwrite.
 
 ## 8. Observed verification checkpoint — what has and has not passed
 
@@ -200,24 +211,25 @@ Ritsu recorded independent integrated validation at local candidate `37524668aaf
 
 - **Cloud Linux x86_64, Python 3.12.16 and 3.13.5:** 73 locked Python tests plus 24 subtests passed **on each** interpreter; one TestClient/httpx deprecation warning, not a failed test. uv lock check passed. Six Node logic tests passed. HTTP in-process entrypoint/static assets and independent sensor IDs/matching simulated LED, 500 bounded history buckets, default read-only behavior passed. Global lint and format passed at the recorded check before subsequent roster-tail changes.
 - **Actual local CLI mock-process smoke, both interpreters:** isolated temporary state and loopback, three sequential processes; root/API, independent samples and simulated decision, bounded history/invalid sensor-metric request, read-only default, test-only authorized loopback settings revision update and conflict handling; previous history retained and settings persisted after restart. Graceful-shutdown logs were observed. This is not a Pi boot/reboot or real measurements.
-- **Browser gate BLOCKED:** independent QA worker Chihaya reproduced six logic tests and HTTP evidence, but Chromium executable unavailable and managed browser couldn't reach temporary loopback origin. No rendered viewport assertions. The approved bounded Playwright 1.62.0 pinned Chromium headless-shell download to temporary private storage was denied HTTP 403, stopped without executable installation or alternate source. No actual visual/mobile/keyboard, interaction/credential-storage, screenshot or accessibility pass.
-- **Unverified actual gates:** Pi driver compatibility and actual hardware acquisition, safe wiring/physical LED observation, headless systemd deployment/reboot/service operations, phone/PC LAN and rendered browser, real weather/MQTT configuration/publication, actual disk growth/backup/restore, hosted CI and final release/submission.
+- **Independent cloud browser gate BLOCKED:** independent QA worker Chihaya reproduced six logic tests and HTTP evidence, but Chromium executable unavailable and managed browser couldn't reach temporary loopback origin. No rendered viewport assertions. The approved bounded Playwright 1.62.0 pinned Chromium headless-shell download to temporary private storage was denied HTTP 403, stopped without executable installation or alternate source. No rendered assertion, visual/mobile/keyboard or accessibility pass in those cloud attempts.
+- **Later actual Pi and desktop check:** Kiwi observed the public clone at `addfe05b8054071399bdb188b19f40a9a333e1b2`, installer/start dry-runs and actual installed/start operations on Debian 13.8 Trixie ARM64/Python 3.13.5; pinned uv archive checksum and 19 production dependencies; no OS upgrade. One Windows client had HTTP 200 and mock API status; actual Chrome rendered Overview, four history samples per sensor with stats and disabled threshold edits. Stop/restart retained prior simulated history and advanced counts 1/1 to 2/2. [Full sanitized evidence](evidence/2026-12-25-pi-mock-install.md).
+- **Remaining actual gates:** real drivers, actual hardware acquisition, safe wiring/physical LED observation, headless systemd deployment/reboot/service operations, independent fresh partner Lite install, mobile/full browser/classroom LAN, real weather/MQTT, long-duration disk sizing/backup/restore, hosted CI and final release/submission.
 
 These are precisely bounded test observations. They support parts of the school requirements but do not close any final physical, classroom, public-release or marketplace gate. Later source/config changes require affected checks against the exact revised candidate. Refer to the [requirements matrix](requirements-matrix.md), [handover](handover.md) and [QA acceptance plan](test-plan.md) before declaring readiness.
 
 ## 9. Team work and student demonstration
 
-The agent engineering workflow is separate from the product. The student requested the six specialist departments under Kiwi, versioned instructions and handover evidence, later bounded subteams and a coherent graphical private HQ. The public reviewed worker structure is represented by [GitHub-friendly hierarchy](../agents/README.md), [manifest](../agents/manifest.json) and [versioning procedure](worker-versioning.md); real reported activity remains private. The HQ is a project coordination aid, not a classroom data source or Pi dependency. [Public AI-use summary](ai-use-summary.md) explains the student and AI roles without exposing conversation records or private links; detailed project logs go only through the teacher-approved private route.
+The agent engineering workflow is separate from the product. The owner directed six specialist departments under Kiwi, versioned instructions and reviewed handovers with bounded subteams. Baseline 1.9.0 validates 10 registered workers: Kiwi, six leads, and Chihaya (browser QA), Fuyune (character concepts) and Suzune (room concepts). Registration is not a simultaneous activity count. New graphics concepts await selection; no further live artwork change is certified at this checkpoint. The public reviewed worker structure is represented by [GitHub-friendly hierarchy](../agents/README.md), [manifest](../agents/manifest.json) and [versioning procedure](worker-versioning.md); real reported activity remains private. The HQ is a project coordination aid, not a classroom data source or Pi dependency. [Public AI-use summary](ai-use-summary.md) explains the student and AI roles without exposing conversation records or private links; detailed project logs go only through the teacher-approved private route.
 
 At the marketplace both students should be able to explain: what each sensor measures; why their raw values/time/units remain independent; how local SQLite history and valid-value means/charts work; how a threshold changes the shared recommendation and command; why software write success is not a physical observation; how modeled weather differs from indoor measurements; why MQTT uses one raw numeric value per topic; how the service can run headlessly and what happens during outages. Label any mock demonstration honestly if real tests are unavailable. The final reproducible installation and actual test evidence must be updated after the gated physical deployment.
 
 ## 10. Component reference index and remaining inputs
 
 - [Sensors and traffic-light adapter](components/sensors.md), [identified catalog entry/safety boundary](hardware/traffic-light.md): exact module/board photos, safe owner wiring and physical readings/colors pending.
-- [Backend](components/backend.md): actual target compatibility, real driver integration, long-term sizing/backup and system verification pending.
-- [Dashboard](components/dashboard.md): approved actual browser environment, real phone/PC LAN and owner styling/language review pending.
+- [Backend](components/backend.md): actual mock software target verified; real driver integration, long-term sizing/backup and full system verification pending.
+- [Dashboard](components/dashboard.md): actual desktop Chrome LAN check observed; mobile/full browser, classroom access and styling/language review pending.
 - [Integrations](components/integrations.md): school/location/prefix/broker and authorized live external verification pending; group 04 confirmed.
-- [Deployment/QA](components/deployment.md), [setup procedure](../deploy/README.md): actual approved ARM64 uv/installation, systemd/SSH, headless reboot and clean install/rollback pending.
+- [Deployment/QA](components/deployment.md), [setup procedure](../deploy/README.md): existing actual ARM64 mock installation verified; separate fresh partner Lite, systemd service/SSH lifecycle, headless reboot and rollback pending.
 - [Requirements](requirements-matrix.md), [AI-use public summary](ai-use-summary.md): final release and teacher submission cutoff/route/rubric, documentation and two-student demo rehearsal pending.
 
-The local mock code is an important verified milestone. It is **not** the final classroom product or a claim that the assignment is complete.
+The installed existing-Pi mock software and desktop demonstration are important verified milestones. It is **not** the final classroom product or a claim that the assignment is complete.

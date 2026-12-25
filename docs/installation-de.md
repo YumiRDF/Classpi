@@ -1,14 +1,14 @@
 # ClassPi – Installation für deinen Raspberry Pi
 
-**Stand: 25. Dezember 2026 · Geprüfte Cloud-Skripte · Installation auf einem echten Pi noch offen**
+**Stand: 25. Dezember 2026 · Auf unserem echten Raspberry Pi im MOCK-Modus installiert und gestartet · Frische Partner-Lite-Installation noch offen**
 
-Du brauchst keinen Datenträger-Klon von unserem Pi. GitHub enthält nach Freigabe den Projektcode und die Setup-Skripte. Du verwendest deinen eigenen Pi, dein eigenes Benutzerkonto und deine eigenen Zugangsdaten.
+Du brauchst keinen Datenträger-Klon von unserem Pi. GitHub enthält den geprüften öffentlichen Projektcode und die Setup-Skripte. Du verwendest deinen eigenen Pi, dein eigenes Benutzerkonto und deine eigenen Zugangsdaten.
 
-> **Wichtig:** Aktuell läuft ClassPi nur im **MOCK-Modus** mit simulierten Messwerten. Es steuert keine echten GPIO-Pins, sendet keine Daten an den Schulserver und installiert keinen automatischen Hintergrunddienst. Die fertige Installation und der Betrieb auf einem echten Raspberry Pi wurden noch nicht nachgewiesen. Bitte erst nach unserer Bestätigung des geprüften GitHub-Stands beginnen.
+> **Wichtig:** Aktuell läuft ClassPi nur im **MOCK-Modus** mit simulierten Messwerten. Es steuert keine echten GPIO-Pins, sendet keine Daten an den Schulserver und installiert keinen automatischen Hintergrunddienst. Die Installation und der Start wurden auf unserem vorhandenen Pi erfolgreich geprüft, einschließlich Windows/Chrome-Desktopzugriff und erhaltener simulierten Historie. **Dein Pi mit frischer Lite-Installation wurde noch nicht unabhängig getestet.** Verwende nur den getesteten oder gemeinsam freigegebenen GitHub-Stand.
 
 ## Wenn dein Betriebssystem bereit ist: 4 Befehle
 
-Sobald der vollständige GitHub-Stand freigegeben ist, Raspberry Pi OS Trixie 64 Bit läuft, Git vorhanden ist und der Pi im erlaubten privaten LAN hängt, öffne das Terminal auf dem Pi und führe diese vier Zeilen nacheinander aus. Bei einem Fehler sofort anhalten:
+Wenn du den geprüften GitHub-Stand verwendest, Raspberry Pi OS Trixie 64 Bit läuft, Git vorhanden ist und der Pi im erlaubten privaten LAN hängt, öffne das Terminal auf dem Pi und führe diese vier Zeilen nacheinander aus. Bei einem Fehler sofort anhalten:
 
 ```sh
 git clone https://github.com/YumiRDF/Classpi.git
@@ -18,6 +18,8 @@ bash scripts/start-pi.sh --lan
 ```
 
 Danach öffnest du die im Terminal angezeigte **ClassPi URL** im Browser auf deinem PC oder Handy im selben privaten Netzwerk. Mit **Strg+C** beendest du ClassPi. Möchtest du die Einrichtung vorab nur prüfen, verwende vor dem dritten Befehl zusätzlich `bash scripts/install-pi.sh --dry-run` (es wird nichts installiert). Fehlen dir Betriebssystem, Git oder SSH, folge den ausführlichen Schritten unten.
+
+Der getestete öffentliche Stand hat den Commit `addfe05b8054071399bdb188b19f40a9a333e1b2`. Prüfe nach dem Klonen mit `git rev-parse HEAD`, ob du diesen oder den von uns ausdrücklich freigegebenen neueren Stand hast. Wenn du unsicher bist, halte an.
 
 ## 1. Raspberry Pi vorbereiten (nur falls nötig)
 
@@ -53,7 +55,7 @@ Alles ab hier führst du **im Terminal auf dem Raspberry Pi** aus (auch wenn die
 
 ## 3. Projekt herunterladen
 
-Sobald wir den geprüften vollständigen Prototyp auf GitHub freigegeben haben, findest du ihn hier:
+Den geprüften öffentlichen Simulationsprototyp findest du hier:
 
 [ClassPi auf GitHub](https://github.com/YumiRDF/Classpi)
 
@@ -135,7 +137,7 @@ Das Skript bindet die Webseite nur an eine gewählte geeignete private lokale Ad
 
 ## 6. Was du jetzt sehen solltest
 
-Die Seite heißt ClassPi. Die Übersicht und Historie sollen simulierte Messwerte für DHT22 und BME280 anzeigen. Sie muss deutlich als **MOCK/SIMULATED DATA** gekennzeichnet sein. Die virtuelle LED-Ampel entspricht der Empfehlung im Testbetrieb; es leuchtet dadurch keine echte Lampe. Wetter ist ohne passende Konfiguration nicht eingerichtet, MQTT ist deaktiviert, und Einstellungen sind in diesem Startskript schreibgeschützt. Nach ungefähr einer Minute werden weitere simulierte Messwerte erfasst; es kann am Anfang wenig Historie verfügbar sein.
+Die Seite heißt ClassPi. Auf unserem Windows-PC hat Chrome die Übersicht mit getrennten simulierten DHT22-/BME280-Werten, Diagramm und Statusanzeigen sowie die Historie/Statistik und deaktivierte Einstellungen tatsächlich angezeigt. Auf deinem Gerät sollten dieselben Ansichten erscheinen. Sie muss deutlich als **MOCK/SIMULATED DATA** gekennzeichnet sein. Die virtuelle LED-Ampel entspricht der Empfehlung im Testbetrieb; es leuchtet dadurch keine echte Lampe. Wetter ist ohne passende Konfiguration nicht eingerichtet, MQTT ist deaktiviert, und Einstellungen sind in diesem Startskript schreibgeschützt. Nach ungefähr einer Minute werden weitere simulierte Messwerte erfasst; es kann am Anfang wenig Historie verfügbar sein.
 
 Wenn die Seite nicht erreichbar ist oder der erwartete Hinweis fehlt, gib uns den Fehler durch. Wir prüfen das, bevor du mit Hardware arbeitest.
 
@@ -151,7 +153,7 @@ Beim nächsten Start (wieder im Projektordner `Classpi`) verwendest du denselben
 |---|---|
 | `git: command not found` | Führe die Grundpaket-Installation in Schritt 3 aus (nur nach Prüfung der Paketliste). |
 | Betriebssystem, Architektur oder Python nicht unterstützt | Kopiere die Fehlermeldung. Installiere kein anderes Betriebssystem und aktualisiere Python nicht auf Verdacht. |
-| Projektdateien oder Script fehlen | Warte auf die vollständige Freigabe des GitHub-Stands und überprüfe den Projektordner. |
+| Projektdateien oder Script fehlen | Prüfe, ob du den vollständigen geprüften GitHub-Stand und richtigen Projektordner hast. |
 | Installer meldet fremde/beschädigte Python-Umgebung oder Prüfsummenfehler | Stoppe; keine Ordner löschen und keinen Ersatzdownload verwenden. Wir prüfen gemeinsam den Stand. |
 | Port bereits belegt | Stoppe deine bisherige Instanz. Alternativ kannst du `bash scripts/start-pi.sh --lan --port 8081` verwenden und dann die angezeigte URL öffnen. |
 | Keine geeignete lokale Netzwerkadresse / mehrere Adressen | Prüfe dein erlaubtes privates LAN; bei mehreren Adressen wähle nur die richtige tatsächlich angezeigte Adresse. Keine Router-/Firewall-Änderung. |
@@ -159,12 +161,10 @@ Beim nächsten Start (wieder im Projektordner `Classpi`) verwendest du denselben
 
 Schicke uns bei Problemen den genauen Befehl und die Fehlermeldung (bitte Passwörter, Zugangsdaten, private Netzwerkinformationen oder persönliche Daten in Screenshots abdecken).
 
-### Aktuelle Grenzen
+### Was bereits geprüft wurde und was noch offen ist
 
-Ritsu hat die Installations- und Startskripte fachlich geprüft (PI-PARTNER-001 v1.0). Im Cloud-Testsystem wurden folgende Ergebnisse beobachtet:
+Am 25. Dezember 2026 wurde der öffentliche GitHub-Stand `addfe05b8054071399bdb188b19f40a9a333e1b2` auf unserem **echten Raspberry Pi** mit Raspberry Pi OS 64 Bit, Debian 13.8 Trixie, Python 3.13.5 installiert. Beide Vorabprüfungen und der eigentliche Start liefen erfolgreich. Die Grundpakete waren bereits vorhanden; die festgelegte ARM64-uv-Version 0.13.15 wurde nach Prüfsummenprüfung installiert und 19 gesperrte Produktionsabhängigkeiten in der privaten Projektumgebung eingerichtet. Es wurde kein Betriebssystem-Upgrade durchgeführt.
 
-- Die Bash-Syntax und Hilfe beider Skripte funktionieren. Auf einem ungeeigneten x86-Testsystem verweigert der Installer die Installation bereits bei der Vorabprüfung, ohne Änderungen vorzunehmen.
-- Der Hash und erwartete Inhalt des offiziellen ARM64-uv-Archivs wurden geprüft, ohne das ARM-Programm auszuführen. Die virtuelle Umgebung und die gesperrte Installation ohne Entwicklungsabhängigkeiten wurden auf Cloud-Python 3.13.5 erfolgreich erstellt und erneut synchronisiert.
-- Das Startskript hat die Mock-Anwendung lokal (Loopback) gestartet, Status und Historie geliefert, Einstellungsänderungen verweigert (HTTP 403) und vorhandene simulierte Historie nach dem Stoppen und Neustart erhalten. Die Auswahl bzw. Ablehnung lokaler Netzwerkadressen wurde zusätzlich in simulierten Vorabprüfungen getestet.
+Ein Windows-PC hat die Webseite im lokalen Netzwerk erreicht. Chrome hat die simulierte Übersicht, Historie mit Statistik und die schreibgeschützten Einstellungen angezeigt. Die beiden virtuellen Sensoren lieferten getrennte Daten; Wetter war nicht eingerichtet, MQTT deaktiviert, LED-Befehle simuliert. Beim Stoppen und Neustarten blieben die Daten erhalten und die Anzahlen der zuvor vorhandenen Aufzeichnungen stiegen von 1/1 auf 2/2.
 
-**Noch nicht geprüft:** eine tatsächliche Installation auf ARM64-Raspberry-Pi-Hardware, Ausführung des ARM-uv-Programms dort, echte APT-Paketinstallation, tatsächliche Browser-/Handy- oder LAN-Nutzung, systemd-Dauerbetrieb, echte Sensoren/LED sowie Schul-MQTT. Die Cloud-Prüfung ersetzt diese Tests nicht. Verändere die Skripte oder Live-Modus-Sperre nicht auf eigene Faust.
+**Noch nicht geprüft:** dein frischer Raspberry Pi OS Lite, die APT-Grundpaket-Installation auf einem Gerät, Handyansicht/vollständige Browserprüfung, Schulnetz, echter Dauerbetrieb ohne Bildschirm, echte Sensoren/LED, Wetterabruf und Schul-MQTT. Dieser Test war auf unserem vorhandenen Pi und ausschließlich im MOCK-Modus. Verändere die Skripte oder Live-Modus-Sperre nicht auf eigene Faust. Die [genaue Testdokumentation](evidence/2026-12-25-pi-mock-install.md) hält die Ergebnisse und Grenzen fest.
