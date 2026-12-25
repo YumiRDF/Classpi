@@ -4,6 +4,8 @@
 
 **Current evidence:** existing ARM64 Pi foreground mock installation/start/restart and actual desktop Chrome verified at public candidate `addfe05b8054071399bdb188b19f40a9a333e1b2`. Fresh partner Lite, systemd/headless boot, mobile, physical hardware and authorized external-service acceptance remain pending. See [actual Pi mock evidence](../evidence/2026-12-25-pi-mock-install.md).
 
+**Storage QA (25 December 2026):** [seven-day synthetic storage and online backup/restore evidence](../evidence/2026-12-25-storage-retention-recovery.md) at `cada3ad35b712873334643dceec8622b1c40af9e` records measured logical allocation, bounded history, integrity and independent restored-copy continuation. SC-004 real long-term sensor history, actual Pi disk growth/capacity and Pi backup/recovery remain unverified. The fixture is not a real-data backup or deployed service test.
+
 ## Purpose and requirement traceability
 
 Make ClassPi reproducible, maintainable and testable without damaging the existing Raspberry Pi installation. This component supplies pinned build/development inputs, a simulation-oriented CI workflow, documented local entry point and reviewed future service scaffolding. Related gates: SC-002 (headless), SC-003 (LAN smoke coverage), SC-004 (persistent data), SC-010 (SSH service maintenance), SC-011/012/013 (source/reproduction/commits), REC-001 (uv) and ENG-002 (fault resilience). The full acceptance map is [test-plan.md](../test-plan.md); actual sensor/LED and integration acceptance remains with hardware/integration leads and QA evidence.
@@ -22,6 +24,7 @@ Make ClassPi reproducible, maintainable and testable without damaging the existi
 | `deploy/README.md` | Safe local invocation, approved target assumptions and future SSH lifecycle/rollback. |
 | `scripts/install-pi.sh` | Guarded Trixie ARM64 partner installation, minimal bootstrap, pinned official uv archive, project-owned locked development-independent venv. |
 | `scripts/start-pi.sh` | Foreground mock starter; loopback by default, explicit verified private-LAN read-only binding, private persistent state and no inherited credentials or live mode. |
+| `scripts/verify-storage.py` | Opt-in isolated seven-day synthetic storage sizing, history and SQLite online-backup/restore verification; creates only private temporary fixture databases. |
 | `deploy/platform-manifest.md` | Sanitized reproducible platform and source/dependency manifest; no disk image, home directory or private configuration. |
 
 Production libraries are FastAPI (HTTP API), Uvicorn (ASGI server), httpx (weather transport), and paho-mqtt 2.x (MQTT transport). Pytest and Ruff are development-only tools. Exact hardware modules/dependencies are intentionally absent until verified by Hotaru and the actual Pi platform check. Running the application from the source checkout preserves local `web/` assets; the service working directory must be the full reviewed release, not an isolated wheel copy.
