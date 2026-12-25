@@ -1,8 +1,8 @@
 # Mission Control — graphics quality brief
 
-**Revision 2.1 · 25 December 2026 · Responsible lead: Kohaku · Approval: pending owner review**
+**Revision 3.0 · 25 December 2026 · Responsible lead: Kohaku · Approval: pending owner review**
 
-This supersedes the first concept-round visual direction. The owner rejected the earlier character studies as lacking personality and detail, and the room illustrations as not genuinely two-dimensional top-down. This is a task-level art acceptance brief, not a change to the project’s worker authority or an implementation approval.
+This supersedes both rejected concept rounds. The owner rejected the first studies for insufficient personality/detail and angled rooms, and the second procedural proof for inadequate artistic quality. The next concept must use the dedicated image-generation model at the highest quality available, with human/lead visual review. Do not send further procedural sprite imitations. This is a task-level art acceptance brief, not a change to project worker authority or implementation approval.
 
 ## Product boundary — development only
 
@@ -10,8 +10,8 @@ Mission Control is the private engineering team's development dashboard. Its spr
 
 ## Character design
 
-- Original, high-detail anime-influenced pixel art, with deliberately drawn crisp pixel clusters and a consistent palette. No blurred or smooth-vector look, or generic block figures.
-- Use approximately 96×144 to 112×160 native pixels per full-body study, scalable at integer multiples using nearest-neighbor filtering.
+- Original, premium-quality anime-style themed operators with visually accomplished, game-ready character designs; prioritize mature proportions, sophisticated costuming, facial expressiveness and distinctive identity over simplistic cartoon or crude pixel shapes. Preserve crisp high-bit game/sprite aesthetics where appropriate without sacrificing detail.
+- Concept sheets should be high resolution and suitable for visual evaluation. Production sprite sizes and integer scaling will be decided and validated separately after concept approval.
 - Less chibi: believable stylized proportions, distinct hair and faces, individually shaped silhouettes, deliberate outfit construction, role-specific accessories, varied highlights and shadows.
 - Kiwi is female. Distinct themed outfits and body language should express each person's actual department without changing their role or inventing status.
 - Show five clearly distinct representative characters per style sheet in a coherent visual direction. Use the same representative roles across comparative sheets. The eventual approved implementation must cover the full actual roster, with future seats for legitimate new workers.
@@ -27,9 +27,9 @@ Mission Control is the private engineering team's development dashboard. Its spr
 
 ## Review and handover
 
-1. Produce **one** revised proof set: five character examples and five matching overhead rooms. Provide high-resolution PNG sheets and native source; verify at native scale and enlarged integer scale.
-2. Kohaku reviews against these acceptance checks: five genuinely distinctive silhouettes and expressions; visible clothing and shading detail; consistent crisp pixels; strict overhead room geometry; recognizably themed rooms; readable shared grid, entrances, seats and mailboxes. Return any failing art to its artist for correction.
+1. Produce **one** revised proof set: five character examples and five matching overhead rooms. Provide high-resolution PNG sheets, generation provenance and any editable source available; review visual quality at intended output size.
+2. Kohaku reviews against these acceptance checks: five genuinely distinctive silhouettes and expressions; polished anime operator clothing, shading and facial detail; mature character designs; strict overhead room geometry; recognizably themed rooms; readable shared grid, entrances, seats and mailboxes. Return any failing art to its artist for correction.
 3. Present the proof to the owner before expanding further. After the owner accepts the quality direction, make ten distinct style sets, each with a matching five-character and five-room sheet. Do not implement the live graphics until the owner selects their final style(s).
 4. Keep rejected concepts and private art workspace separate from accepted implementation. Record owner decisions, versioned briefs, review results and asset provenance. A concept draft is not final visual acceptance.
 
-**Current scope:** review-only art. No live dashboard changes are authorized by this brief, and no new workers are created solely for visual display.
+**Current scope:** review-only art; the dedicated generator must be available before the next proof. No alternate procedural imitation or quota workaround. No live dashboard changes are authorized by this brief, and no new workers are created solely for visual display.
