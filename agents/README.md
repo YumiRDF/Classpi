@@ -12,6 +12,8 @@ flowchart TD
     Kiwi --> Ritsu["Ritsu · DevOps QA"]
     Kiwi --> Koyori["Koyori · Requirements Delivery"]
     Ritsu --> Chihaya["Chihaya · Independent Browser QA"]
+    Kohaku --> Fuyune["Fuyune · Character Art"]
+    Kohaku --> Suzune["Suzune · Room Art"]
 ```
 
 | Stable ID | Display name | Role instructions |
@@ -24,5 +26,9 @@ flowchart TD
 | ritsu | Ritsu | [DevOps & QA](devops-qa.md) |
 | koyori | Koyori | [Requirements & delivery](requirements-delivery.md) |
 | ritsu-chihaya | Chihaya | [Independent browser QA](subagents/ritsu/chihaya.md) · Ritsu department |
+| fuyune | Fuyune | [Character concept artist](subagents/kohaku/fuyune.md) · Kohaku department |
+| suzune | Suzune | [Room concept artist](subagents/kohaku/suzune.md) · Kohaku department |
 
 See [Worker versioning](../docs/worker-versioning.md), [Team change history](../docs/team-changelog.md), [Subteam protocol](../docs/subteam-protocol.md), and [Handover protocol](../docs/handover.md). Live status and owner tasks are recorded in the private mission-control dashboard, separately from this public structure.
+
+Future staffing plans are in [planned-seats.json](planned-seats.json). These are not active workers. See [inbox protocol](../docs/inbox-protocol.md) for assignment and handover routing.

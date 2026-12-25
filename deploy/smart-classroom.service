@@ -1,0 +1,41 @@
+# Proposed mock-only unit. Review and authorize installation on the target Pi first.
+[Unit]
+Description=Smart Classroom monitoring (mock by default)
+After=network.target
+
+[Service]
+Type=simple
+User=smart-classroom
+Group=smart-classroom
+WorkingDirectory=/opt/smart-classroom/current
+Environment=SMART_CLASSROOM_MODE=mock
+Environment=SMART_CLASSROOM_STATE_DIR=/var/lib/smart-classroom
+Environment=SMART_CLASSROOM_HOST=127.0.0.1
+Environment=SMART_CLASSROOM_PORT=8080
+Environment=SMART_CLASSROOM_SAMPLE_INTERVAL_S=60
+Environment=SMART_CLASSROOM_STALE_AFTER_S=180
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/etc/smart-classroom.env
+StateDirectory=smart-classroom
+StateDirectoryMode=0700
+ExecStart=/opt/smart-classroom/current/.venv/bin/python -m smart_classroom
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=30s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+# Mock mode deliberately denies GPIO and other real devices.
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/var/lib/smart-classroom
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

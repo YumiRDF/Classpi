@@ -29,3 +29,12 @@ Owner requested versioned and GitHub-overseeable workers. Adopted independent se
 
 ## 2026-12-25 — roster addition (common v1.8.0)
 Ritsu recruited Chihaya as a bounded independent browser QA reviewer; launch was observed running, not hypothetical. New stable ID ritsu-chihaya, parent ritsu, worker instruction version 1.0.0, model/effort requested GPT-6.2 Astra / ultra. Private HQ roster registered. No test claim on launch.
+
+## 2026-12-25 — Chihaya v1.0.1
+Ritsu recorded the blocked initial browser gate (no executable; mock JS and HTTP evidence verified), aligned team baseline to v1.8.0, and reassigned Chihaya for the bounded temporary pinned browser retry. Updated instruction digest and retained same stable identity/parent. No actual browser pass claimed.
+
+## 2026-12-25 — Chihaya v1.0.2, common baseline v1.9.0
+Chihaya completed the approved browser retry with a documented blocked outcome (distribution denied, no browser installed). Updated final worker record digest. Owner requested themed department rooms with reserved future seats, real inbox/mailboxes, regular triage and assignment based on pending work. Added separate planned-seats roster and inbox protocol; common baseline now 1.9.0, existing head role versions remain 1.8.0.
+
+## 2026-12-25 — Kohaku design subteam (common v1.9.0)
+Kohaku actually launched Fuyune and Suzune as bounded independent character and room concept artists for an owner-requested visual style comparison. Stable IDs fuyune/suzune, parent kohaku, instruction 1.0.0, model/effort requested GPT-6.2 Astra / ultra. No implementation of live HQ art until owner chooses.

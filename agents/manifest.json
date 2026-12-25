@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "baseline_version": "1.8.0",
+  "baseline_version": "1.9.0",
   "baseline_file": "AGENTS.md",
-  "baseline_sha256": "6d317618c6b7f6d5d9678e36b866492c7f26db20422724c3d8f20092c15efcf2",
+  "baseline_sha256": "b226add6bbd0edbaf3eaf42fe52f753ce3ad1d9b31eab07fe58984e79ed9e0ff",
   "workers": [
     {
       "id": "kiwi",
@@ -95,8 +95,32 @@
       "parent_id": "ritsu",
       "membership": "active",
       "instruction_file": "agents/subagents/ritsu/chihaya.md",
+      "instruction_version": "1.0.2",
+      "instruction_sha256": "c65d1107d50bb4f4bbd3fa6727ede116e051a6ec29a42344c10b42d20ea053f7",
+      "model_requested": "gpt-6.2-astra",
+      "reasoning_requested": "ultra"
+    },
+    {
+      "id": "fuyune",
+      "display_name": "Fuyune",
+      "role": "Character concept artist",
+      "parent_id": "kohaku",
+      "membership": "active",
+      "instruction_file": "agents/subagents/kohaku/fuyune.md",
       "instruction_version": "1.0.0",
-      "instruction_sha256": "34d4917918cea48d9a64fdb6bde436135ac1cc39078c2bf9be9d676236f9dd9d",
+      "instruction_sha256": "3c42d1c6a438b3d25ac30563ac0d391f12faaeb3a0dc18c9ef0891da2891c263",
+      "model_requested": "gpt-6.2-astra",
+      "reasoning_requested": "ultra"
+    },
+    {
+      "id": "suzune",
+      "display_name": "Suzune",
+      "role": "Room concept artist",
+      "parent_id": "kohaku",
+      "membership": "active",
+      "instruction_file": "agents/subagents/kohaku/suzune.md",
+      "instruction_version": "1.0.0",
+      "instruction_sha256": "28c0256efd33698873eea9c04df64b0b8ae2e2f8e91f70570402a9de3fe70ec2",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     }

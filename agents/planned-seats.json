@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "status": "proposed future seats only; not recruited workers",
+  "departments": {
+    "hotaru": [
+      {"name":"Mikage","role":"Electrical and pinout reviewer","trigger":"Actual board photos or schematic allow independent topology, current and pull-up safety review."},
+      {"name":"Kagari","role":"Sensor-driver specialist","trigger":"Verified interface and owner-approved optional sensor scope are available for an independent driver implementation."},
+      {"name":"Ibuki","role":"Hardware validation specialist","trigger":"Reviewed wiring and owner-authorized live test window exist; separate actual observations from GPIO commands."}
+    ],
+    "shigure": [
+      {"name":"Towa","role":"Persistence and analytics","trigger":"Independent long-duration retention, backup/recovery and analytics benchmarks can run on a verified target or isolated fixture."},
+      {"name":"Natsume","role":"Ventilation and sensor-data policy","trigger":"Approved real/additional sensor contract or threshold changes create independent fault and decision fixtures."},
+      {"name":"Isuzu","role":"API reliability and secure configuration","trigger":"Approved secure operator route or API extension creates distinct authentication/concurrency regression checks."}
+    ],
+    "kohaku": [
+      {"name":"Rikka","role":"Accessibility and interaction","trigger":"Independent QA returns reproducible touch, keyboard, contrast or viewport defects that warrant focused fixes."},
+      {"name":"Kureha","role":"Data visualization","trigger":"Approved additional metrics/history or chart performance/legibility gaps require a separate implementation."},
+      {"name":"Miyori","role":"Localization and demo experience","trigger":"Owner confirms language/design and baseline is stable enough for presentation polish."}
+    ],
+    "kazane": [
+      {"name":"Shizuku","role":"Weather integration","trigger":"Approved weather location creates distinct provider verification, caching and recovery tasks."},
+      {"name":"Tsugumi","role":"MQTT delivery reliability","trigger":"Teacher confirms broker, exact topic prefix and secure connection settings."},
+      {"name":"Mitsuba","role":"Local network connectivity","trigger":"Classroom LAN and Pi deployment window confirmed for independent phone/PC and mDNS tests."}
+    ],
+    "ritsu": [
+      {"name":"Hibari","role":"ARM64 installation and recovery QA","trigger":"Approved target or isolated runner and a distinct install/reboot/backup verification window."},
+      {"name":"Isana","role":"Independent regression and fault QA","trigger":"A concrete separate SQLite/clock/network/MQTT invariant gap requires an additional reviewer."}
+    ],
+    "koyori": [
+      {"name":"Tsuzuri","role":"Documentation and localization reviewer","trigger":"Installer and release interface accepted; review beginner German instructions against exact commands."},
+      {"name":"Kiyose","role":"Evidence auditor","trigger":"Multiple implementation handovers or freeze; reconcile IDs and exact observed candidate evidence."},
+      {"name":"Mihane","role":"Marketplace demo designer","trigger":"Reviewed demonstrable candidate available; prepare a two-student walkthrough and honest fallback."}
+    ]
+  }
+}

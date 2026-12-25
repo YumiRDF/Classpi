@@ -12,3 +12,6 @@ Kiwi owns reconciliation with actual assignments and handover status. Dashboard 
 
 ## Subteams (v1.7)
 Each department head may request genuinely independent subordinate workers under docs/subteam-protocol.md. Register only a real launched worker with head ID, stable worker ID, name, scope, actual status and details through report_subagent_status; report to Kiwi if the tool is absent. Mark work completed/retired accurately, retain history. The map shows actual subteams; capacity to recruit is not active headcount.
+
+## Department inbox and planned seats (v1.9.0)
+Use the actual private HQ department inbox; see docs/inbox-protocol.md. The plan in agents/planned-seats.json is separate from recruited workers. Mailbox flags reflect open/acknowledged assignments, not ambient activity.
