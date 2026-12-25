@@ -11,6 +11,7 @@ flowchart TD
     Kiwi --> Kazane["Kazane · Integrations"]
     Kiwi --> Ritsu["Ritsu · DevOps QA"]
     Kiwi --> Koyori["Koyori · Requirements Delivery"]
+    Kiwi --> Takumi["Takumi · Mechanical & 3D Design"]
     Ritsu --> Chihaya["Chihaya · Independent Browser QA"]
     Kohaku --> Fuyune["Fuyune · Character Art"]
     Kohaku --> Suzune["Suzune · Room Art"]
@@ -25,6 +26,7 @@ flowchart TD
 | kazane | Kazane | [Integrations](integrations.md) |
 | ritsu | Ritsu | [DevOps & QA](devops-qa.md) |
 | koyori | Koyori | [Requirements & delivery](requirements-delivery.md) |
+| takumi | Takumi | [Mechanical & 3D Design](mechanical.md) · v1.0.0 |
 | ritsu-chihaya | Chihaya | [Independent browser QA](subagents/ritsu/chihaya.md) · Ritsu department |
 | fuyune | Fuyune | [Character concept artist](subagents/kohaku/fuyune.md) · v1.1.0 · Kohaku department |
 | suzune | Suzune | [Room concept artist](subagents/kohaku/suzune.md) · v1.1.0 · Kohaku department |
@@ -33,4 +35,4 @@ See [Worker versioning](../docs/worker-versioning.md), [Team change history](../
 
 Future staffing plans are in [planned-seats.json](planned-seats.json). These are not active workers. See [inbox protocol](../docs/inbox-protocol.md) for assignment and handover routing.
 
-Independent review proposals follow [suggestion protocol](../docs/suggestion-protocol.md). The common baseline is v1.10.0; the overseer and six lead role versions are v1.9.0. Actual assistants retain their existing scoped instructions and report suggestions through their parent.
+Independent review proposals follow [suggestion protocol](../docs/suggestion-protocol.md). The common baseline is v1.11.0; the overseer and six original lead role versions are v1.10.0. Takumi is a genuinely recruited seventh specialist lead, instruction v1.0.0, with no recruited assistants. Tobari, Sazanka and Kohane are reserved future seats only. The 11 registered workers are Kiwi, seven department leads and three existing subordinate workers, not concurrent activity. Own-area and cross-team self-reviews target :00/:30 per lead; separate Kiwi-chaired all-hands :15/:45, subject to actual capacity. Actual assistants retain scoped instructions and report suggestions through their parent. [Release checkpoints](../docs/release-checkpoints.md) separate Kiwi-reviewed development candidates from explicitly owner-approved checkpoints.

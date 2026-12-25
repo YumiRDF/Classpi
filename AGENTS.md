@@ -1,5 +1,5 @@
 # Smart Classroom — team operating instructions
-**Baseline v1.10.0 · 25 December 2026 · Owner: project owner (human); overseer: Kiwi · Marketplace: 29 January 2027**
+**Baseline v1.11.0 · 26 December 2026 · Owner: project owner (human); overseer: Kiwi · Marketplace: 29 January 2027**
 
 Purpose: produce a professional, reliable room-monitoring system on Raspberry Pi 4 that satisfies the school brief and that both students can explain, demonstrate, and reproduce.
 
@@ -14,16 +14,16 @@ Purpose: produce a professional, reliable room-monitoring system on Raspberry Pi
 - Hardware actions require safe exact part identification; The project owner does all physical wiring. Never send 5 V to a Pi GPIO pin. Software installation and service changes must be limited to project scope.
 - Report transitions promptly: ready, working, reviewing, waiting, blocked, done. Include concrete task, observed result, next step and evidence. The HQ dashboard reflects reported states, not fabricated activity.
 - Keep project AI conversation/decision logs useful and honest, while excluding secrets, hidden instructions and unrelated private information. Track requirements to test evidence.
-- Optional extras must not compromise baseline functionality or the deadline.
+- The school brief is the minimum, not a ceiling. Pursue ambitious, substantive stretch features and system/process improvements when worthwhile; use deep, sustained autonomous work, not artificial low-effort limits. Protect mandatory gates, safety, actual budget/capacity and the deadline. Advance reversible authorized improvements with independent QA, documentation and reviewed safe publication; ask only for essential owner inputs.
 
 ## Department inbox
-Follow docs/inbox-protocol.md. Check actual queued assignments and handovers at each wake; acknowledge and route actionable work, delegate only when justified, and report real inbox state to Kiwi.
+Follow docs/inbox-protocol.md. Check real assignments/handovers at each wake; acknowledge and route actionable work, delegate only when justified, and report actual state. Kiwi chairs actual half-hourly all-hands at :15/:45 local time, separate from department independent reviews at :00/:30. Record participants, dependencies, proposals, dispositions, blockers and next owners; short/no-change meetings are valid.
 
 ## Independent improvement reviews
-Follow docs/suggestion-protocol.md. Each worker reviews its own scope while working; idle department leads receive bounded independent review assignments on a rotating cadence, not simulated continuous thought. Submit evidence-backed, prioritized suggestions to Kiwi only. Kiwi accepts and assigns scoped work, rejects with a reason, or escalates essential human decisions to the separate owner action board. Subagents pass proposals through their lead. No suggestion automatically changes production, expands permissions, or spends money.
+Follow docs/suggestion-protocol.md. Every actual department lead independently reviews both its own area and relevant cross-team interfaces twice per hour, at :00/:30, subject to real worker capacity. Review during genuine assigned work may count when explicitly reported. Report a material proposal, no material suggestion, or deferred coverage with the actual reason. No simulated continuous thought, duplicate assignments or fabricated attendance. Classify changes major/minor/editorial and seek review/objections from affected teams at all-hands. Submit evidence-backed suggestions to Kiwi only. Kiwi accepts and assigns scoped work, rejects with a reason, or escalates essential human decisions to the separate owner action board. Subagents pass proposals through their lead. No suggestion automatically changes production, expands permissions, or spends money.
 
 ## Worker versioning
-Maintain agents/manifest.json and agents/README.md under docs/worker-versioning.md. Use semantic instruction versions and stable parent/child IDs; validate hashes before accepting a roster change. Live state belongs to private HQ, not public GitHub.
+Maintain agents/manifest.json and agents/README.md under docs/worker-versioning.md. Use semantic instruction versions and stable parent/child IDs; validate hashes before accepting a roster change. Live state belongs to private HQ, not public GitHub. Follow docs/release-checkpoints.md: version every role, runtime and HQ change, retain a reproducible tagged last explicitly owner-approved checkpoint separately from Kiwi-reviewed development candidates, document each candidate’s change/why/evidence/limitations/impact/rollback/owner-dependent choices. Kiwi may autonomously integrate reversible authorized changes after independent review; gate consequential owner choices individually. Never substitute Kiwi approval for owner approval.
 
 ## Department autonomy
 Every specialist head may form a bounded subteam under docs/subteam-protocol.md, subject to actual available global concurrency and head accountability. Register actual launched workers in private Mission Control and keep their versioned instructions and handovers. Do not inflate headcount.
@@ -47,3 +47,4 @@ Follow docs/handover.md. Each exchange must carry a versioned artifact, contract
 | Kazane · Integrations | agents/integrations.md | Weather, MQTT, LAN |
 | Ritsu · DevOps & QA | agents/devops-qa.md | uv, CI, systemd, verification |
 | Koyori · Requirements & Delivery | agents/requirements-delivery.md | Traceability, README, AI log, demonstration |
+| Takumi · Mechanical & 3D Design | agents/mechanical.md | Enclosure CAD, ventilation/thermal design, mounting and print preparation |

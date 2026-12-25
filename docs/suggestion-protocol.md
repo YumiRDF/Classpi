@@ -1,17 +1,17 @@
-# Independent review and decision queue — v1.0.0
+# Independent review and decision queue — v1.1.0
 
 The goal is useful autonomous initiative, not nonstop agent activity. The owner asked every agent to think independently and propose improvements; Kiwi owns approval and prioritization.
 
 ## Review routine
 
 - On every actual assignment or handover, review the current scope for correctness, safety, quality, requirement traceability, dependencies and meaningful next steps. A subordinate proposes to its assigned department lead, not to the owner directly.
-- The existing two-hour coordination checks also provide bounded review opportunities. Rotate one eligible idle department lead per check (target roughly one opportunity per lead per day), prioritizing changed facts, high-risk blockers and work that could advance the prototype. Do not initiate duplicate work if that lead is already working or reviewed unchanged scope recently. No fictitious background thought or worker status.
-- A lead reads the current accepted evidence, relevant requirement IDs, own inbox and existing suggestions; challenge assumptions, identify one concrete improvement or necessary decision. A review may legitimately produce no suggestion. Do not generate content solely to fill a quota or spend tokens unnecessarily.
+- Department self-review at :00/:30 local time provides each actual lead one genuine own-area **and** cross-team review opportunity every half hour, targeting twice/hour. This is not a guaranteed worker start: concurrency, active higher-priority work, safety and runtime availability determine coverage. A review performed during real assigned work may count if explicitly reported. Record completed review with proposal, completed with no material suggestion, or deferred with actual reason. Queue unserved leads fairly and prioritize changed facts, high-risk blockers and grade-relevant work. Carry actual last coverage forward; never duplicate active work or invent reviews.
+- A lead reads current evidence, relevant requirement IDs, its inbox, affected interface/lead evidence and existing suggestions; challenge assumptions and identify a concrete prioritized improvement or necessary decision. The school brief is the minimum. Worthwhile stretch features and system/process improvements may merit substantial sustained implementation; protect mandatory critical path, safety, actual budget and deadline. No arbitrary low-effort ceiling or invented work to fill quotas. A review may legitimately produce no suggestion.
 - Heads may recruit only for verified independent work within established scope and concurrency, not to brainstorm artificially. Owner inputs belong on the board only after Kiwi's escalation decision.
 
 ## Proposal format
 
-Use a stable unique suggestion ID and submitting lead ID. Include concise title, evidence or observed gap, proposed change, benefit/requirement affected, effort, risk, prerequisites/dependencies, and priority. A suggestion is not a request already approved, and not an implementation or test result. Avoid duplicate suggestions by comparing existing records and evidence. Keep discussion and actual suggestion history private; publish only sanitized operating procedures and relevant project decisions.
+Use a stable unique suggestion ID and submitting lead ID. Include concise title, evidence or observed gap, proposed change, benefit/requirement affected, effort, risk, prerequisites/dependencies, measurable acceptance check, priority and affected teams. Classify the proposal: **major** (new capability, shared contract, behavior or consequential change); **minor** (bounded reversible improvement); **editorial** (clarification/copy without functional change). Identify mandatory or stretch benefit. A suggestion is not a request already approved, and not an implementation or test result. Avoid duplicate suggestions by comparing existing records and evidence. Keep discussion and actual suggestion history private; publish only sanitized operating procedures and relevant project decisions.
 
 ## Kiwi decision gate
 
@@ -26,3 +26,7 @@ New proposals are pending. Decisions are explicit and durable; review the outcom
 ## Dashboard
 
 Mission Control has a separate suggestion-review history, distinct from assigned inbox items and owner tasks. Status and membership are actual reported states. One decision creates at most one assignment/owner task. The school-facing classroom dashboard does not expose agent suggestions, worker artwork, or internal task data.
+
+## Separate Kiwi-chaired all-hands (:15/:45 local time)
+
+Twice/hour while the project is active, Kiwi gathers actual participant responses (not inferred from names or status), actual reviewed work, queue and dependency changes. Discuss classified proposals with affected leads, record their reviews and objections; an absent/blocked reviewer is an explicit unresolved gap, never fictitious consensus. Record decisions (accept/reject/escalate or pending required review), rationale, next responsible lead, acceptance criteria, missing owner choices and follow-up. Significant unresolved objections stay open. Editorial/routine reversible authorized changes may move after appropriate independent review; consequential choices remain individually gated through the owner. No-change meetings are short; do not generate busywork. The two independent routines remain separate, not a combined claim that all agents continuously work. Follow [release checkpoints](release-checkpoints.md) for owner-approved baseline versus development candidates.

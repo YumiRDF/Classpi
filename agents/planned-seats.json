@@ -30,6 +30,11 @@
       {"name":"Tsuzuri","role":"Documentation and localization reviewer","trigger":"Installer and release interface accepted; review beginner German instructions against exact commands."},
       {"name":"Kiyose","role":"Evidence auditor","trigger":"Multiple implementation handovers or freeze; reconcile IDs and exact observed candidate evidence."},
       {"name":"Mihane","role":"Marketplace demo designer","trigger":"Reviewed demonstrable candidate available; prepare a two-student walkthrough and honest fallback."}
+    ],
+    "takumi": [
+      {"name":"Tobari","role":"CAD and enclosure design","trigger":"Exact geometry or mounting/connector constraints create an independently scoped parametric CAD task."},
+      {"name":"Sazanka","role":"Thermal and airflow analysis","trigger":"Reviewed enclosure and sensor placements warrant an independent thermal or airflow analysis/verification plan."},
+      {"name":"Kohane","role":"Slicing and print preparation","trigger":"Reviewed design, material and actual printer constraints support independent print-orientation and slicing checks without initiating printing."}
     ]
   }
 }

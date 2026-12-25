@@ -1,6 +1,6 @@
-# Department subteam protocol — v1.7
+# Department subteam protocol — v1.7.1
 
-The project owner authorized each of the six specialist heads to recruit and manage subordinate AI workers. Kiwi remains the sole overseer and communication channel.
+The project owner authorized each actual specialist head to recruit and manage subordinate AI workers. Kiwi remains the sole overseer and communication channel.
 
 ## Authority and constraints
 - Each head may delegate genuinely independent, bounded work in its department to a subagent when it improves quality or speed. The head remains accountable for technical decisions, testing, handover quality and integration.
@@ -13,4 +13,4 @@ The project owner authorized each of the six specialist heads to recruit and man
 - Owner action pins are routed through the relevant head and Kiwi; only genuine owner-only requests belong on the board.
 
 ## Registration record
-Department ID (hotaru, shigure, kohaku, kazane, ritsu, koyori), stable worker ID, name, role, assigned task, actual state, reported model/config if known, instruction file revision, last verified update and handover status. Kiwi reconciles the roster and global capacity.
+Department ID (hotaru, shigure, kohaku, kazane, ritsu, koyori, takumi), stable worker ID, name, role, assigned task, actual state, reported model/config if known, instruction file revision, last verified update and handover status. Kiwi reconciles the roster and global capacity.
