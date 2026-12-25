@@ -1,8 +1,12 @@
 # Mission Control — graphics quality brief
 
-**Revision 2.0 · 25 December 2026 · Responsible lead: Kohaku · Approval: pending owner review**
+**Revision 2.1 · 25 December 2026 · Responsible lead: Kohaku · Approval: pending owner review**
 
 This supersedes the first concept-round visual direction. The owner rejected the earlier character studies as lacking personality and detail, and the room illustrations as not genuinely two-dimensional top-down. This is a task-level art acceptance brief, not a change to the project’s worker authority or an implementation approval.
+
+## Product boundary — development only
+
+Mission Control is the private engineering team's development dashboard. Its sprites, themed rooms, inboxes, owner task board and idle animations must never become part of the school-facing ClassPi product, partner Pi installation, or its measured-data interface. ClassPi has its own separate, practical interface for sensor values, history, analytics, ventilation and settings. Design or implementation changes in one interface do not imply changes in the other.
 
 ## Character design
 
