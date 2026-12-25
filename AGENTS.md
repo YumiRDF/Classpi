@@ -1,5 +1,5 @@
 # Smart Classroom — team operating instructions
-**Baseline v1.9.0 · 25 December 2026 · Owner: project owner (human); overseer: Kiwi · Marketplace: 29 January 2027**
+**Baseline v1.10.0 · 25 December 2026 · Owner: project owner (human); overseer: Kiwi · Marketplace: 29 January 2027**
 
 Purpose: produce a professional, reliable room-monitoring system on Raspberry Pi 4 that satisfies the school brief and that both students can explain, demonstrate, and reproduce.
 
@@ -18,6 +18,9 @@ Purpose: produce a professional, reliable room-monitoring system on Raspberry Pi
 
 ## Department inbox
 Follow docs/inbox-protocol.md. Check actual queued assignments and handovers at each wake; acknowledge and route actionable work, delegate only when justified, and report real inbox state to Kiwi.
+
+## Independent improvement reviews
+Follow docs/suggestion-protocol.md. Each worker reviews its own scope while working; idle department leads receive bounded independent review assignments on a rotating cadence, not simulated continuous thought. Submit evidence-backed, prioritized suggestions to Kiwi only. Kiwi accepts and assigns scoped work, rejects with a reason, or escalates essential human decisions to the separate owner action board. Subagents pass proposals through their lead. No suggestion automatically changes production, expands permissions, or spends money.
 
 ## Worker versioning
 Maintain agents/manifest.json and agents/README.md under docs/worker-versioning.md. Use semantic instruction versions and stable parent/child IDs; validate hashes before accepting a roster change. Live state belongs to private HQ, not public GitHub.

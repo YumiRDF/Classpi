@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "baseline_version": "1.9.0",
+  "baseline_version": "1.10.0",
   "baseline_file": "AGENTS.md",
-  "baseline_sha256": "b226add6bbd0edbaf3eaf42fe52f753ce3ad1d9b31eab07fe58984e79ed9e0ff",
+  "baseline_sha256": "464da5c75a713f9d19e31127d635ea9f3cb7e4fa82c6aa9142959668068e4ab7",
   "workers": [
     {
       "id": "kiwi",
@@ -11,8 +11,8 @@
       "parent_id": null,
       "membership": "active",
       "instruction_file": "agents/overseer.md",
-      "instruction_version": "1.8.0",
-      "instruction_sha256": "4ce40283661bdab10221e8bb3d9191e1ad58c0761a5f4682ed812a429842cbee",
+      "instruction_version": "1.9.0",
+      "instruction_sha256": "73567a954332c9cc3cd8c421ac86d2e67126a5191bec23fb1026f32467982414",
       "model_requested": "overseer default",
       "reasoning_requested": "overseer default"
     },
@@ -23,8 +23,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/hardware.md",
-      "instruction_version": "1.8.0",
-      "instruction_sha256": "858ff13c0e870c167f77b1843066ceefec54b2a0e03cc6ebcba4d4bfc08ee797",
+      "instruction_version": "1.9.0",
+      "instruction_sha256": "67db8e24d5c85b8841ce09d72849d651e2da76daa5e1b784f4094322a496e02c",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -35,8 +35,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/data-backend.md",
-      "instruction_version": "1.8.0",
-      "instruction_sha256": "f9ba7c82db7bf8e7e1c7fc8cb8cf49b02122f5c8f5761dbb9725307ba99a03b8",
+      "instruction_version": "1.9.0",
+      "instruction_sha256": "7d96ade3cf15115a89de2fffb3882a6bb72dd23b33b3ee90cacf4bc1a840b024",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -47,8 +47,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/dashboard.md",
-      "instruction_version": "1.8.0",
-      "instruction_sha256": "78cade48908b53335749fe9890ba2e9db86dd0535b9111a1200ff4a839adab3c",
+      "instruction_version": "1.9.0",
+      "instruction_sha256": "ebb995347fb154719634cfc231cbee51477bd046cd4b45e0071924595abc0814",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -59,8 +59,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/integrations.md",
-      "instruction_version": "1.8.0",
-      "instruction_sha256": "efc40e61094ca3adcd87f99777dfbdc271e62f3d7fa8a84ae2d6a6f1a42f2d02",
+      "instruction_version": "1.9.0",
+      "instruction_sha256": "1cad9771e227468ea5eefac645e5fa5f491b8229e9267da22e3d7568ffbf71e8",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -71,8 +71,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/devops-qa.md",
-      "instruction_version": "1.8.0",
-      "instruction_sha256": "31efe062e9473d33ad536617a122e2383f352e776fbf9cfb7a2485e0181cce50",
+      "instruction_version": "1.9.0",
+      "instruction_sha256": "a6e50f9526d9d3905931f324e37ca3ea395f1f28bc5f9b3ac8d897089d454a19",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -83,8 +83,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/requirements-delivery.md",
-      "instruction_version": "1.8.0",
-      "instruction_sha256": "11717bb1a2f49660fbcf6b5a144c55570fc5cf7fb9146802b58a3ae29f4b440a",
+      "instruction_version": "1.9.0",
+      "instruction_sha256": "48dea68d4509b6f98efc249ce587c9702b61e49c32d19228c0b01bb423fbf09d",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },

@@ -41,3 +41,6 @@ Kohaku actually launched Fuyune and Suzune as bounded independent character and 
 
 ## 2026-12-25 — Fuyune and Suzune v1.1.0
 Owner returned the earlier character and room studies, requesting more individual sprite personality/detail and strictly orthographic 2D overhead rooms. Kohaku reassigned the same two workers to one corrected five-character/five-room proof, with native pixel sizes, explicit quality review and no additional style rollout or live graphics edits before owner approval. Updated both worker instruction files, instruction hashes and roster links; stable IDs, parent, membership, common baseline and requested model/effort are unchanged. See the task-level graphics quality brief revision 2.0.
+
+## 2026-12-25 — Independent review and suggestion decisions (common v1.10.0)
+The owner requested autonomous thinking and improvement suggestions. Kiwi reviews each proposed improvement and accepts/assigns, rejects with reason, or escalates an essential human decision onto the owner board. Existing two-hour coordination checks provide bounded rotating independent reviews; no continuously running workers, speculative owner tasks, or token-intensive busywork. Common baseline and the seven lead/overseer role instruction versions/hashes were revised; actual roster membership and subagent parent links are unchanged.

@@ -32,3 +32,5 @@ flowchart TD
 See [Worker versioning](../docs/worker-versioning.md), [Team change history](../docs/team-changelog.md), [Subteam protocol](../docs/subteam-protocol.md), and [Handover protocol](../docs/handover.md). Live status and owner tasks are recorded in the private mission-control dashboard, separately from this public structure.
 
 Future staffing plans are in [planned-seats.json](planned-seats.json). These are not active workers. See [inbox protocol](../docs/inbox-protocol.md) for assignment and handover routing.
+
+Independent review proposals follow [suggestion protocol](../docs/suggestion-protocol.md). The common baseline is v1.10.0; the overseer and six lead role versions are v1.9.0. Actual assistants retain their existing scoped instructions and report suggestions through their parent.

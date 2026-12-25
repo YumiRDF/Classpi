@@ -1,4 +1,4 @@
-# Department inbox and scheduling — v1.9.0
+# Department inbox and scheduling — v1.10.0
 
 A mailbox is a real queue, not decoration. Each department head sees new assignments, returned handovers and dependency requests. Kiwi owns cross-team routing and a backup review schedule.
 
@@ -8,3 +8,5 @@ A mailbox is a real queue, not decoration. Each department head sees new assignm
 - Leads send status and explicit handovers to Kiwi when the private HQ tools are unavailable. Kiwi posts actual task assignments and their acknowledgments using stable inbox IDs. Close only verified accepted work or documented cancellation/return; preserve history.
 - Kiwi performs event-driven triage when messages/results arrive and periodic backup inbox checks while the project is active. Workers are invoked for actual tasks; no claim that assistants run continuously or monitor unseen thought. At each check, do not repeat already active tasks, respect scope/current budget/capacity, and report only material progress or owner-required blockers.
 - Team plans are kept separately from executed roster. A planned seat is empty until a real worker launches; never represent it as active.
+
+- At a suitable idle review wake, submit suggestions through docs/suggestion-protocol.md rather than self-assigning unapproved scope or pinning speculative owner tasks. Kiwi decides and routes actual work; suggestions are separate from assigned inbox items.
