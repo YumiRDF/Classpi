@@ -4,6 +4,8 @@
 
 Hi! Hier ist der aktuelle Stand unseres Smart-Classroom-Projekts, damit du schnell einsteigen kannst.
 
+**Wer macht was?** Unsere [aktuelle deutschsprachige Teamübersicht](team-rundown-de.md) erklärt alle Stationen, Aufgaben und wie du über Kiwi mithelfen kannst. Sie folgt den versionierten Rollen-Dateien, nicht einem angeblichen Live-Arbeitsstatus.
+
 ## Was bauen wir?
 
 Unser Raspberry Pi 4 soll das Raumklima überwachen. DHT22 und BME280 liefern unabhängig voneinander Temperatur und Luftfeuchtigkeit; der BME280 zusätzlich den Luftdruck. Auf einer Webseite am Handy oder PC sollen Messwerte, Diagramme und Lüftungsempfehlung sichtbar sein. Die LED-Ampel soll die Empfehlung anzeigen. Wetterinformationen und die Übertragung der rohen Messwerte an den Schulserver gehören ebenfalls dazu.
@@ -38,4 +40,4 @@ Unser Pi hat Raspberry Pi OS 64 Bit (Debian 13 Trixie). Dieses System behalten w
 
 Du brauchst keine Kopie unseres Datenträgers und keine fremden Passwörter. Mit GitHub-Quellcode und Skripten richtest du ClassPi unter deinem eigenen Konto ein. Das wurde bereits auf unserem bestehenden Pi geprüft; dein eigener Pi mit frischer Lite-Installation ist der nächste separate Test. Die [technische Erklärung](technical-guide.md) hilft dir zu verstehen, wie Sensoren, Datenbank, Lüftungsregeln, Webseite und Netzwerk zusammenarbeiten.
 
-Wir richten deinen Simulationsbetrieb gemeinsam ein, klären dann die sichere Hardware-Verkabelung und arbeiten die echten Mess- und Netzwerktests ab. KI hilft uns beim Programmieren, Testen und Dokumentieren. Wir entscheiden, arbeiten an der Hardware und müssen beide erklären können, wie das System funktioniert.
+Wir richten deinen Simulationsbetrieb gemeinsam ein, klären dann die sichere Hardware-Verkabelung und arbeiten die echten Mess- und Netzwerktests ab. Für 3D-Druck bist du als Teampartner vorgesehen: Kiwi koordiniert Aufträge mit geprüftem Modell, Druckerprofil, Filament und Freigabe der Passformprüfung; Ritsu prüft die tatsächlichen Nachweise. Elektrische Verkabelung bleibt beim Projektinhaber. Noch kein Druck- oder Zugangsnachweis. KI hilft uns beim Programmieren, Testen und Dokumentieren. Wir entscheiden, arbeiten an der Hardware und müssen beide erklären können, wie das System funktioniert.

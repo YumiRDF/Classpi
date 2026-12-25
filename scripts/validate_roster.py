@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +47,10 @@ def validate():
                 visited.add(parent)
                 parent = index[parent]["parent_id"]
             assert "kiwi" in visited, f"worker not rooted at overseer: {ident}"
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts/update_team_rundown.py"), "--check"],
+        check=True,
+    )
     print(f"Roster verified: {len(workers)} workers, baseline {roster['baseline_version']}")
 
 

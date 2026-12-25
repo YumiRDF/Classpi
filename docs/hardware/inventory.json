@@ -1,0 +1,598 @@
+{
+  "schema_version": "1.0.0",
+  "inventory_version": "1.0.3",
+  "updated": "2026-12-26",
+  "owner": "Hotaru",
+  "reviewers": [
+    "Kiwi",
+    "Ritsu",
+    "Takumi",
+    "Koyori"
+  ],
+  "scope": "One ClassPi build on owner’s confirmed Pi; partner's inventory separate and not inferred. The teammate handles physical printing after reviewed dimensions, slicer/QA and explicit release; the owner handles physical wiring after electrical approval.",
+  "evidence_policy": "Quantity minimum_on_hand is a lower bound observed or explicitly owner-reported (see stock field), null = unknown, not zero. school_supplied indicates item category listed as supplied in brief, not proof of actual stock. order_status=owner_reported_ordered reflects owner's ordered listing evidence; listed pack quantity is not quantity ordered/received. Required quantity is per planning build, not a purchase request. Do not expose private photos or secrets. No purchase authorized. owned_reported distinguishes owner stock statements from independent photo/SSH verification; access_confirmed denotes tool access, not possession or a known count.",
+  "entries": [
+    {
+      "id": "HW-PI4",
+      "name": "Raspberry Pi 4 Model B Rev 1.5, 2 GB (b03115)",
+      "scope": "school_baseline",
+      "requirements": [
+        "SC-001",
+        "SC-002",
+        "SC-004",
+        "SC-007",
+        "SC-010"
+      ],
+      "school_supplied": true,
+      "stock": "owned_confirmed",
+      "minimum_on_hand": 1,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": 1,
+      "unit": "board",
+      "evidence": "School brief; actual device model/memory/revision confirmed by Kazane's read-only SSH inspection on 26 Dec (relayed/verified by Kiwi); mock software installed and LAN served.",
+      "role": "Runs all sensing, local database, ventilation logic, web dashboard and MQTT/weather integrations.",
+      "interface": "Standard 40-pin GPIO, I²C; Wi-Fi/Ethernet; USB-C regulated power; boot storage.",
+      "gate": "Actual Pi identified; no physical sensor or enclosure fit certified. Validate PSU, cooling, headless boot and physical harness.",
+      "procurement": "already_on_hand",
+      "owner_action": "No repeat Pi photo or model request; check actual cooler/connector envelope in fit window.",
+      "refs": [
+        "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/",
+        "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html",
+        "https://datasheets.raspberrypi.com/rpi4/raspberry-pi-4-mechanical-drawing.pdf",
+        "../evidence/2026-12-25-pi-mock-install.md",
+        "../evidence/2026-12-26-local-dashboard.md"
+      ],
+      "cad": {
+        "candidate": "TAK-ENC-001 v0.1.0 returned; v0.1.1 independently accepted concept-only",
+        "proposed_repository_path": "mechanical/enclosure/v0.1.1",
+        "datasheet_nominal_mm": [
+          85,
+          56
+        ],
+        "status": "actual mounting, cooler and cable envelope pending",
+        "returned_reason": "Ritsu returned v0.1.0 after approximate attached AM2302 and BME/BMP plug envelopes intersected the sensor pod; actual plug dimensions remain unmeasured."
+      },
+      "order_status": "not_reported"
+    },
+    {
+      "id": "HW-PSU",
+      "name": "Pi 4 USB-C power supply",
+      "scope": "school_baseline",
+      "requirements": [
+        "SC-002",
+        "ENG-001"
+      ],
+      "school_supplied": true,
+      "stock": "owned_reported",
+      "minimum_on_hand": 1,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": 1,
+      "unit": "supply",
+      "evidence": "Owner reported (26 Dec) the original USB-C PSU supplied with the Raspberry Pi is on hand; actual nameplate/output rating and cable not independently read.",
+      "role": "Stable power for Pi and reviewed peripheral budget.",
+      "interface": "Official 15 W USB-C example 5.1 V DC / 3 A; regulated supply appropriate to Pi 4.",
+      "gate": "Use existing original supply for the reviewed build if rating and peripheral headroom are adequate. Check nameplate in the normal electrical acceptance window; no repeat stock question or new PSU order. GPIO is not 5 V tolerant.",
+      "procurement": "already_on_hand",
+      "owner_action": "Retain original supplied PSU; nameplate verification remains an electrical sign-off detail, not a new order.",
+      "refs": [
+        "https://www.raspberrypi.com/products/type-c-power-supply/",
+        "https://www.raspberrypi.com/documentation/computers/getting-started.html",
+        "../requirements-matrix.md"
+      ],
+      "cad": null,
+      "order_status": "not_reported"
+    },
+    {
+      "id": "HW-BOOT",
+      "name": "Boot/storage medium (microSD or supported alternative)",
+      "scope": "baseline_support",
+      "requirements": [
+        "SC-002",
+        "SC-004",
+        "SC-012",
+        "ENG-002"
+      ],
+      "school_supplied": false,
+      "stock": "owned_confirmed",
+      "minimum_on_hand": 1,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": 1,
+      "unit": "boot medium",
+      "evidence": "Kazane read-only SSH check (26 Dec 2026) confirmed boot firmware and OS root on one MMC card device, 29.1 GiB total (~32 GB nominal), 21 GiB available at check, 512 MiB FAT boot and ext4 root. Exact physical brand/form factor and media health unverified; no serial recorded.",
+      "role": "Persistent OS and SQLite history.",
+      "interface": "Installed MMC card (Linux block-device evidence); existing FAT boot and ext4 root. Exact physical form factor not established.",
+      "gate": "Capacity and installed boot medium confirmed read-only. Do not reimage or remove existing boot media. Confirm backups, storage health and headless recovery separately.",
+      "procurement": "already_on_hand",
+      "owner_action": "No repeat capacity/stock check or purchase needed for current running Pi. Partner install needs its own confirmed compatible boot medium.",
+      "refs": [
+        "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/",
+        "https://www.raspberrypi.com/documentation/computers/getting-started.html",
+        "../installation-de.md",
+        "../evidence/2026-12-25-pi-mock-install.md"
+      ],
+      "cad": null,
+      "order_status": "not_reported",
+      "observed_storage": {
+        "source": "Kazane authorized read-only SSH inspection, 2026-12-26",
+        "device_type": "MMC card",
+        "device_capacity_gib": 29.1,
+        "nominal_capacity_gb_approx": 32,
+        "available_gib_at_check": 21,
+        "boot_partition_size_mib": 512,
+        "boot_filesystem": "FAT",
+        "root_filesystem": "ext4",
+        "brand": null,
+        "physical_form_factor": null,
+        "media_health": null
+      }
+    },
+    {
+      "id": "HW-AM2302",
+      "name": "ASAIR AM2302 / DHT22 bare four-pin sensor",
+      "scope": "school_baseline",
+      "requirements": [
+        "SC-001",
+        "SC-009",
+        "ENG-001"
+      ],
+      "school_supplied": true,
+      "stock": "owned_confirmed",
+      "minimum_on_hand": 1,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": 1,
+      "unit": "sensor",
+      "evidence": "School brief; owner front/back/side photos identify ASAIR AM2302 and four bare leads.",
+      "role": "Independent calibrated digital room temperature and relative humidity.",
+      "interface": "Proprietary one-wire data; proposed 3.3 V power and data pull-up, not I²C/1-Wire probe interface.",
+      "gate": "Verify pin orientation, actual pull-up and short harness; independent fresh readings and checksum; no physical result yet.",
+      "procurement": "already_on_hand",
+      "owner_action": "Only pending fit dimensions and approved unpowered wiring/physical tests; no repeat photos.",
+      "refs": [
+        "https://www.aosong.com/uploadfiles/2025/04/20250417105409216.pdf",
+        "supplied-sensors.md"
+      ],
+      "cad": {
+        "candidate": "TAK-MECH-001 v0.1.1",
+        "proposed_repository_path": "mechanical/components/v0.1.1",
+        "source": "components.scad",
+        "reference_export": "exports/am2302-reference.stl",
+        "fit_coupon": "exports/am2302-fit-coupon.stl",
+        "status": "proxy/gauge independently reviewed in cloud; physical fit and repository merge pending"
+      },
+      "order_status": "not_reported"
+    },
+    {
+      "id": "HW-BOSCH-280",
+      "name": "GYBMEP breakout labelled BME/BMP280",
+      "scope": "school_baseline",
+      "requirements": [
+        "SC-001",
+        "SC-009",
+        "ENG-001"
+      ],
+      "school_supplied": true,
+      "stock": "owned_confirmed",
+      "minimum_on_hand": 1,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": 1,
+      "unit": "board",
+      "evidence": "Owner actual purple PCB photos show VIN/GND/SCL/SDA and single mounting hole. Actual fitted chip unverified.",
+      "role": "Intended BME280 independent temperature/RH and absolute pressure; BMP280 cannot supply humidity.",
+      "interface": "Breakout I²C 0x76 or 0x77 only after confirmed address; 3.3 V-facing host and verified breakout VIN/pull-ups.",
+      "gate": "Verify power/logic then target register 0xD0: require 0x60; BMP280 0x58 (or 0x56/57 sample) is not accepted. No assumed RH; no energized test yet.",
+      "procurement": "conditional_replacement",
+      "owner_action": "No new purchase or repeat photo unless verified chip is wrong or broken; physical ID test after approved electrical plan.",
+      "refs": [
+        "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+        "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf",
+        "supplied-sensors.md"
+      ],
+      "cad": {
+        "candidate": "TAK-MECH-001 v0.1.1",
+        "proposed_repository_path": "mechanical/components/v0.1.1",
+        "source": "components.scad",
+        "reference_export": "exports/bme-bmp280-reference.stl",
+        "fit_coupon": "exports/bme-bmp280-fit-coupon.stl",
+        "status": "proxy/gauge independently reviewed in cloud; physical fit and repository merge pending"
+      },
+      "order_status": "not_reported"
+    },
+    {
+      "id": "HW-TRAFFIC",
+      "name": "GERUI T-shaped 8 mm three-colour LED module",
+      "scope": "school_baseline",
+      "requirements": [
+        "SC-007",
+        "ENG-001"
+      ],
+      "school_supplied": true,
+      "stock": "owned_confirmed",
+      "minimum_on_hand": 1,
+      "units_per_listed_pack": 8,
+      "qty_ordered": null,
+      "required_qty_per_build": 1,
+      "unit": "module",
+      "evidence": "School baseline calls for LED traffic light; owner ordered listing shows pack of 8. At least one actual matching module photographed; no pack inventory/total delivery count confirmed.",
+      "role": "Shows backend ventilation recommendation visibly.",
+      "interface": "Label order G/Y/R/GND, three apparent resistors, likely common return (unverified); catalog 3.3–5 V, advertised 13/13/25 mA.",
+      "gate": "Confirm polarity, series resistances and current; independent external drive, fail-off and observed red/yellow/green/off; DO NOT connect directly to GPIO.",
+      "procurement": "already_on_hand",
+      "owner_action": "No repeated photos or duplicate module purchase. Verify fit and safe external driver before owner wiring.",
+      "refs": [
+        "https://www.amazon.de/dp/B0F5PXL3RM",
+        "traffic-light.md"
+      ],
+      "cad": {
+        "candidate": "TAK-MECH-001 v0.1.1",
+        "proposed_repository_path": "mechanical/components/v0.1.1",
+        "source": "components.scad",
+        "reference_export": "exports/traffic-light-reference.stl",
+        "fit_coupon": "exports/traffic-light-fit-coupon.stl",
+        "status": "proxy/gauge independently reviewed in cloud; physical fit and repository merge pending"
+      },
+      "order_status": "owner_reported_ordered"
+    },
+    {
+      "id": "HW-ENS-AHT",
+      "name": "ARCELI ENS160+AHT21 combined breakout",
+      "scope": "optional_stretch",
+      "requirements": [
+        "ENG-001",
+        "ENG-002"
+      ],
+      "school_supplied": false,
+      "stock": "unverified",
+      "minimum_on_hand": null,
+      "units_per_listed_pack": 2,
+      "qty_ordered": null,
+      "required_qty_per_build": 1,
+      "unit": "board",
+      "evidence": "Owner ordered listing ASIN B0CRTRL54T, two-module package; real delivery/board markings/verified quantities unknown.",
+      "role": "Optional VOC-related estimated equivalent CO₂/eCO₂, TVOC and indicative indoor index; AHT21 temperature/RH for ambient compensation. Not direct CO₂.",
+      "interface": "Chip I²C addresses ENS160 0x52/53 and AHT21 0x38 fixed; example labels VIN/3V3/GND/SCL/SDA/ADD/CS/INT; actual breakout supply/logic unknown.",
+      "gate": "First verify actual module/photos and regulator/logic; one initially, second as spare only if received; dual AHT21s conflict on same bus; verify readiness/compensation/heat, no automatic new MQTT schema or control metric.",
+      "procurement": "ordered_check_receipt",
+      "owner_action": "Only this remaining actual board photo when available; leave disconnected until verified; optional stretch decision separate.",
+      "refs": [
+        "https://www.amazon.de/dp/B0CRTRL54T",
+        "https://www.sciosense.com/wp-content/uploads/2023/12/ENS160-Datasheet.pdf",
+        "https://www.aosong.com/userfiles/files/media/Data%20Sheet%20AHT21.pdf",
+        "ordered-item-02.md"
+      ],
+      "cad": {
+        "candidate": "not modelled; optional heated-sensor position to be engineered",
+        "status": "actual breakout and plug/thermal envelope pending"
+      },
+      "order_status": "owner_reported_ordered"
+    },
+    {
+      "id": "HW-JUMPERS",
+      "name": "Insulated jumper wires / mating connectors",
+      "scope": "school_baseline",
+      "requirements": [
+        "SC-001",
+        "SC-007",
+        "ENG-001"
+      ],
+      "school_supplied": true,
+      "stock": "owned_reported",
+      "minimum_on_hand": 1,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": null,
+      "unit": "wire/connector",
+      "evidence": "Owner reported a couple of jumper wires on hand (26 Dec); exact count, connector genders and lengths unknown; willing to order needed lengths.",
+      "role": "Approved signal, supply/common-reference connections and strain relief.",
+      "interface": "Provisional insulated 2.54 mm female–female and female–male jumper connections for male Pi/module headers and breadboard; short male–male interconnect for bench junctions. Confirm actual terminal fit.",
+      "gate": "Route determines final lengths/genders/count; keep direct signal leads short, avoid exposed shorts and verify strain relief. Bench 20 cm leads are planning quantities, not a final enclosure measurement.",
+      "procurement": "top_up_if_short",
+      "owner_action": "Use existing suitable leads first; top up from the bench checklist only if missing. Exact final installed harness lengths/driver cables wait for approved pin map/route.",
+      "refs": [
+        "../requirements-matrix.md",
+        "supplied-sensors.md",
+        "traffic-light.md"
+      ],
+      "cad": null,
+      "order_status": "not_reported"
+    },
+    {
+      "id": "HW-DHT-PULLUP",
+      "name": "AM2302 data pull-up resistor / reviewed harness",
+      "scope": "baseline_support",
+      "requirements": [
+        "SC-001",
+        "ENG-001"
+      ],
+      "school_supplied": false,
+      "stock": "unverified",
+      "minimum_on_hand": null,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": 1,
+      "unit": "pull-up path",
+      "evidence": "Bare sensor; ASAIR manual recommends typical 5.1 kΩ short cable; owner can order exact resistor/mating requirements but existing resistor stock unknown (26 Dec).",
+      "role": "Restores the bidirectional data line to idle-high at the same 3.3 V rail.",
+      "interface": "One external 5.1 kΩ axial through-hole resistor (±5% or better, ≥0.125 W; ordinary 0.25 W is suitable for the 3.3 V pull-up), if no approved existing pull-up in harness.",
+      "gate": "Do not add if the reviewed harness already has a suitable pull-up. Never 5 V signal; resistor selection and fault checks before wiring.",
+      "procurement": "needed_if_absent",
+      "owner_action": "Recommended order-ready if absent: one 5.1 kΩ 0.25 W resistor, ±5% or better; one optional spare. Do not duplicate an existing suitable pull-up.",
+      "refs": [
+        "https://www.aosong.com/uploadfiles/2025/04/20250417105409216.pdf",
+        "supplied-sensors.md"
+      ],
+      "cad": null,
+      "order_status": "not_reported"
+    },
+    {
+      "id": "HW-LED-DRIVER",
+      "name": "External 3-channel LED driver and per-branch limiting",
+      "scope": "baseline_support",
+      "requirements": [
+        "SC-007",
+        "ENG-001"
+      ],
+      "school_supplied": false,
+      "stock": "unverified",
+      "minimum_on_hand": null,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": 1,
+      "unit": "3-channel assembly",
+      "evidence": "Actual LED photo and seller currents; no safe driver or suitable existing stock yet identified. Owner willing to order an external driver if required (26 Dec); no order placed.",
+      "role": "Carries LED load instead of GPIO; 3 independently driven levels and fail-off bias.",
+      "interface": "Three separately controlled channels with verified 3.3 V logic compatibility, default-off on reset/high-Z, no 5 V backfeed, and source/sink switching appropriate to verified polarity; design candidate rating ≥50 mA continuous/channel (margin on seller's 25 mA, not current limiting).",
+      "gate": "External stage required by conservative design. Confirm actual branch polarity, resistor paths, worst-case current and appropriate load supply; candidate 50 mA/channel capability and simultaneous-fault supply margin do not authorize current. Select exact part/limiting/default-off components only after independent electrical review. Never direct GPIO.",
+      "procurement": "design_then_check_stock",
+      "owner_action": "Wait for reviewed actual LED topology/current before ordering exact driver and extra resistors. Owner has offered to order if required; not proof of purchase/stock.",
+      "refs": [
+        "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html",
+        "traffic-light.md"
+      ],
+      "cad": {
+        "candidate": "TAK-ENC-001 v0.1.0 returned; v0.1.1 independently accepted concept-only",
+        "status": "driver component size/supply/heat and clearance unknown; serviceable electronics bay required",
+        "returned_reason": "Ritsu returned v0.1.0 after approximate attached AM2302 and BME/BMP plug envelopes intersected the sensor pod; actual plug dimensions remain unmeasured."
+      },
+      "order_status": "not_reported"
+    },
+    {
+      "id": "HW-MOUNT-HARNESS",
+      "name": "Breadboard / insulated interconnect mounting as appropriate",
+      "scope": "baseline_support",
+      "requirements": [
+        "ENG-001"
+      ],
+      "school_supplied": false,
+      "stock": "unverified",
+      "minimum_on_hand": null,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": null,
+      "unit": "mounting assembly",
+      "evidence": "Owner can order exact connector/mating requirements if needed; existing breadboard/terminal stock and final design remain unknown (26 Dec).",
+      "role": "Secure pull-up/driver and approved harness connections; initial prototype may use breadboard, final enclosure needs properly supported insulated joints.",
+      "interface": "Mating reviewed wire/driver parts and insulated supports, access to service.",
+      "gate": "Use existing suitable solderless breadboard/approved equivalent for safe temporary pull-up junction; final enclosed interconnect after driver and actual plug/thermal/strain-relief review. No live loose wiring.",
+      "procurement": "prototype_if_absent",
+      "owner_action": "One modest solderless breadboard, e.g. 400 contact points, if no suitable existing equivalent; no final harness or driver mounting purchase from approximate CAD.",
+      "refs": [
+        "supplied-sensors.md",
+        "traffic-light.md"
+      ],
+      "cad": null,
+      "order_status": "not_reported"
+    },
+    {
+      "id": "HW-COOLING",
+      "name": "Installed cooler / heatsink / fan (if any)",
+      "scope": "baseline_support",
+      "requirements": [
+        "ENG-001",
+        "ENG-002"
+      ],
+      "school_supplied": false,
+      "stock": "unverified",
+      "minimum_on_hand": null,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": null,
+      "unit": "cooling assembly",
+      "evidence": "Pi connected/working; installed cooler model, presence, height and power not established.",
+      "role": "Protect Pi performance under sustained load; isolate heat from room-air sensor bay.",
+      "interface": "Existing compatible passive or active cooler if present; verify mounting and suitable supply; no guessed GPIO fan wiring.",
+      "gate": "Assess actual installed cooler envelope, airflow and temperatures; choose additional cooling only if justified by measured thermal test.",
+      "procurement": "verify_stock",
+      "owner_action": "Report existing cooler height/extent at fit check if present; no automatic purchase.",
+      "refs": [
+        "https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/",
+        "https://datasheets.raspberrypi.com/rpi4/raspberry-pi-4-mechanical-drawing.pdf",
+        "supplied-sensors.md"
+      ],
+      "cad": {
+        "candidate": "TAK-ENC-001 v0.1.0 returned; v0.1.1 independently accepted concept-only",
+        "status": "actual top/side cooler/plug envelope required",
+        "returned_reason": "Ritsu returned v0.1.0 after approximate attached AM2302 and BME/BMP plug envelopes intersected the sensor pod; actual plug dimensions remain unmeasured."
+      },
+      "order_status": "not_reported"
+    },
+    {
+      "id": "HW-MECHANICAL",
+      "name": "3D-printed enclosure, fasteners, standoffs, vented ambient bay",
+      "scope": "optional_stretch",
+      "requirements": [
+        "ENG-001",
+        "ENG-002"
+      ],
+      "school_supplied": false,
+      "stock": "unverified",
+      "minimum_on_hand": null,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": 1,
+      "unit": "enclosure set",
+      "evidence": "Takumi's component/coupon CAD v0.1.1 reviewed as draft geometry; Ritsu returned enclosure v0.1.0 on approximate AM2302 and BME/BMP attached-connector interference. Ritsu independently accepted v0.1.1 as concept-only; actual measured fit and printing remain pending; no physical print or fit accepted. Owner assigned physical printing to Teampartner 3D-Druck (26 Dec); equipment availability and actual print still unverified.",
+      "role": "Safe removable enclosure, separate room-air sensing and Pi exhaust, strain relief and LED visibility.",
+      "interface": "Pi4 mechanical drawing; measured holes, connector clearances, insulating fasteners/clearances.",
+      "gate": "Confirm measured module/installed plug clearances, fastener dimensions, printer/material/nozzle/profile and exact-version independent geometry and slicer QA. Release each print only after these gates and the scoped authorization; no real print yet. Dry-fit cooled coupon unpowered, then verify actual fit and thermal performance before final installation. Do not select fasteners from photo estimates.",
+      "procurement": "design_then_check_stock",
+      "owner_action": "Teampartner 3D-Druck owns physical printing and assigned printer-preparation task; no new parallel request. Existing fit-measurement action provides hardware dimensions; await approved exact CAD, actual dimensional evidence, slicer and Ritsu QA before printing. No purchase or duplicate task.",
+      "refs": [
+        "https://datasheets.raspberrypi.com/rpi4/raspberry-pi-4-mechanical-drawing.pdf",
+        "supplied-sensors.md",
+        "traffic-light.md"
+      ],
+      "cad": {
+        "component_candidate": "TAK-MECH-001 v0.1.1",
+        "candidate": "TAK-ENC-001 v0.1.0 returned; v0.1.1 independently accepted concept-only",
+        "proposed_repository_path": "mechanical/enclosure/v0.1.1",
+        "status": "not physically measured, printed or validated; returned v0.1.0 preserved; Ritsu accepted v0.1.1 as concept-only, not fit or print release",
+        "returned_reason": "Ritsu returned v0.1.0 after approximate attached AM2302 and BME/BMP plug envelopes intersected the sensor pod; actual plug dimensions remain unmeasured."
+      },
+      "order_status": "not_reported",
+      "responsible_physical_print": "Teampartner 3D-Druck"
+    },
+    {
+      "id": "HW-VERIFY-TOOLS",
+      "name": "Suitable verification access: multimeter, current-limited test supply, reference ambient meter",
+      "scope": "baseline_support",
+      "requirements": [
+        "ENG-001",
+        "ENG-002",
+        "SC-001",
+        "SC-007"
+      ],
+      "school_supplied": false,
+      "stock": "access_confirmed",
+      "minimum_on_hand": null,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": null,
+      "unit": "test access",
+      "evidence": "Owner confirmed access to a multimeter and current-limited laboratory supply on 26 Dec; no ownership/count, ratings or measured data inferred; ambient reference meter and qualified test window still unverified.",
+      "role": "Enables qualified disconnected-board checks, verified current/supply, and comparative mounted versus free-air temperature/RH evidence.",
+      "interface": "Separately rated electrical measurement equipment; conditional isolated low-voltage test source; optional ambient reference.",
+      "gate": "Use confirmed tool access only in a reviewed, supervised measurement window. Verify equipment suitability; no guessed resistor/rail/current, no deliberate hazardous exposure. Reference ambient measurement remains later acceptance work.",
+      "procurement": "access_no_buy",
+      "owner_action": "No repeat meter/lab-supply stock question or purchases; arrange approved actual checks and reference ambient access when needed.",
+      "refs": [
+        "supplied-sensors.md",
+        "traffic-light.md"
+      ],
+      "cad": null,
+      "order_status": "not_reported"
+    },
+    {
+      "id": "HW-RECOVERY-MEDIA",
+      "name": "Compatible spare storage / card reader / backup destination",
+      "scope": "optional_stretch",
+      "requirements": [
+        "SC-004",
+        "SC-010",
+        "SC-012",
+        "ENG-002"
+      ],
+      "school_supplied": false,
+      "stock": "unverified",
+      "minimum_on_hand": null,
+      "units_per_listed_pack": null,
+      "qty_ordered": null,
+      "required_qty_per_build": null,
+      "unit": "recovery access",
+      "evidence": "Synthetic database backup/restore verified in cloud; actual spare media and local backup destination unknown.",
+      "role": "Fresh partner install and safe reproducibility/rollback, offline recovery without touching original media.",
+      "interface": "Correct boot media/card reader or reviewed equivalent; approved private backup path.",
+      "gate": "Select only after storage inventory/partner needs. Never erase existing boot media or share credentials/database in public repository.",
+      "procurement": "verify_access_not_purchase",
+      "owner_action": "Partner confirms own media and backup access; no spare purchase until justified.",
+      "refs": [
+        "https://www.raspberrypi.com/documentation/computers/getting-started.html",
+        "../installation-de.md",
+        "../evidence/2026-12-25-storage-retention-recovery.md"
+      ],
+      "cad": null,
+      "order_status": "not_reported"
+    }
+  ],
+  "physical_print_owner": "Teampartner 3D-Druck (assigned responsibility only; no print, receipt, equipment or approval certified)",
+  "procurement_checklist": {
+    "basis": "one build, owner orders personally; no verified seller ETA or new purchase; use existing suitable parts, subtract verified stock.",
+    "ready_if_absent": [
+      {
+        "bom_id": "HW-DHT-PULLUP",
+        "quantity": 1,
+        "spec": "5.1 kΩ axial resistor, 0.25 W, ±5% or better; stable short 3.3 V sensor pull-up (plus optional one spare)",
+        "why": "bare AM2302; manufacturer typical 5.1 kΩ; required pull-up path, not add in parallel if already suitable"
+      },
+      {
+        "bom_id": "HW-MOUNT-HARNESS",
+        "quantity": 1,
+        "spec": "modest solderless breadboard, e.g. 400 contact points, or reviewed equivalent interconnect",
+        "why": "temporary protected pull-up/junction; final enclosure mount separate"
+      },
+      {
+        "bom_id": "HW-JUMPERS",
+        "quantity": 10,
+        "spec": "insulated 2.54 mm female–female 20 cm leads, bench set; use matching stock first",
+        "why": "planning allowance for 4 BME links and up to 3 AM2302 direct/intermediate links plus spares; not final netlist"
+      },
+      {
+        "bom_id": "HW-JUMPERS",
+        "quantity": 10,
+        "spec": "insulated 2.54 mm female–male 20 cm leads, bench set; use matching stock first",
+        "why": "planning allowance for short male-header to breadboard connections and junction; actual terminal fit must be checked"
+      },
+      {
+        "bom_id": "HW-JUMPERS",
+        "quantity": 5,
+        "spec": "short insulated male–male breadboard jumper wires about 10 cm; if missing",
+        "why": "short bench junction links; use matching stock first"
+      }
+    ],
+    "wait_for_review": [
+      {
+        "bom_id": "HW-LED-DRIVER",
+        "quantity": 1,
+        "spec": "one 3-channel stage or three independent switches; 3.3 V control, independent default-off and no backfeed, ≥50 mA continuous/channel planning rating; source if common cathode, sink if common anode; load rail and series-current limiting based on confirmed actual circuit",
+        "release_gate": "measure/identify board polarity, resistor paths, electrical current/supply and get Ritsu review; exact MPN, rail and extra limiting/bias values not known. No direct GPIO or blind driver order."
+      },
+      {
+        "bom_id": "HW-BOSCH-280",
+        "quantity": 1,
+        "spec": "real BME280 breakout with documented 3.3 V-compatible host interface; only if existing board identified wrong/failed",
+        "release_gate": "0xD0 ID 0x60 required after safe bring-up; 0x58 is BMP280, not accepted; no purchase from shared silkscreen."
+      },
+      {
+        "bom_id": "HW-JUMPERS",
+        "quantity": null,
+        "spec": "final installed harness connector genders and lengths, including LED driver branch leads",
+        "release_gate": "approved real connector fit, pin map, measured routed length and bend/strain relief; bench leads are not final fit"
+      }
+    ],
+    "do_not_buy_now": [
+      "HW-PI4",
+      "HW-PSU",
+      "HW-BOOT",
+      "HW-AM2302",
+      "HW-TRAFFIC",
+      "HW-VERIFY-TOOLS (meter/lab supply access)",
+      "HW-ENS-AHT (ordered, optional; do not assume received)",
+      "HW-COOLING (only measured need)",
+      "HW-MECHANICAL (only after actual dimensions/slicer QA)",
+      "HW-RECOVERY-MEDIA (conditional separate partner/recovery scope)"
+    ],
+    "schedule": {
+      "school_marketplace": "2027-01-29",
+      "internal_early_hardware_gate": "2027-01-04",
+      "internal_mvp_gate": "2027-01-11",
+      "internal_freeze": "2027-01-26",
+      "bench_ready_receipt_target": "2027-01-02",
+      "conditional_driver_receipt_target": "2027-01-08",
+      "rule": "If stock is missing, owner may order the supported bench essentials immediately with a verified seller delivery promise by Jan 2 (internal planning target, not ETA), or borrow/use existing lab parts. Inspect LED/Bosch at earliest reviewed window, order the exact conditional part only after approval with receipt before Jan 8 internal target for Jan 11 MVP. Order-by is the target receipt date minus the actual seller-stated lead time including business days/holidays and handling; none verified, so no claimed shipping or order-by calendar date. If targets cannot be met, flag risk/use suitable loan stock; keep mock running, never shortcut safety."
+    }
+  }
+}

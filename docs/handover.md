@@ -1,4 +1,4 @@
-# Handover protocol — v1.5
+# Handover protocol — v1.6
 
 A handover is a reviewable transfer of a defined deliverable, not a notification that work is "done." The sender owns the artifact until the receiver accepts it. Kiwi integrates and resolves disputes.
 
@@ -29,7 +29,7 @@ Receiver acceptance: <name, status, date, checks performed>
 | Shigure | Kohaku, Kazane, Ritsu | Versioned REST schema, event/sample contract, data fixtures, ventilation decision ID | UI renders fixtures; Kazane maps raw metrics; QA tests schema, freshness, thresholds and persistence |
 | Kazane | Shigure, Kohaku, Ritsu | Weather cache/status, raw MQTT publisher, LAN access contract | Local monitoring survives disconnected services; correct broker fixtures and weather states |
 | Kohaku | Shigure, Ritsu, Koyori | Frontend build, UI states, accessibility and demo route | API compatibility, mobile/desktop smoke tests, stale/error handling, clear mock/live label |
-| Takumi | Hotaru, Ritsu, Kiwi, Koyori | Editable mechanical CAD, dimension/assumption ledger, clearance/thermal/mounting plan, export and geometry evidence | Hotaru reviews electrical clearance and safe module mounting; Ritsu independently reviews exact exports and physical acceptance plan; Kiwi gates owner-dependent printing and fit choices. No fit proven from a photo or render. |
+| Takumi | Hotaru, Ritsu, Kiwi, Koyori | Editable mechanical CAD, dimension/assumption ledger, clearance/thermal/mounting plan, export and geometry evidence | Hotaru reviews electrical clearance and safe module mounting; Ritsu independently reviews exact exports and physical acceptance plan; Kiwi coordinates all physical print assignments to the authorized human teammate, with reviewed printer/profile/filament, safety and fit gates. The owner handles wiring and may measure/dry-fit after review; Ritsu accepts actual evidence. No fit proven from a photo or render. |
 | Ritsu | Kiwi, all, Koyori | Commit-specific CI and hardware acceptance, deployment and rollback | Kiwi sees reproducible pass/failure and untested items; returned failures assigned to responsible lead |
 | Kiwi | Koyori, project owner | Reviewed release and verified evidence | Demo checklist, clean README, sanitized AI logs, public-release safety review |
 | Koyori | Kiwi | Final submission readiness and missing evidence | Every requirement mapped; separate simulation/physical verification; no secret leaks |
@@ -38,3 +38,5 @@ Receiver acceptance: <name, status, date, checks performed>
 No individual may invent teacher broker details or group ID, conflate GPIO-write success with physical illumination, publish unknown sensor capabilities, claim a mocked result as hardware evidence, or silently change shared API fields. Escalate to Kiwi with a proposed resolution. Kiwi asks the project owner only when no safe independent progress is possible.
 
 At candidate integration distinguish Kiwi-reviewed development acceptance from explicit owner approval, record the concise candidate rundown and retain reproducible rollback. See [release checkpoints](release-checkpoints.md).
+
+Each worker reads the current [engineering contracts index](engineering-contracts.md) and canonical interfaces before work. Half-hourly independent review and separate all-hands reconcile actual proposed/accepted changes, affected receivers' acknowledgments/objections, versions and acceptance/rollback criteria. Report no-change or deferred/blocked honestly; version and distribute agreed interface and role changes before changed behavior. Planned seats are not receivers unless genuinely recruited.

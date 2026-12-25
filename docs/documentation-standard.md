@@ -1,4 +1,4 @@
-# Documentation standard — v1.6
+# Documentation standard — v1.6.1
 
 The project owner requested complete documentation of AI use and every technical component. Documentation is an acceptance deliverable for each specialist, not an optional polish task.
 
@@ -17,3 +17,7 @@ Each technical lead maintains a Markdown document under docs/components/ for the
 - Reproducible, accurate explanation appropriate for both students to present in their own words; diagrams when useful.
 
 Koyori owns the integrated technical guide and checks documentation at every handover. Ritsu tests the README and claims; Kiwi rejects implementation handovers lacking required component explanation. Do not document unavailable hardware as implemented.
+
+## Project-channel isolation
+
+Use docs/project-channel-policy.md. Keep dated private project decision records separate from shareable project facts, implementation docs and distinct website threads. Never import personal ChatGPT, private owner conversation or personal information into a teammate response or project knowledge source. Log only relevant redacted request/actual disposition and evidence necessary for project traceability; private chat bodies are not public or automatically shared. For routed actual-worker responses preserve verified source, actual status and redacted relevant content; never invent a reply.

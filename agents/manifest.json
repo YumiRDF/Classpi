@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "baseline_version": "1.11.0",
+  "baseline_version": "1.12.0",
   "baseline_file": "AGENTS.md",
-  "baseline_sha256": "a0b30edd1009ea1e463bd8fbb45aec2663e7eb414f4fea49281f6e8152fd4f75",
+  "baseline_sha256": "f8fa981ebde7123a354ba58289747f6c447cec9bddc964ae9abbce7514038113",
   "workers": [
     {
       "id": "kiwi",
@@ -11,8 +11,8 @@
       "parent_id": null,
       "membership": "active",
       "instruction_file": "agents/overseer.md",
-      "instruction_version": "1.10.0",
-      "instruction_sha256": "cd3c82817dff396e900d070bb9240a21c75521cfebe492cd1f7472e2250f9d6a",
+      "instruction_version": "1.11.0",
+      "instruction_sha256": "519f369c4ecdcb86305d82bd3fa8f8e2c83f387b25984d10a92608871ff2b8a7",
       "model_requested": "overseer default",
       "reasoning_requested": "overseer default"
     },
@@ -23,8 +23,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/hardware.md",
-      "instruction_version": "1.10.0",
-      "instruction_sha256": "3ca7a1cafb2dd2a6e42a1ad4ccbcba8009055d8677bc8e70598e0e231055742e",
+      "instruction_version": "1.11.0",
+      "instruction_sha256": "c156a640d92c1c79bbd142d6a42c1f6dbbc1aaf9b5a16b2b923bb90d73014743",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -35,8 +35,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/data-backend.md",
-      "instruction_version": "1.10.0",
-      "instruction_sha256": "0507442eddeafbcb4bb88236289697f4d693b7da0fe5baf69ac2659911fa2496",
+      "instruction_version": "1.11.0",
+      "instruction_sha256": "b7805bbb3fe0692600f2bbaade93dd0f12d8a7705825b673e1a183bc458c4d93",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -47,8 +47,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/dashboard.md",
-      "instruction_version": "1.10.0",
-      "instruction_sha256": "0015ee0c745b855e2d011a3c770df7109d7f8a00f0fbe9874526742f902098da",
+      "instruction_version": "1.11.0",
+      "instruction_sha256": "1db36473b6bc7ba418a5d61b730c6aa5df9cf030204dd5e6c1a53d92aa08aeab",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -59,8 +59,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/integrations.md",
-      "instruction_version": "1.10.0",
-      "instruction_sha256": "85123a957990e1a5da4e5100979842261fe6e8c30adbc99a85aa60abc70f9eff",
+      "instruction_version": "1.11.0",
+      "instruction_sha256": "55341f2785263546bf4fee1048db69cb792cc7bc0944a42e5f1a8e30d56a23c2",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -71,8 +71,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/devops-qa.md",
-      "instruction_version": "1.10.0",
-      "instruction_sha256": "2097e648253f0fd165eb364c297e906e2ad73da4bdfef89158029476e3e85534",
+      "instruction_version": "1.11.0",
+      "instruction_sha256": "8517ccc58182b4d4ad1dacafadb7005702df86dac980aad263faa7454400f032",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -83,8 +83,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/requirements-delivery.md",
-      "instruction_version": "1.10.0",
-      "instruction_sha256": "1ef00f1b6293643ae6bcfe915a4a5f87c762a573accc68ac1cf2c951a90cf1dd",
+      "instruction_version": "1.11.0",
+      "instruction_sha256": "e5f7c38a5ea815d9048fbca1dad71104970fdbcdd57bdb7241b57fad8084583a",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -95,8 +95,8 @@
       "parent_id": "kiwi",
       "membership": "active",
       "instruction_file": "agents/mechanical.md",
-      "instruction_version": "1.0.0",
-      "instruction_sha256": "52640694adf1928da6060046bf862cad5afd1e3d1593b684b4fe1b0cf4fd58bf",
+      "instruction_version": "1.1.0",
+      "instruction_sha256": "46b2597b76bb9d330467834c7672703eb4b049f58bf99188dbac61b2f80c6659",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -115,12 +115,12 @@
     {
       "id": "fuyune",
       "display_name": "Fuyune",
-      "role": "Character concept artist",
+      "role": "Character & production asset artist",
       "parent_id": "kohaku",
       "membership": "active",
       "instruction_file": "agents/subagents/kohaku/fuyune.md",
-      "instruction_version": "1.1.0",
-      "instruction_sha256": "52cb291a8880b738eff26937d7d7457571ef41cdaf17090cee1172e06c40c1d5",
+      "instruction_version": "1.2.0",
+      "instruction_sha256": "bc62b71847ac46a701c0164007781e0d3a9f7dca723f92b6848d6f1ac0bdd372",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },

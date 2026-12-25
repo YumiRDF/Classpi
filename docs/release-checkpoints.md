@@ -1,4 +1,4 @@
-# Owner checkpoint and reviewed development candidates — v1.0
+# Owner checkpoint and reviewed development candidates — v1.1
 
 A checkpoint is the exact reproducible state the human owner explicitly accepted. A development candidate may be reviewed by Kiwi and integrated autonomously without being owner-approved. No existing tag or SHA is asserted to be owner-approved here until an actual decision identifies it.
 
@@ -26,3 +26,5 @@ A checkpoint is the exact reproducible state the human owner explicitly accepted
 2. Before merge ensure affected roles actually reviewed it; unresolved material objections or blocked safety tests remain pending. Integrate authorized reversible changes with recorded Kiwi decision; publish only sanitized reviewed files. Keep private logs/photos/credentials and live HQ state separate.
 3. When the owner explicitly approves a specific checkpoint, record that decision/scope and exact artifacts, create a uniquely named immutable checkpoint tag through Kiwi, verify tag resolves to reviewed commit, preserve any corresponding private HQ/version reference. Do not retroactively label an earlier candidate owner-approved. A decision approving one feature is not approval of unrelated changes.
 4. If a candidate fails, return it to its owner or revert to the appropriate reviewed source, verify it, and follow [controlled Pi update/recovery](../deploy/README.md) for actual service/state changes. Restore only compatible state from reviewed backups after any necessary authorization. Do not overwrite the data of a functioning deployment merely to demonstrate rollback.
+
+A private project communication/access candidate is a separate consequential change. See [project-channel policy](project-channel-policy.md). Candidate rundown must distinguish policy documentation, implemented feature, independently tested access isolation and actual deployment; verify actor/thread/task scope, authorized context assembly, genuine worker response/queued behavior, privacy, rollback and separately approved identity/invitation. Policy document approval alone cannot deploy code, grant access or establish actual teammate participation.

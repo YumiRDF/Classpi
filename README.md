@@ -2,6 +2,8 @@
 
 Raspberry Pi 4 classroom environmental monitoring and ventilation guidance, built by a student-led AI-assisted team.
 
+**Für unseren Teampartner:** [Wer macht was? Aktuelle Teamübersicht auf Deutsch](docs/team-rundown-de.md) · [Partner-Übersicht](docs/partner-briefing-de.md) · [Installation](docs/installation-de.md).
+
 **Development status (25 December 2026): mock prototype v0.1.0 installed and run on an actual ARM64 Raspberry Pi; desktop Chrome verified on the local network. Not a physical classroom release.** The accepted source contains simulated independent sensors, SQLite history and analytics, one ventilation policy, simulated traffic-light commands, a local dashboard, settings and isolated weather/MQTT components. The default application deliberately refuses live mode; it does not read actual hardware or contact the school broker. See the [requirements and evidence matrix](docs/requirements-matrix.md).
 
 ## What works in the mock prototype
@@ -102,7 +104,7 @@ After approval, the [future service lifecycle, headless transition, update and r
 - Components: [sensors](docs/components/sensors.md), [backend](docs/components/backend.md), [dashboard](docs/components/dashboard.md), [integrations](docs/components/integrations.md), [deployment/QA](docs/components/deployment.md).
 - [School requirements and acceptance](docs/requirements-matrix.md) · [Test plan](docs/test-plan.md) · [Deployment procedure](deploy/README.md).
 - [Deutschsprachige Partner-Übersicht](docs/partner-briefing-de.md) · [Deutschsprachige Installationsanleitung](docs/installation-de.md) (reviewed setup with actual existing-Pi mock verification; fresh partner Lite installation pending).
-- [Engineering team and hierarchy](agents/README.md) · [Versioned worker roster](agents/manifest.json) · [Worker versioning](docs/worker-versioning.md).
+- [Deutschsprachige Teamübersicht (versioniert)](docs/team-rundown-de.md) · [Engineering team and hierarchy](agents/README.md) · [Versioned worker roster](agents/manifest.json) · [Worker versioning](docs/worker-versioning.md).
 - [Public AI-use summary](docs/ai-use-summary.md). Detailed conversation documentation is prepared separately for the teacher through the approved private submission route; live team activity and owner actions remain private.
 
 Marketplace milestone: **29 January 2027**. The project is not ready for final submission until the remaining evidence and safety gates are resolved.

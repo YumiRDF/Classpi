@@ -1,4 +1,4 @@
-# Department inbox and scheduling — v1.11.0
+# Department inbox and scheduling — v1.12.0
 
 A mailbox is a real queue, not decoration. Each department head sees new assignments, returned handovers and dependency requests. Kiwi owns cross-team routing and a backup review schedule.
 
@@ -10,3 +10,9 @@ A mailbox is a real queue, not decoration. Each department head sees new assignm
 - Team plans are kept separately from executed roster. A planned seat is empty until a real worker launches; never represent it as active.
 
 - At separate :00/:30 department self-reviews, every actual lead targets two genuine independent own-area and cross-team reviews/hour when capacity permits; record actual completion, no material suggestion or deferred coverage. Submit suggestions through docs/suggestion-protocol.md rather than self-assigning unapproved scope or pinning speculative owner tasks. Kiwi decides and routes actual work; suggestions are separate from assigned inbox items.
+
+## Proposed human project-channel request routing
+
+Follow docs/project-channel-policy.md. Only verified scoped human project requests may enter the inbox. A teammate can view their own assignments, submit evidence for own tasks, message Kiwi and request a named actual worker; the request is not an automatic task or access grant. Kiwi validates scope/evidence/identity and records accept/return/queue without exposing the owner’s private tasks/chat. An owner inquiry to a named real lead/subagent stays a distinct inquiry (not a task until separately assigned); route through Kiwi and parent as relevant, report actual worker response or pending/unavailable, not fabricated activity. Use stable IDs and role-scoped evidence pointers. No personal ChatGPT or other human thread enters the project request/reply context.
+
+Use [engineering contracts](engineering-contracts.md) to validate sender/receiver ownership at intake; route shared-interface changes to affected actual receivers for acknowledgment, version review and acceptance criteria at the half-hour audit before behavior changes.
