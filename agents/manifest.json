@@ -107,8 +107,8 @@
       "parent_id": "kohaku",
       "membership": "active",
       "instruction_file": "agents/subagents/kohaku/fuyune.md",
-      "instruction_version": "1.0.0",
-      "instruction_sha256": "3c42d1c6a438b3d25ac30563ac0d391f12faaeb3a0dc18c9ef0891da2891c263",
+      "instruction_version": "1.1.0",
+      "instruction_sha256": "52cb291a8880b738eff26937d7d7457571ef41cdaf17090cee1172e06c40c1d5",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     },
@@ -119,8 +119,8 @@
       "parent_id": "kohaku",
       "membership": "active",
       "instruction_file": "agents/subagents/kohaku/suzune.md",
-      "instruction_version": "1.0.0",
-      "instruction_sha256": "28c0256efd33698873eea9c04df64b0b8ae2e2f8e91f70570402a9de3fe70ec2",
+      "instruction_version": "1.1.0",
+      "instruction_sha256": "5d173750f42a306bb7e61cd360ba66b2f6700e562e7af33c139136a81dd2d9eb",
       "model_requested": "gpt-6.2-astra",
       "reasoning_requested": "ultra"
     }
