@@ -1,0 +1,212 @@
+[
+  {
+    "file": "am2302-fit-coupon.stl",
+    "triangles": 240,
+    "bounds_mm": [
+      [
+        -11.7,
+        11.7
+      ],
+      [
+        0.0,
+        28.3
+      ],
+      [
+        0.0,
+        3.6
+      ]
+    ],
+    "extents_mm": [
+      23.4,
+      28.3,
+      3.6
+    ],
+    "signed_volume_mm3": 1582.2994,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "1f4447a1563b9a48f8243f6802608aa196b242b7b5a76cca7bef2a26b23f5544",
+    "canonical_geometry_sha256": "34a353a2057b2258a6877f661b74a1c9c98a8e92500d403fba7eb6869494262e",
+    "topology_pass": true
+  },
+  {
+    "file": "am2302-reference.stl",
+    "triangles": 1032,
+    "bounds_mm": [
+      [
+        -7.7,
+        7.7
+      ],
+      [
+        -7.5,
+        25.29999
+      ],
+      [
+        0.0,
+        7.8
+      ]
+    ],
+    "extents_mm": [
+      15.4,
+      32.8,
+      7.8
+    ],
+    "signed_volume_mm3": 2348.6945,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "abaded8a05518b846d05e81559223238d2968f50a81447ba664a8fff3b3e5a2c",
+    "canonical_geometry_sha256": "a85de2aabfba178be8a624a044a39b09dcf5e3f53400fcd7b3338fb75e89d0c1",
+    "topology_pass": true
+  },
+  {
+    "file": "bme-bmp280-fit-coupon.stl",
+    "triangles": 272,
+    "bounds_mm": [
+      [
+        -9.75,
+        9.75
+      ],
+      [
+        2.0,
+        15.5
+      ],
+      [
+        0.0,
+        6.6
+      ]
+    ],
+    "extents_mm": [
+      19.5,
+      13.5,
+      6.6
+    ],
+    "signed_volume_mm3": 905.3314,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "3afbf5a7c08d64f29ddd2be51fcde7b08fc746d893fb85ba0a9b4c0739576ebd",
+    "canonical_geometry_sha256": "6e049f55072bff42379d4dc5c54eacbf6bea90404d4823450ac66bdaa0e53ae1",
+    "topology_pass": true
+  },
+  {
+    "file": "bme-bmp280-reference.stl",
+    "triangles": 1232,
+    "bounds_mm": [
+      [
+        -5.75,
+        5.75
+      ],
+      [
+        -6.0,
+        14.5
+      ],
+      [
+        -0.95,
+        4.2
+      ]
+    ],
+    "extents_mm": [
+      11.5,
+      20.5,
+      5.15
+    ],
+    "signed_volume_mm3": 351.0781,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "08de72acdfa601481bb2ef7fb4c49da0fdbabcb7defe2d3aed5b47e829d7f9b1",
+    "canonical_geometry_sha256": "42cf95fe3dfeef8d22699cae4401c2c1bca28f6cb24da93342b37a85c25a329a",
+    "topology_pass": true
+  },
+  {
+    "file": "traffic-light-fit-coupon.stl",
+    "triangles": 836,
+    "bounds_mm": [
+      [
+        -14.5,
+        14.5
+      ],
+      [
+        0.0,
+        11.5
+      ],
+      [
+        0.0,
+        6.1
+      ]
+    ],
+    "extents_mm": [
+      29.0,
+      11.5,
+      6.1
+    ],
+    "signed_volume_mm3": 865.6004,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "98c47be4654409817c06a754fa9fabddd93c439ef1720f19c0e721c4591eb7ee",
+    "canonical_geometry_sha256": "8747e0e8011658247da2308a862fe5b9e79335965650cae52b31f198a1458f2e",
+    "topology_pass": true
+  },
+  {
+    "file": "traffic-light-reference.stl",
+    "triangles": 6116,
+    "bounds_mm": [
+      [
+        -10.5,
+        10.5
+      ],
+      [
+        -7.5,
+        56.0
+      ],
+      [
+        -0.85,
+        10.94143
+      ]
+    ],
+    "extents_mm": [
+      21.0,
+      63.5,
+      11.7914
+    ],
+    "signed_volume_mm3": 2402.5217,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "85d7a045cde994a98c45ecff9c17da947be4150638c6caadc771b6126b30f844",
+    "canonical_geometry_sha256": "b4c66e925dba8cf4412f0d739e4f18aa6339042ee6e41bedaeee05b73e382f51",
+    "topology_pass": true
+  }
+]

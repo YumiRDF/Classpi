@@ -1,0 +1,12 @@
+[
+  {
+    "component": "bme-bmp280",
+    "pose_z_mm": 5.42,
+    "comparison_gap_mm": 0.02,
+    "result": "positive-volume intersection",
+    "intersection_triangle_count": 100,
+    "signed_intersection_volume_mm3": 1.744901,
+    "openscad_rc": 0,
+    "proxy_clearance_pass": false
+  }
+]

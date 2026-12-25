@@ -1,0 +1,32 @@
+[
+  {
+    "component": "am2302",
+    "pose_z_mm": 2.42,
+    "comparison_gap_mm": 0.02,
+    "result": "empty intersection",
+    "intersection_triangle_count": 0,
+    "signed_intersection_volume_mm3": 0.0,
+    "openscad_rc": 1,
+    "proxy_clearance_pass": true
+  },
+  {
+    "component": "bme-bmp280",
+    "pose_z_mm": 5.42,
+    "comparison_gap_mm": 0.02,
+    "result": "empty intersection",
+    "intersection_triangle_count": 0,
+    "signed_intersection_volume_mm3": 0.0,
+    "openscad_rc": 1,
+    "proxy_clearance_pass": true
+  },
+  {
+    "component": "traffic-light",
+    "pose_z_mm": 4.92,
+    "comparison_gap_mm": 0.02,
+    "result": "empty intersection",
+    "intersection_triangle_count": 0,
+    "signed_intersection_volume_mm3": 0.0,
+    "openscad_rc": 1,
+    "proxy_clearance_pass": true
+  }
+]

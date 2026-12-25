@@ -1,0 +1,26 @@
+[
+  {
+    "file": "am2302-fit-coupon.stl",
+    "canonical_geometry_same_as_v0_1_0": true
+  },
+  {
+    "file": "am2302-reference.stl",
+    "canonical_geometry_same_as_v0_1_0": true
+  },
+  {
+    "file": "bme-bmp280-fit-coupon.stl",
+    "canonical_geometry_same_as_v0_1_0": false
+  },
+  {
+    "file": "bme-bmp280-reference.stl",
+    "canonical_geometry_same_as_v0_1_0": true
+  },
+  {
+    "file": "traffic-light-fit-coupon.stl",
+    "canonical_geometry_same_as_v0_1_0": true
+  },
+  {
+    "file": "traffic-light-reference.stl",
+    "canonical_geometry_same_as_v0_1_0": true
+  }
+]
