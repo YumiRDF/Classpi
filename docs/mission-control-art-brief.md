@@ -1,6 +1,6 @@
 # Mission Control — graphics quality brief
 
-**Revision 3.0 · 25 December 2026 · Responsible lead: Kohaku · Approval: pending owner review**
+**Revision 3.1 · 25 December 2026 · Responsible lead: Kohaku · Approval: pending owner review**
 
 This supersedes both rejected concept rounds. The owner rejected the first studies for insufficient personality/detail and angled rooms, and the second procedural proof for inadequate artistic quality. The next concept must use the dedicated image-generation model at the highest quality available, with human/lead visual review. Do not send further procedural sprite imitations. This is a task-level art acceptance brief, not a change to project worker authority or implementation approval.
 
@@ -29,7 +29,7 @@ Mission Control is the private engineering team's development dashboard. Its spr
 
 1. Produce **one** revised proof set: five character examples and five matching overhead rooms. Provide high-resolution PNG sheets, generation provenance and any editable source available; review visual quality at intended output size.
 2. Kohaku reviews against these acceptance checks: five genuinely distinctive silhouettes and expressions; polished anime operator clothing, shading and facial detail; mature character designs; strict overhead room geometry; recognizably themed rooms; readable shared grid, entrances, seats and mailboxes. Return any failing art to its artist for correction.
-3. Present the proof to the owner before expanding further. After the owner accepts the quality direction, make ten distinct style sets, each with a matching five-character and five-room sheet. Do not implement the live graphics until the owner selects their final style(s).
+3. The owner accepted the generated anime operator and overhead map direction and explicitly waived the remaining nine comparisons. Use this selected style and proceed to the private HQ implementation. Do not spend further image-generation capacity on alternative style sheets.
 4. Keep rejected concepts and private art workspace separate from accepted implementation. Record owner decisions, versioned briefs, review results and asset provenance. A concept draft is not final visual acceptance.
 
-**Current scope:** review-only art; the dedicated generator must be available before the next proof. No alternate procedural imitation or quota workaround. No live dashboard changes are authorized by this brief, and no new workers are created solely for visual display.
+**Current scope:** selected style implementation in private Mission Control only. Preserve reusable original generated art, separately extracted transparent operator PNGs, optimized browser derivatives, seven-room map and versioned manifest. Visual assets may be reused separately; real status and tasks remain dynamic overlays. No fictional workers, false activity, or ClassPi product UI changes. No further alternative style sheets.
