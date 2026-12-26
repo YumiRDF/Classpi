@@ -1,4 +1,4 @@
-# Handover protocol — v1.6
+# Handover protocol — v1.7
 
 A handover is a reviewable transfer of a defined deliverable, not a notification that work is "done." The sender owns the artifact until the receiver accepts it. Kiwi integrates and resolves disputes.
 
@@ -12,6 +12,7 @@ Contract: <inputs, outputs, types, units, timing, error and stale behavior>
 How to run/review: <commands or reproduction steps>
 Evidence: <test name, environment, date, actual result; simulated vs physical>
 Open decisions/blockers: <explicit list or none>
+Learning: <relevant lesson IDs applied; new material actual outcome and repeat/avoid rule or none>
 Risks/limitations: <explicit list or none>
 Receiver acceptance: <name, status, date, checks performed>
 ```
@@ -40,3 +41,5 @@ No individual may invent teacher broker details or group ID, conflate GPIO-write
 At candidate integration distinguish Kiwi-reviewed development acceptance from explicit owner approval, record the concise candidate rundown and retain reproducible rollback. See [release checkpoints](release-checkpoints.md).
 
 Each worker reads the current [engineering contracts index](engineering-contracts.md) and canonical interfaces before work. Half-hourly independent review and separate all-hands reconcile actual proposed/accepted changes, affected receivers' acknowledgments/objections, versions and acceptance/rollback criteria. Report no-change or deferred/blocked honestly; version and distribute agreed interface and role changes before changed behavior. Planned seats are not receivers unless genuinely recruited.
+
+At each actual handoff read applicable [lessons learned](lessons-learned.md). Report genuine material positive, returned/failed or corrected outcomes, exact evidence/mode/version and any repeat/avoid rule; record no new lesson when unchanged, preserve prior failures and append corrections. Koyori maintains the sanitized register; Kiwi routes changed rules to affected reviewers before changing behavior. Subordinate lessons route through their head; no private identities/chats or untested claims.

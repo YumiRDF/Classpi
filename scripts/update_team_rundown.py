@@ -19,15 +19,15 @@ TARGET = ROOT / "docs/team-rundown-de.md"
 DESCRIPTIONS = {
     "kiwi": (
         "Overseer",
-        "1.11.0",
+        "1.12.0",
         None,
         "Projektkoordination",
-        "Hält die Fäden zusammen: klärt Anforderungen, verteilt Aufgaben, löst Konflikte "
-        "und entscheidet über geprüfte Änderungen. Kiwi ist unser Ansprechpartner.",
+        "Übersetzt unsere Projektideen in konkrete Aufgaben für die Fachrollen, fragt nur bei wichtigen fehlenden Angaben nach, koordiniert und prüft Ergebnisse. "
+        "Kiwi ist unser Ansprechpartner, nicht Ersatz für die Fachrollen.",
     ),
     "hotaru": (
         "Hardware & Sensors",
-        "1.11.0",
+        "1.12.0",
         "kiwi",
         "Elektronik und Sensoren",
         "Prüft die tatsächlichen Bauteile, Messsensoren, sichere Verkabelung und LED-Ampel. "
@@ -36,7 +36,7 @@ DESCRIPTIONS = {
     ),
     "shigure": (
         "Data & Backend",
-        "1.11.0",
+        "1.12.0",
         "kiwi",
         "Daten und Programm auf dem Pi",
         "Sammelt getrennte Messwerte, speichert sie in SQLite, berechnet Statistiken und "
@@ -44,7 +44,7 @@ DESCRIPTIONS = {
     ),
     "kohaku": (
         "Dashboard & UX",
-        "1.11.0",
+        "1.12.0",
         "kiwi",
         "Webseite und Bedienbarkeit",
         "Gestaltet unsere Messwert-Webseite für Handy und PC: Karten, Diagramme, "
@@ -52,7 +52,7 @@ DESCRIPTIONS = {
     ),
     "kazane": (
         "Integrations",
-        "1.11.0",
+        "1.12.0",
         "kiwi",
         "Wetter, Schulserver und Netzwerk",
         "Verbindet (nach Freigabe) Wetterdaten und die Schul-MQTT-Schnittstelle mit ClassPi. "
@@ -60,7 +60,7 @@ DESCRIPTIONS = {
     ),
     "ritsu": (
         "DevOps & QA",
-        "1.11.0",
+        "1.12.0",
         "kiwi",
         "Installation und Qualitätsprüfung",
         "Prüft unabhängige Tests, Installation auf dem Pi, Datensicherung, Neustart und "
@@ -68,7 +68,7 @@ DESCRIPTIONS = {
     ),
     "koyori": (
         "Requirements & Delivery",
-        "1.11.0",
+        "1.12.0",
         "kiwi",
         "Anforderungen, Dokumentation und Abgabe",
         "Vergleicht Arbeitsfortschritt mit der Schulaufgabe, pflegt Nachweise, Anleitungen, "
@@ -76,7 +76,7 @@ DESCRIPTIONS = {
     ),
     "takumi": (
         "Mechanical & 3D Design",
-        "1.1.0",
+        "1.2.0",
         "kiwi",
         "Gehäuse und 3D-Konstruktion",
         "Entwirft editierbare Modelle, Halterungen, Luftführung und Zugänglichkeit. "
@@ -220,6 +220,18 @@ def render(roster: dict, seats: dict) -> str:
             "Eine Übergabe ist also nicht einfach „fertig“: Der Empfänger prüft die konkrete "
             "Version und die Nachweise. Was nicht ausgeführt oder bestätigt wurde, bleibt offen. "
             "Die [technischen Verträge](engineering-contracts.md) beschreiben diese Regeln genauer.",
+            "",
+            "Unsere [Erfahrungen und Lernregeln](lessons-learned.md) halten fest, was bei "
+            "tatsächlichen Prüfungen gelang oder scheiterte und was wir beim nächsten Mal "
+            "wiederholen oder vermeiden. Simulationen sind kein Hardware-Nachweis.",
+            "",
+            "Für jede tatsächliche Teambesprechung bereitet jede Fachleitung (auch Kiwi) fünf "
+            "unterschiedliche, sinnvolle Themen und weitere wichtige offene Punkte mit Nachweisen "
+            "oder klar benannten Fragen vor. Fehlen Themen, wird die genaue Lücke genannt, "
+            "statt etwas zu erfinden. Doppelte Themen werden mit Herkunft zusammengefasst, "
+            "offene Punkte behalten Verantwortliche. Die "
+            "Projektleitung erhält danach genau zwei Sätze über die wichtigste Diskussion "
+            "und die tatsächliche Entscheidung bzw. den nächsten Schritt.",
             "",
             "## Wie du mithelfen kannst",
             "",

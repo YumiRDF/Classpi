@@ -1,4 +1,4 @@
-# Documentation standard — v1.6.1
+# Documentation standard — v1.7.0
 
 The project owner requested complete documentation of AI use and every technical component. Documentation is an acceptance deliverable for each specialist, not an optional polish task.
 
@@ -21,3 +21,7 @@ Koyori owns the integrated technical guide and checks documentation at every han
 ## Project-channel isolation
 
 Use docs/project-channel-policy.md. Keep dated private project decision records separate from shareable project facts, implementation docs and distinct website threads. Never import personal ChatGPT, private owner conversation or personal information into a teammate response or project knowledge source. Log only relevant redacted request/actual disposition and evidence necessary for project traceability; private chat bodies are not public or automatically shared. For routed actual-worker responses preserve verified source, actual status and redacted relevant content; never invent a reply.
+
+## Durable, public-safe team learning
+
+Every worker applies relevant [engineering lessons](lessons-learned.md) before assignment/handover and reports actual material successes, failures, corrections and evidence limitations to their lead/Kiwi/Koyori at actual handoffs and half-hour review. Koyori maintains stable IDs/dates/owners, context, outcome exact evidence and mode, why or uncertainty, repeat/avoid/next rule, affected roles, state and review checkpoint. Do not invent a learning event for an unchanged check; preserve previous negative evidence and superseding corrections. Keep raw private identities/chat/credentials/links outside the public register. Kiwi and affected receivers review rule/behavior changes, separate owner-approved release from candidate review.
