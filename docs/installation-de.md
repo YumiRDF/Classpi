@@ -1,10 +1,10 @@
 # ClassPi – Installation für deinen Raspberry Pi
 
-**Stand: 25. Dezember 2026 · Auf unserem echten Raspberry Pi im MOCK-Modus installiert und gestartet · Frische Partner-Lite-Installation noch offen**
+**Bisheriger Nachweis: 25. Dezember 2026 · Alter Stand addfe auf unserem Pi im MOCK-Modus gestartet · Neuer Ein-Befehl-Start und frische ARM64-/Partnerinstallation noch nicht vor Ort geprüft**
 
 Du brauchst keinen Datenträger-Klon von unserem Pi. GitHub enthält den geprüften öffentlichen Projektcode und die Setup-Skripte. Du verwendest deinen eigenen Pi, dein eigenes Benutzerkonto und deine eigenen Zugangsdaten.
 
-> **Wichtig:** Aktuell läuft ClassPi nur im **MOCK-Modus** mit simulierten Messwerten. Es steuert keine echten GPIO-Pins, sendet keine Daten an den Schulserver und installiert keinen automatischen Hintergrunddienst. Die Installation und der Start wurden auf unserem vorhandenen Pi erfolgreich geprüft, einschließlich Windows/Chrome-Desktopzugriff und erhaltener simulierten Historie. **Dein Pi mit frischer Lite-Installation wurde noch nicht unabhängig getestet.** Verwende nur den getesteten oder gemeinsam freigegebenen GitHub-Stand.
+> **Wichtig:** Aktuell läuft ClassPi nur im **MOCK-Modus** mit simulierten Messwerten. Es steuert keine echten GPIO-Pins, sendet keine Daten an den Schulserver und installiert keinen automatischen Hintergrunddienst. Die bisherige Installation des alten Stands addfe auf unserem vorhandenen Pi wurde geprüft, einschließlich Windows/Chrome-Desktopzugriff und erhaltener simulierter Historie. **Die unten beschriebene neue Ein-Befehl-Einrichtung und der neue Startbefehl sind noch nicht auf einem echten ARM64-Pi verifiziert; auch dein Pi mit frischer Lite-Installation wurde noch nicht unabhängig getestet.** Verwende nur die für deinen Pi ausdrücklich freigegebene Git-Version.
 
 ## Schnellstart: ein Befehl für einen neuen Pi
 
@@ -118,7 +118,7 @@ Version:
 SHA='VOLLSTAENDIGER_FREIGEGEBENER_SHA'; [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && actual="$(git rev-parse --verify HEAD)" && [[ "$actual" == "$SHA" ]] && dirty="$(git status --porcelain=v1 --untracked-files=all)" && [[ -z "$dirty" ]] && bash scripts/classpi.sh setup --approved-sha "$SHA" --lan
 ```
 
-Mit `--dry-run` am Ende wird nur geprüft, nicht installiert oder gestartet.
+Mit `--dry-run` am Ende wird in einem bereits korrekt heruntergeladenen und geprüften Projektordner nur geprüft, nicht installiert oder gestartet. Der erste Git-Download legt den Projektordner an.
 Fehlende Systempakete werden angezeigt; ClassPi fordert kein sudo-Passwort an.
 Wenn die Installation fehlschlägt, bleiben vorhandene Daten erhalten. Eine
 unbekannte oder veränderte Installation wird nicht überschrieben.

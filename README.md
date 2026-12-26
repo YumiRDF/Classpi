@@ -18,9 +18,9 @@ The actual Pi mock installation, read-only local-network access from a Windows d
 
 ## Quick start on a Raspberry Pi — mock only
 
-Get the **full 40-character release SHA approved for this Pi** from the project lead. On
+Get the **exact Git version ID (40 characters) approved for this Pi** from the project lead. On
 Raspberry Pi OS Trixie 64-bit, with Git installed, paste this command into a terminal
-from a directory that does not already contain `Classpi`. Replace only the SHA placeholder.
+from a directory that does not already contain `Classpi`. Replace only the version ID placeholder.
 
 ```bash
 SHA='FULL_APPROVED_SHA'; [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && git clone --no-checkout https://github.com/YumiRDF/Classpi.git Classpi && cd Classpi && git switch --detach "$SHA" && actual="$(git rev-parse --verify HEAD)" && [[ "$actual" == "$SHA" ]] && dirty="$(git status --porcelain=v1 --untracked-files=all)" && [[ -z "$dirty" ]] && bash scripts/classpi.sh setup --approved-sha "$SHA" --lan
@@ -39,13 +39,14 @@ Stop it with Ctrl+C, or open a second terminal in the same project folder:
 Use `start` without `--lan` for access only on the Pi. Setup checks the exact source
 and remembers the approved revision locally after successful dependency installation.
 It never downloads a new release, deletes data, runs sudo, enables hardware/MQTT,
-or installs an automatic boot service. Add `--dry-run` to setup to check the plan
-without changing anything. If a folder already exists or a check fails, keep it
+or installs an automatic boot service. Once you have the correct, clean checkout, add `--dry-run` to setup to check
+the installation plan without installing or starting the dashboard. The initial
+Git clone still creates the project folder. If a folder already exists or a check fails, keep it
 unchanged and contact the project lead; do not clone over it. See the [German
 beginner guide](docs/installation-de.md) and [deployment procedure](deploy/README.md)
 for missing prerequisites and safe updates.
 
-The four main actions (clone, enter directory, install, start) passed at the historical addfe source on the existing ARM64 Pi, with pinned uv 0.13.15 and locked production dependencies, no OS upgrade. One Windows desktop using Chrome rendered Overview, History and Settings. The application still refuses live sensor mode. See [actual Pi mock evidence](docs/evidence/2026-12-25-pi-mock-install.md) and the [preflight source/target distinction](docs/pi-session-preflight-de.md). The partner's fresh Lite Pi has not yet been independently tested.
+The four main actions (clone, enter directory, install, start) passed at the historical addfe source on the existing ARM64 Pi, with pinned uv 0.13.15 and locked production dependencies, no OS upgrade. One Windows desktop using Chrome rendered Overview, History and Settings. The application still refuses live sensor mode. See [actual Pi mock evidence](docs/evidence/2026-12-25-pi-mock-install.md) and the [preflight source/target distinction](docs/pi-session-preflight-de.md). The one-command setup and installed launcher described above are not the historical addfe installer: the new setup has not yet been verified on an ARM64 Pi, and the partner's fresh Lite Pi has not been independently tested.
 
 ## Development quick start — local mock only
 
