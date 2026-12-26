@@ -117,6 +117,16 @@ class Fixture:
             "/": ("index.html", "text/html"),
             "/assets/dashboard.css": ("assets/dashboard.css", "text/css"),
             "/assets/dashboard.js": ("assets/dashboard.js", "application/javascript"),
+            "/assets/locale.js": ("assets/locale.js", "application/javascript"),
+            **{
+                "/assets/fonts/" + name: ("assets/fonts/" + name, "font/ttf")
+                for name in (
+                    "IBMPlexSans_400Regular.ttf",
+                    "IBMPlexSans_700Bold.ttf",
+                    "SpaceGrotesk_400Regular.ttf",
+                    "SpaceGrotesk_700Bold.ttf",
+                )
+            },
             "/assets/favicon.svg": ("assets/favicon.svg", "image/svg+xml"),
         }
         if url.path in static:
@@ -272,7 +282,30 @@ def run(browser, screenshots: Path | None) -> None:
     page.locator("#discard-reload").click()
     expect(page.locator("#settings-revision")).to_have_text("2")
     expect(page.locator("#temperature_red_c")).to_have_value("29")
-    assert page.evaluate("localStorage.length === 0 && sessionStorage.length === 0")
+    assert page.evaluate(
+        "localStorage.length === 0 && sessionStorage.length === 0"
+    )  # no locale chosen yet
+
+    # Locale selection is the only persisted preference and never affects API credentials.
+    page.locator("#language-select").select_option("de")
+    expect(page.locator("html")).to_have_attribute("lang", "de")
+    expect(page.get_by_role("link", name="Übersicht", exact=True)).to_be_visible()
+    expect(page.locator("#mode-badge")).to_contain_text("SIMULIERT")
+    page.get_by_role("link", name="Übersicht", exact=True).click()
+    expect(page.locator("#recommendation-title")).to_contain_text(
+        "Innerhalb eingestellter Grenzwerte"
+    )
+    expect(page.locator("#led-tag")).to_have_text("Simuliert")
+    check_width(page)
+    if screenshots:
+        page.screenshot(path=screenshots / "mock-overview-de-desktop.png", full_page=True)
+    page.reload()
+    expect(page.locator("#language-select")).to_have_value("de")
+    page.locator("#language-select").select_option("en")
+    expect(page.get_by_role("link", name="Overview", exact=True)).to_be_visible()
+    assert page.evaluate(
+        "localStorage.length === 1 && localStorage.getItem('classpi.ui-language') === 'en' && sessionStorage.length === 0"
+    )
 
     page.set_viewport_size({"width": 360, "height": 800})
     for view in ("Overview", "History", "Settings"):
@@ -285,6 +318,14 @@ def run(browser, screenshots: Path | None) -> None:
     check_width(page)
     page.get_by_role("link", name="Overview", exact=True).click()
     check_width(page)
+    page.locator("#language-select").select_option("de")
+    expect(page.locator("#provenance-title")).to_contain_text("keine realen Raumklimamessungen")
+    assert (
+        page.locator("#ventilation-card").bounding_box()["y"]
+        < page.locator(".refresh-meta").bounding_box()["y"]
+    )
+    check_width(page)
+    page.locator("#language-select").select_option("en")
 
     # Even accidentally enabled fixture settings must not prompt for credentials on a LAN origin.
     visitor = context.new_page()

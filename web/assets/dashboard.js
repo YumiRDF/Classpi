@@ -13,7 +13,7 @@ const SENSOR_METRICS = {
   dht22: ["temperature_c", "humidity_pct"],
   bme280: ["temperature_c", "humidity_pct", "pressure_hpa"],
 };
-const SERIES_COLORS = { dht22: "#1d5eaa", bme280: "#7844b1" };
+const SERIES_COLORS = { dht22: "#187168", bme280: "#734b83" };
 const PERIODS = { "1h": 3_600_000, "24h": 86_400_000, "7d": 604_800_000, "30d": 2_592_000_000 };
 const PERIOD_LABELS = { "1h": "Last hour", "24h": "Last 24 hours", "7d": "Last 7 days", "30d": "Last 30 days" };
 const SETTING_KEYS = [
@@ -57,18 +57,22 @@ const statusCurrent = () => {
   const age = state.lastStatusAt === null ? Infinity : Date.now() - state.lastStatusAt;
   return Boolean(state.status && !state.statusError && age >= 0 && age <= STATUS_POLL_MS * 3);
 };
-const text = (id, value) => { $(id).textContent = String(value); };
+// Exact UI localization; the fallback keeps standalone contract tests and no-JS-locale safe.
+const tr = (value) => globalThis.ClassPiLocale?.t(value) ?? String(value ?? "");
+const formatLocale = () => globalThis.ClassPiLocale?.formatLocale();
+const localizedOutputs = new Map();
+const text = (id, value) => { localizedOutputs.set(id, String(value)); $(id).textContent = tr(value); };
 const hidden = (id, hide = true) => { $(id).hidden = hide; };
 
 function element(tag, className = "", content) {
   const node = document.createElement(tag);
   if (className) node.className = className;
-  if (content !== undefined && content !== null) node.textContent = String(content);
+  if (content !== undefined && content !== null) node.textContent = tr(content);
   return node;
 }
 function setPill(node, label, tone = "neutral") {
   node.className = "pill " + tone;
-  node.textContent = label;
+  node.textContent = tr(label);
 }
 function errorLabel(value) {
   if (typeof value !== "string" || !value) return null;
@@ -76,14 +80,14 @@ function errorLabel(value) {
 }
 function numberText(value, precision = 1) {
   if (!finite(value)) return "—";
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits: precision, minimumFractionDigits: precision }).format(value);
+  return new Intl.NumberFormat(formatLocale(), { maximumFractionDigits: precision, minimumFractionDigits: precision }).format(value);
 }
 function integerText(value) {
-  return Number.isSafeInteger(value) && value >= 0 ? new Intl.NumberFormat().format(value) : "—";
+  return Number.isSafeInteger(value) && value >= 0 ? new Intl.NumberFormat(formatLocale()).format(value) : "—";
 }
 function timeText(value) {
   if (!timestamp(value)) return "Not recorded";
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(formatLocale(), {
     month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short",
   }).format(new Date(value));
 }
@@ -96,13 +100,13 @@ function durationText(seconds) {
   return numberText(seconds, 0) + " s";
 }
 function metricValue(value, unit, decimals = 1) {
-  return finite(value) ? numberText(value, decimals) + " " + unit : "Unavailable";
+  return finite(value) ? numberText(value, decimals) + " " + tr(unit) : tr("Unavailable");
 }
 function empty(container, message) {
   container.replaceChildren(element("div", "empty-state", message));
 }
 function addLine(container, label, value, extraClass = "") {
-  const line = element("span", "text-small muted " + extraClass, label + ": " + value);
+  const line = element("span", "text-small muted " + extraClass, tr(label) + ": " + tr(value));
   container.append(line);
   return line;
 }
@@ -196,7 +200,7 @@ function renderVentilation() {
   const traffic = card.querySelector(".traffic-light");
   if (current) traffic.dataset.desired = desired;
   else traffic.removeAttribute("data-desired");
-  traffic.setAttribute("aria-label", current ? "Desired ventilation level: " + desired + "; not physical LED observation" : "No current desired LED level available");
+  traffic.setAttribute("aria-label", tr(current ? "Desired ventilation level: " + desired + "; not physical LED observation" : "No current desired LED level available"));
   const titles = { green: "Within configured thresholds", yellow: "Ventilation caution", red: "Ventilate now" };
   const qualityLabels = { fresh: "Fresh inputs", degraded: "Degraded inputs", stale: "Stale inputs", unavailable: "Inputs unavailable" };
   const qualityTone = quality === "fresh" ? "good" : quality === "degraded" || quality === "stale" || quality === "unavailable" ? "warn" : "neutral";
@@ -225,11 +229,23 @@ function renderVentilation() {
   reasons.replaceChildren();
   if (valid && Array.isArray(decision.reasons)) {
     for (const reason of decision.reasons) {
-      if (typeof reason?.message === "string" && reason.message.trim()) reasons.append(element("li", "", reason.message));
+      if (typeof reason?.message === "string" && reason.message.trim()) {
+        const item = element("li", "", reason.message);
+        // Add only actual reviewed reason metadata; unknown fields or values are not invented.
+        const sources = Array.isArray(reason.sensor_ids) ? reason.sensor_ids.filter((id) => SENSOR_IDS.includes(id)).map((id) => SENSOR_LABEL[id]) : [];
+        const metric = METRICS[reason.metric];
+        const facts = [...sources, ...(metric ? [tr(metric.label)] : [])];
+        if (metric && finite(reason.value) && finite(reason.threshold)) {
+          const label = reason.code === "sensor_disagreement" ? ["Difference", "Tolerance"] : ["Value", "Threshold"];
+          facts.push(tr(label[0]) + " " + metricValue(reason.value, metric.unit, 2), tr(label[1]) + " " + metricValue(reason.threshold, metric.unit, 2));
+        }
+        if (facts.length) item.append(element("span", "reason-context", facts.join(" · ")));
+        reasons.append(item);
+      }
     }
   }
   text("decision-time", valid ? "Computed " + timeText(decision.computed_at_ms) + " · Decision " + decision.decision_id.slice(0, 8) : "No confirmed decision received.");
-  $("decision-time").title = valid ? "Decision ID: " + decision.decision_id : "";
+  $("decision-time").title = tr(valid ? "Decision ID: " + decision.decision_id : "");
   renderLed(valid ? decision : null, current);
 }
 
@@ -270,7 +286,7 @@ function renderLed(decision, current) {
   }
   setPill($("led-tag"), label, tone);
   text("led-state", message);
-  $("led-state").title = typeof led?.decision_id === "string" ? "Command decision ID: " + led.decision_id : "";
+  $("led-state").title = tr(typeof led?.decision_id === "string" ? "Command decision ID: " + led.decision_id : "");
   const timePrefix = timestamp(led?.last_write_at_ms) ? "Command attempt completed " + timeText(led.last_write_at_ms) + ". " : "";
   text("led-detail", timePrefix + "Physical illumination not independently verified.");
 }
@@ -317,7 +333,7 @@ function renderSensors() {
       const dd = element("dd");
       const value = measurement?.quality === "valid" && finite(measurement.value) ? measurement.value : null;
       const valueNode = element("span", "metric-value", numberText(value));
-      if (finite(value)) valueNode.title = "Raw measured value: " + String(value) + " " + expected.unit;
+      if (finite(value)) valueNode.title = tr("Raw measured value: " + String(value) + " " + expected.unit);
       dd.append(valueNode, element("span", "metric-unit", expected.unit === "%" ? "% RH" : expected.unit));
       const quality = element("span", "metric-quality", readState.label);
       row.append(dt, dd, quality);
@@ -352,12 +368,26 @@ function weatherCondition(value) {
   };
   return descriptions[value] ?? "Unknown conditions (code " + value + ")";
 }
-function weatherGlyph(code) {
-  if (code === 0 || code === 1) return "☀";
-  if ([2, 3, 45, 48].includes(code)) return "☁";
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return "❄";
-  if (Number.isInteger(code) && code >= 51 && code <= 99) return "☂";
-  return "—";
+function weatherIcon(code) {
+  const icon = svgEl("svg", { viewBox: "0 0 32 32", "aria-hidden": "true", focusable: "false" });
+  const path = (d) => svgEl("path", { d });
+  const cloud = "M8 22a5.5 5.5 0 1 1 1-10.9 7 7 0 0 1 13.4 2.4A4.3 4.3 0 1 1 23.5 22Z";
+  const rays = "M16 3v3m0 20v3M3 16h3m20 0h3M7 7l2 2m14 14 2 2M25 7l-2 2M9 23l-2 2";
+  if (code === 0 || code === 1) {
+    icon.append(svgEl("circle", { cx: 16, cy: 16, r: 6 }), path(rays));
+  } else if (code === 2) {
+    icon.append(svgEl("circle", { cx: 11, cy: 11, r: 4.5 }), path("M11 3v2M3 11h2M5.5 5.5 7 7m9-1 1.5-1.5"), path("M12 25a4.5 4.5 0 1 1 .6-9 6 6 0 0 1 10.8 2.1A3.5 3.5 0 1 1 26 25Z"));
+  } else if ([45, 48].includes(code)) {
+    icon.append(path("M6 9h20M3 14h24M7 19h22M3 24h21"));
+  } else if ([3, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99].includes(code)) {
+    icon.append(path(cloud));
+    if ([71, 73, 75, 77, 85, 86].includes(code)) icon.append(path("M9 25v4m-2-2h4m10-2v4m-2-2h4"));
+    else if ([95, 96, 99].includes(code)) icon.append(path("M16 22l-3 5h4l-2 4"));
+    else if (code !== 3) icon.append(path("M10 25l-2 4m9-4-2 4m9-4-2 4"));
+  } else {
+    icon.append(path("M11 12h10M11 20h10"));
+  }
+  return icon;
 }
 function renderWeather() {
   const weather = state.status?.weather;
@@ -377,7 +407,8 @@ function renderWeather() {
   } else {
     const values = weather.values;
     const top = element("div", "weather-heading-data");
-    const glyph = element("div", "weather-glyph", weatherGlyph(values.weather_code));
+    const glyph = element("div", "weather-glyph");
+    glyph.append(weatherIcon(values.weather_code));
     glyph.setAttribute("aria-hidden", "true");
     const copy = element("div");
     copy.append(element("div", "weather-temp", finite(values.temperature_c) ? numberText(values.temperature_c) + "°C" : "Unavailable"),
@@ -480,7 +511,7 @@ function historyUsable() {
 function chartTickTime(value, interval) {
   if (!timestamp(value)) return "—";
   const opts = interval <= 86_400_000 ? { hour: "2-digit", minute: "2-digit" } : { month: "short", day: "numeric" };
-  return new Intl.DateTimeFormat(undefined, opts).format(new Date(value));
+  return new Intl.DateTimeFormat(formatLocale(), opts).format(new Date(value));
 }
 function bucketDescription(data, index) {
   const reference = data.series[0]?.points[index];
@@ -490,8 +521,8 @@ function bucketDescription(data, index) {
 const SVG_NS = "http://www.w3.org/2000/svg";
 function svgEl(tag, attrs = {}, content = null) {
   const node = document.createElementNS(SVG_NS, tag);
-  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
-  if (content !== null) node.textContent = content;
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, key === "aria-label" ? tr(value) : String(value));
+  if (content !== null) node.textContent = tr(content);
   return node;
 }
 function svgMarker(parent, sensor, x, y, radius = 3.2) {
@@ -517,7 +548,7 @@ function drawChart(container, selectionPanel, data, kind) {
   const values = data.series.flatMap((series) => series.points.flatMap((point) => point.count > 0 ? [point.min, point.max] : []));
   if (values.length === 0) {
     empty(container, "No valid readings in this selected interval.");
-    selectionPanel.textContent = "The selected sensor series report no valid samples. No values have been fabricated.";
+    selectionPanel.textContent = tr("The selected sensor series report no valid samples. No values have been fabricated.");
     return;
   }
   const height = width < 500 ? 238 : kind === "preview" ? 260 : 308;
@@ -537,11 +568,13 @@ function drawChart(container, selectionPanel, data, kind) {
   });
   svg.append(svgEl("rect", { x: margin.left, y: margin.top, width: plotW, height: plotH, rx: 3, class: "chart-plot" }));
   const intervals = 4;
+  // Use tick spacing, not the whole range: narrow real readings must not share rounded labels.
+  const tickPrecision = (yMax - yMin) / intervals < 1 ? 1 : 0;
   for (let i = 0; i <= intervals; i += 1) {
     const value = yMin + (yMax - yMin) * i / intervals;
     const pos = y(value);
     svg.append(svgEl("line", { x1: margin.left, x2: plotRight, y1: pos, y2: pos, class: "chart-grid" }),
-      svgEl("text", { x: margin.left - 7, y: pos, class: "chart-label", "text-anchor": "end", "dominant-baseline": "middle" }, numberText(value, yMax - yMin < 2 ? 1 : 0)));
+      svgEl("text", { x: margin.left - 7, y: pos, class: "chart-label", "text-anchor": "end", "dominant-baseline": "middle" }, numberText(value, tickPrecision)));
   }
   const ticks = width < 450 ? 3 : 5;
   for (let i = 0; i < ticks; i += 1) {
@@ -626,7 +659,7 @@ function renderHistoryMeta(prefix, data) {
   const message = $(prefix + "-message");
   provenance.replaceChildren();
   if (data) {
-    period.textContent = METRICS[data.metric].label + " · " + periodText(data.from_ms, data.to_ms);
+    period.textContent = tr(METRICS[data.metric].label + " · " + periodText(data.from_ms, data.to_ms));
     const badge = element("span");
     setPill(badge, data.mode === "mock" ? "SIMULATED HISTORY" : "LIVE MODE HISTORY", data.mode === "mock" ? "warn" : "neutral");
     const bucket = element("span", "", durationText(data.bucket_ms / 1000) + " buckets · valid-sample means");
@@ -636,14 +669,14 @@ function renderHistoryMeta(prefix, data) {
       legend.append(element("span", "legend-line " + series.sensor_id), document.createTextNode(SENSOR_LABEL[series.sensor_id]));
       provenance.append(legend);
     }
-    if (state.historyError) message.textContent = "History refresh failed. Showing the last received interval (" + timeText(state.historyLastAt) + "), not updated data.";
-    else if (!statusCurrent()) message.textContent = "Local status not current. History reflects the last successful history response.";
-    else if (state.historyPending) message.textContent = "Refreshing recorded history…";
-    else if (data.series.every((series) => series.summary.count === 0)) message.textContent = "No valid samples were recorded in the selected interval.";
-    else message.textContent = "Loaded " + timeText(state.historyLastAt) + ". Missing intervals remain visible as gaps.";
+    if (state.historyError) message.textContent = tr("History refresh failed. Showing the last received interval (" + timeText(state.historyLastAt) + "), not updated data.");
+    else if (!statusCurrent()) message.textContent = tr("Local status not current. History reflects the last successful history response.");
+    else if (state.historyPending) message.textContent = tr("Refreshing recorded history…");
+    else if (data.series.every((series) => series.summary.count === 0)) message.textContent = tr("No valid samples were recorded in the selected interval.");
+    else message.textContent = tr("Loaded " + timeText(state.historyLastAt) + ". Missing intervals remain visible as gaps.");
   } else {
-    period.textContent = METRICS[state.metric].label + " · " + PERIOD_LABELS[state.period];
-    message.textContent = state.historyPending ? "Loading history from the local service…" : state.historyError || "Waiting for recorded history.";
+    period.textContent = tr(METRICS[state.metric].label + " · " + PERIOD_LABELS[state.period]);
+    message.textContent = tr(state.historyPending ? "Loading history from the local service…" : state.historyError || "Waiting for recorded history.");
   }
 }
 function renderStats(data) {
@@ -667,7 +700,7 @@ function renderStats(data) {
       const value = series.summary[field];
       const valEl = element("dd", "", field === "count" ? integerText(value) : numberText(value, 2));
       if (field !== "count" && finite(value)) {
-        valEl.title = "Authoritative summary: " + String(value) + " " + data.unit;
+        valEl.title = tr("Authoritative summary: " + String(value) + " " + data.unit);
         valEl.append(element("span", "summary-unit", data.unit));
       }
       cell.append(element("dt", "", label), valEl);
@@ -779,7 +812,7 @@ function settingsCanEdit() {
 }
 function setSettingsFeedback(message = "", kind = "") {
   const node = $("settings-feedback");
-  node.textContent = message;
+  text("settings-feedback", message);
   node.dataset.kind = kind;
 }
 function clearFieldErrors() {
@@ -852,7 +885,7 @@ function renderSettingsAccess() {
   token.closest(".auth-panel").hidden = !state.editing || !canEdit || state.conflict;
   if (!canEdit || state.conflict) token.value = "";
   $("save-settings").disabled = !state.editing || !canEdit || state.saving || state.conflict;
-  $("save-settings").textContent = state.saving ? "Saving…" : "Save changes";
+  text("save-settings", state.saving ? "Saving…" : "Save changes");
   $("cancel-settings").disabled = state.saving;
   $("discard-reload").disabled = state.settingsLoading || state.saving;
   // Loopback HTTP is the only MVP admin transport; do not suggest sending tokens over shared LAN.
@@ -1081,7 +1114,19 @@ function showView({ focus = false } = {}) {
   else scheduleHistory();
   renderHistory();
 }
+function applyLanguage(value) {
+  if (!globalThis.ClassPiLocale) return;
+  globalThis.ClassPiLocale.set(value);
+  // Preserve all draft values, dirty flags, credential fields and navigation; just repaint labels.
+  for (const [id, source] of localizedOutputs) $(id).textContent = tr(source);
+  renderHeader(); renderVentilation(); renderSensors(); renderWeather(); renderHealth(); renderSettingsAccess();
+  text("settings-revision", state.settings ? String(state.settings.revision) : "Not loaded");
+  text("settings-interval", durationText(state.settings?.sampling?.interval_s));
+  text("settings-stale", durationText(state.settings?.sampling?.stale_after_s));
+  renderHistory();
+}
 function attachEvents() {
+  $("language-select")?.addEventListener("change", (event) => applyLanguage(event.target.value));
   window.addEventListener("hashchange", () => {
     if (location.hash === "#main-content") {
       $("main-content").focus();
@@ -1139,6 +1184,7 @@ function attachEvents() {
   } else window.addEventListener("resize", renderHistory);
 }
 function boot() {
+  globalThis.ClassPiLocale?.init();
   renderHeader(); renderVentilation(); renderSensors(); renderWeather(); renderHealth(); populateSettings(); renderSettingsAccess();
   attachEvents();
   // Initial status is the source of mode and server clock. History waits for a status attempt unless user navigates.

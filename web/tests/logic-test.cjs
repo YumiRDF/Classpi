@@ -5,6 +5,7 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 const root = path.resolve(__dirname, "../..");
+const localeSource = fs.readFileSync(path.join(root, "web/assets/locale.js"), "utf8");
 const original = fs.readFileSync(path.join(root, "web/assets/dashboard.js"), "utf8");
 assert.match(original, /\nboot\(\);\s*$/);
 const source = original.replace(/\nboot\(\);\s*$/, "\n");
@@ -49,12 +50,13 @@ function environment() {
     document: {
       getElementById: element, createElement: (tag) => new StubElement(tag),
       createElementNS: (_, tag) => new StubElement(tag), createTextNode: (content) => String(content),
-      activeElement: null,
+      activeElement: null, documentElement: {lang: "en"},
     },
-    location: { hostname: "localhost" }, Date, Intl, URLSearchParams, AbortController, setTimeout, clearTimeout,
+    location: { hostname: "localhost" }, Date, Intl, URLSearchParams, AbortController, setTimeout, clearTimeout, requestAnimationFrame: (fn) => { fn(); },
     inputStatus: structuredClone(baseStatus), inputHistory: structuredClone(baseHistory),
     inputSettings: structuredClone(baseSettings),
   });
+  vm.runInContext(localeSource, ctx);
   vm.runInContext(source, ctx);
   vm.runInContext("state.status = inputStatus; state.settings = inputSettings; state.lastStatusAt = Date.now();", ctx);
   return { ctx, element, run: (code) => vm.runInContext(code, ctx) };
@@ -139,4 +141,41 @@ test("actual chart drawing logic makes a separate SVG path segment after a missi
   assert.equal((paths[0].attributes.d.match(/M /g) || []).length, 2);
   assert.equal((paths[0].attributes.d.match(/L /g) || []).length, 0);
   assert.match(allText(ctx.tooltip), /DHT22/);
+  const yLabels = findTags(ctx.chart, "text").filter((label) => label.attributes["dominant-baseline"] === "middle").map((label) => label.textContent);
+  assert.equal(yLabels.length, 5);
+  assert.equal(new Set(yLabels).size, 5, "narrow data ranges still need distinct y-axis labels");
+});
+
+
+test("German interface preserves mock/live provenance, raw data, source quality and draft settings; switch restores English", () => {
+  const { run, element } = environment();
+  const before = run("JSON.stringify(state.status)");
+  run("ClassPiLocale.set('de'); renderHeader(); renderVentilation(); renderSensors(); renderWeather(); renderHealth();");
+  assert.match(element("mode-badge").textContent, /MOCK · SIMULIERT/);
+  assert.match(element("provenance-title").textContent, /keine realen Raumklimamessungen/);
+  assert.match(element("recommendation-title").textContent, /Innerhalb eingestellter Grenzwerte/);
+  assert.equal(element("decision-quality").textContent, "Aktuelle Eingangswerte");
+  assert.equal(element("led-tag").textContent, "Simuliert");
+  assert.match(element("led-detail").textContent, /nicht unabhängig überprüft/);
+  assert.match(allText(element("sensor-grid")), /DHT22/);
+  assert.match(allText(element("sensor-grid")), /BME280/);
+  assert.match(allText(element("sensor-grid")), /21,5/);
+  assert.equal(run("JSON.stringify(state.status)"), before, "locale must not mutate telemetry");
+  run("state.status.ventilation.desired_level='yellow'; state.status.ventilation.quality='unavailable'; renderVentilation();");
+  assert.equal(element("ventilation-card").dataset.level, "yellow");
+  assert.match(element("recommendation-description").textContent, /Keine aktuellen, nutzbaren Messwerte/);
+  run("state.editing=true; $('temperature_red_c').value='29'; setSettingsFeedback('Draft discarded. No settings request was made.'); applyLanguage('en');");
+  assert.equal(element("temperature_red_c").value, "29");
+  assert.equal(element("recommendation-title").textContent, "Ventilation caution");
+  assert.equal(element("settings-feedback").textContent, "Draft discarded. No settings request was made.");
+  assert.equal(run("ClassPiLocale.language()"), "en");
+});
+test("local dictionary covers safety labels, dynamic messages and unknown original detail", () => {
+  const { run } = environment();
+  run("ClassPiLocale.set('de')");
+  assert.equal(run("tr('No result for the latest decision; prior command not shown as applied.')"), "Kein Ergebnis für die letzte Entscheidung; der vorherige Befehl wird nicht als angewendet angezeigt.");
+  assert.match(run("tr('Last recommendation: Ventilate now')"), /Letzte Empfehlung: Jetzt lüften/);
+  assert.match(run("tr('Saved revision 12. Waiting for the newly reported ventilation decision and LED command.')"), /Revision 12 gespeichert/);
+  assert.equal(run("tr('Unreviewed sensor detail XYZ')"), "Unreviewed sensor detail XYZ");
+  assert.equal(run("tr('DHT22')"), "DHT22");
 });

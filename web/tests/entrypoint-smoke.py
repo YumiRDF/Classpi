@@ -17,7 +17,18 @@ def main() -> None:
             home = client.get("/")
             css = client.get("/assets/dashboard.css")
             script = client.get("/assets/dashboard.js")
-            assert all(response.status_code == 200 for response in (home, css, script))
+            locale = client.get("/assets/locale.js")
+            assert all(response.status_code == 200 for response in (home, css, script, locale))
+            assert all(
+                client.get("/assets/fonts/" + name).status_code == 200
+                for name in (
+                    "IBMPlexSans_400Regular.ttf",
+                    "IBMPlexSans_700Bold.ttf",
+                    "SpaceGrotesk_400Regular.ttf",
+                    "SpaceGrotesk_700Bold.ttf",
+                )
+            )
+            assert "classpi.ui-language" in locale.text
             assert "/assets/dashboard.js" in home.text and "renderVentilation" in script.text
             assert client.get("/assets/../tests/logic-test.cjs").status_code != 200
             status = client.get("/api/v1/status")

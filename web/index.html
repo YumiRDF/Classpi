@@ -3,23 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7f8">
+  <meta name="theme-color" content="#f3f1ea">
   <meta name="description" content="Local classroom environmental monitoring">
-  <title>ClassPi — Smart Classroom</title>
+  <title>ClassPi — Room climate monitor</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/dashboard.css">
+  <script src="/assets/locale.js" defer></script>
   <script src="/assets/dashboard.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="identity" href="#overview" aria-label="ClassPi Smart Classroom, overview">
+      <a class="identity" href="#overview" aria-label="ClassPi room climate monitor, overview">
         <svg class="identity-mark" viewBox="0 0 42 42" aria-hidden="true">
-          <rect x="1" y="1" width="40" height="40" rx="13" fill="#163c59"/>
-          <path d="M10 26c4-5 7-5 11 0s7 5 11 0M10 19c4-5 7-5 11 0s7 5 11 0M13 12h16" fill="none" stroke="#92e2ca" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="1" y="1" width="40" height="40" rx="9" fill="#203f34"/>
+          <path d="M11 29V13h13M11 29h16" fill="none" stroke="#efead8" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 24c3-4 5-4 8-1s5 3 8-1M16 19c3-4 5-4 8-1s5 3 8-1" fill="none" stroke="#b9d1ad" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="30" cy="12" r="2" fill="#e1b273"/>
         </svg>
-        <span><strong>ClassPi</strong><small>Smart Classroom</small></span>
+        <span><strong>ClassPi</strong><small>Room climate monitor</small></span>
       </a>
       <nav class="tabs" aria-label="Main navigation">
         <a href="#overview" data-view="overview" aria-current="page">Overview</a>
@@ -27,6 +30,7 @@
         <a href="#settings" data-view="settings">Settings</a>
       </nav>
       <div class="header-status">
+        <label class="locale-control"><span class="sr-only">Interface language</span><select id="language-select" aria-label="Interface language"><option value="en">English</option><option value="de">Deutsch</option></select></label>
         <span id="mode-badge" class="pill mode-unknown">Mode unknown</span>
         <span id="connection-badge" class="connection-badge"><span aria-hidden="true" class="dot"></span><span id="connection-label">Connecting</span></span>
       </div>
@@ -48,8 +52,8 @@
       <section id="view-overview" class="view" aria-labelledby="overview-title">
         <div class="section-intro">
           <div>
-            <p class="eyebrow">INDOOR ENVIRONMENT</p>
-            <h1 id="overview-title" tabindex="-1">Room overview</h1>
+            <p class="eyebrow section-kicker">INDOOR ENVIRONMENT</p>
+            <h1 id="overview-title" tabindex="-1">Room climate</h1>
             <p class="section-description">Two independent sensors. One clear ventilation recommendation.</p>
           </div>
           <div class="refresh-meta">
@@ -102,7 +106,7 @@
           <section class="card chart-card preview-card" aria-labelledby="preview-title">
             <div class="card-top">
               <div><p class="eyebrow">RECORDED DATA</p><h2 id="preview-title">Room trends</h2></div>
-              <a class="button secondary compact" href="#history">Explore history <span aria-hidden="true">↗</span></a>
+              <a class="button secondary compact" href="#history">Explore history</a>
             </div>
             <p id="preview-period" class="card-description">History has not been loaded.</p>
             <div class="chart-provenance" id="preview-provenance"></div>
