@@ -1,0 +1,476 @@
+{
+  "assumption": {
+    "contact": "intersection volume only; exact contact, tolerances, rotation, finger/tool access, alternate assembly steps, separate wires, flex/bend/strain relief and actual mating engagement UNVERIFIED",
+    "direction_insertion": [
+      0,
+      1,
+      0
+    ],
+    "direction_withdrawal": [
+      0,
+      -1,
+      0
+    ],
+    "other_plugs": "fixed at seated example poses; simultaneous movement unverified",
+    "own_mating_reference": "excluded; own pin/housing/body fit unverified",
+    "proxy_axis_evidence": {
+      "am2302-reference": "Bare four straight leads; nominal exposed 7.5 +/- 0.5 mm.",
+      "bme-bmp280-reference": "Modeled horizontal four-pin angle header, nominal proxy length 6 mm only.",
+      "traffic-light-reference": "Modeled horizontal right-angle header, nominal proxy length 7.5 mm only."
+    },
+    "stroke_trials_mm": [
+      0,
+      1,
+      3,
+      5,
+      8
+    ],
+    "sweep_validity": "moving axis-aligned box, pure axial translation, constant orientation; continuously covers all translations; endpoint union equals swept cube for studied actual box extents and distances.",
+    "trial_limit_basis": "8 mm only an illustrative trial inspired by AM2302 nominal exposed lead upper value; BME/LED actual stroke unmeasured, not physical maximum or connector range.",
+    "unsupported_routes": "UNVERIFIED"
+  },
+  "base_commit": "889a062bd39501de71688459a54fc502c3e36e2b",
+  "candidate_qa": "pending independent QA",
+  "canonical_geometry_count": 8,
+  "controls": [
+    {
+      "control": "unobstructed synthetic control",
+      "expected_obstructions": [
+        false,
+        false,
+        false
+      ],
+      "moving_box": {
+        "origin_mm": [
+          0,
+          0,
+          0
+        ],
+        "size_mm": [
+          2,
+          2,
+          2
+        ]
+      },
+      "obstacle": {
+        "origin_mm": [
+          3,
+          -4,
+          0.5
+        ],
+        "size_mm": [
+          1,
+          1,
+          1
+        ]
+      },
+      "results": {
+        "seated": {
+          "openscad_rc": 1,
+          "result": "empty_csg",
+          "signed_volume_mm3": 0.0,
+          "triangles": 0
+        },
+        "swept_interval": {
+          "openscad_rc": 1,
+          "result": "empty_csg",
+          "signed_volume_mm3": 0.0,
+          "triangles": 0
+        },
+        "withdrawn_endpoint": {
+          "openscad_rc": 1,
+          "result": "empty_csg",
+          "signed_volume_mm3": 0.0,
+          "triangles": 0
+        }
+      },
+      "stroke_mm": 8
+    },
+    {
+      "control": "interior-only synthetic obstruction",
+      "expected_obstructions": [
+        false,
+        false,
+        true
+      ],
+      "moving_box": {
+        "origin_mm": [
+          0,
+          0,
+          0
+        ],
+        "size_mm": [
+          2,
+          2,
+          2
+        ]
+      },
+      "obstacle": {
+        "origin_mm": [
+          0.5,
+          -4,
+          0.5
+        ],
+        "size_mm": [
+          1,
+          1,
+          1
+        ]
+      },
+      "results": {
+        "seated": {
+          "openscad_rc": 1,
+          "result": "empty_csg",
+          "signed_volume_mm3": 0.0,
+          "triangles": 0
+        },
+        "swept_interval": {
+          "openscad_rc": 0,
+          "result": "positive_volume_intersection",
+          "signed_volume_mm3": 1.0,
+          "triangles": 12
+        },
+        "withdrawn_endpoint": {
+          "openscad_rc": 1,
+          "result": "empty_csg",
+          "signed_volume_mm3": 0.0,
+          "triangles": 0
+        }
+      },
+      "stroke_mm": 8
+    },
+    {
+      "control": "seated synthetic collision",
+      "expected_obstructions": [
+        true,
+        false,
+        true
+      ],
+      "moving_box": {
+        "origin_mm": [
+          0,
+          0,
+          0
+        ],
+        "size_mm": [
+          2,
+          2,
+          2
+        ]
+      },
+      "obstacle": {
+        "origin_mm": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "size_mm": [
+          1,
+          1,
+          1
+        ]
+      },
+      "results": {
+        "seated": {
+          "openscad_rc": 0,
+          "result": "positive_volume_intersection",
+          "signed_volume_mm3": 1.0,
+          "triangles": 12
+        },
+        "swept_interval": {
+          "openscad_rc": 0,
+          "result": "positive_volume_intersection",
+          "signed_volume_mm3": 1.0,
+          "triangles": 12
+        },
+        "withdrawn_endpoint": {
+          "openscad_rc": 1,
+          "result": "empty_csg",
+          "signed_volume_mm3": 0.0,
+          "triangles": 0
+        }
+      },
+      "stroke_mm": 8
+    }
+  ],
+  "evidence_sha256": "58fd3f4fa98820206ee25da184586a0e1469d2c1290f4d22e2c48de5371ffc91",
+  "exact_reviewed_binary_set": true,
+  "logical_outcome_counts": {
+    "aabb_strict_separation": 536,
+    "empty_csg": 33,
+    "positive_volume_intersection": 16
+  },
+  "physical_fit": "UNVERIFIED",
+  "physical_serviceability": "UNVERIFIED",
+  "positive_swept_volume_rows": [
+    {
+      "hits": [
+        {
+          "kind": "fixed_mesh",
+          "obstacle": "room-air-tray",
+          "openscad_rc": 0,
+          "result": "positive_volume_intersection",
+          "signed_volume_mm3": 93.743583939,
+          "triangles": 12
+        }
+      ],
+      "reference": "am2302-reference",
+      "stroke_mm": 3
+    },
+    {
+      "hits": [
+        {
+          "kind": "fixed_mesh",
+          "obstacle": "bridge-left",
+          "openscad_rc": 0,
+          "result": "positive_volume_intersection",
+          "signed_volume_mm3": 1.116971937,
+          "triangles": 48
+        },
+        {
+          "kind": "fixed_mesh",
+          "obstacle": "room-air-tray",
+          "openscad_rc": 0,
+          "result": "positive_volume_intersection",
+          "signed_volume_mm3": 160.703578674,
+          "triangles": 12
+        }
+      ],
+      "reference": "am2302-reference",
+      "stroke_mm": 5
+    },
+    {
+      "hits": [
+        {
+          "kind": "fixed_mesh",
+          "obstacle": "bridge-left",
+          "openscad_rc": 0,
+          "result": "positive_volume_intersection",
+          "signed_volume_mm3": 6.232441034,
+          "triangles": 152
+        },
+        {
+          "kind": "fixed_mesh",
+          "obstacle": "room-air-tray",
+          "openscad_rc": 0,
+          "result": "positive_volume_intersection",
+          "signed_volume_mm3": 160.703578674,
+          "triangles": 12
+        }
+      ],
+      "reference": "am2302-reference",
+      "stroke_mm": 8
+    },
+    {
+      "hits": [
+        {
+          "kind": "fixed_mesh",
+          "obstacle": "room-air-tray",
+          "openscad_rc": 0,
+          "result": "positive_volume_intersection",
+          "signed_volume_mm3": 113.399490662,
+          "triangles": 20
+        }
+      ],
+      "reference": "bme-bmp280-reference",
+      "stroke_mm": 3
+    },
+    {
+      "hits": [
+        {
+          "kind": "fixed_mesh",
+          "obstacle": "room-air-tray",
+          "openscad_rc": 0,
+          "result": "positive_volume_intersection",
+          "signed_volume_mm3": 194.399479981,
+          "triangles": 20
+        }
+      ],
+      "reference": "bme-bmp280-reference",
+      "stroke_mm": 5
+    },
+    {
+      "hits": [
+        {
+          "kind": "fixed_mesh",
+          "obstacle": "room-air-tray",
+          "openscad_rc": 0,
+          "result": "positive_volume_intersection",
+          "signed_volume_mm3": 194.399479981,
+          "triangles": 20
+        }
+      ],
+      "reference": "bme-bmp280-reference",
+      "stroke_mm": 8
+    }
+  ],
+  "print_authorized": false,
+  "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+  "study_sha256": "4fcd69e1346abcd8f80c7408d743c26fb0c1e6db8ad33b07effdbf79fe889eb0",
+  "summary": [
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "am2302-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 0,
+      "sweep_result": "no_positive_volume_intersection_in_assumed_path",
+      "swept_obstructions": [],
+      "withdrawn_obstructions": []
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "am2302-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 1,
+      "sweep_result": "no_positive_volume_intersection_in_assumed_path",
+      "swept_obstructions": [],
+      "withdrawn_obstructions": []
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "am2302-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 3,
+      "sweep_result": "modeled_obstruction",
+      "swept_obstructions": [
+        "room-air-tray"
+      ],
+      "withdrawn_obstructions": [
+        "room-air-tray"
+      ]
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "am2302-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 5,
+      "sweep_result": "modeled_obstruction",
+      "swept_obstructions": [
+        "bridge-left",
+        "room-air-tray"
+      ],
+      "withdrawn_obstructions": [
+        "bridge-left",
+        "room-air-tray"
+      ]
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "am2302-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 8,
+      "sweep_result": "modeled_obstruction",
+      "swept_obstructions": [
+        "bridge-left",
+        "room-air-tray"
+      ],
+      "withdrawn_obstructions": [
+        "bridge-left",
+        "room-air-tray"
+      ]
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "bme-bmp280-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 0,
+      "sweep_result": "no_positive_volume_intersection_in_assumed_path",
+      "swept_obstructions": [],
+      "withdrawn_obstructions": []
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "bme-bmp280-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 1,
+      "sweep_result": "no_positive_volume_intersection_in_assumed_path",
+      "swept_obstructions": [],
+      "withdrawn_obstructions": []
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "bme-bmp280-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 3,
+      "sweep_result": "modeled_obstruction",
+      "swept_obstructions": [
+        "room-air-tray"
+      ],
+      "withdrawn_obstructions": [
+        "room-air-tray"
+      ]
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "bme-bmp280-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 5,
+      "sweep_result": "modeled_obstruction",
+      "swept_obstructions": [
+        "room-air-tray"
+      ],
+      "withdrawn_obstructions": [
+        "room-air-tray"
+      ]
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "bme-bmp280-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 8,
+      "sweep_result": "modeled_obstruction",
+      "swept_obstructions": [
+        "room-air-tray"
+      ],
+      "withdrawn_obstructions": [
+        "room-air-tray"
+      ]
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "traffic-light-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 0,
+      "sweep_result": "no_positive_volume_intersection_in_assumed_path",
+      "swept_obstructions": [],
+      "withdrawn_obstructions": []
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "traffic-light-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 1,
+      "sweep_result": "no_positive_volume_intersection_in_assumed_path",
+      "swept_obstructions": [],
+      "withdrawn_obstructions": []
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "traffic-light-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 3,
+      "sweep_result": "no_positive_volume_intersection_in_assumed_path",
+      "swept_obstructions": [],
+      "withdrawn_obstructions": []
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "traffic-light-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 5,
+      "sweep_result": "no_positive_volume_intersection_in_assumed_path",
+      "swept_obstructions": [],
+      "withdrawn_obstructions": []
+    },
+    {
+      "physical_serviceability": "UNVERIFIED",
+      "reference": "traffic-light-reference",
+      "seated_obstructions": [],
+      "stroke_mm": 8,
+      "sweep_result": "no_positive_volume_intersection_in_assumed_path",
+      "swept_obstructions": [],
+      "withdrawn_obstructions": []
+    }
+  ],
+  "version": "TAK-ENC-SERVICE-001 v0.1.0"
+}
