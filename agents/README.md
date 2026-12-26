@@ -1,6 +1,6 @@
 # ClassPi engineering team — public roles
 
-Versioned public role overview v1.13.2. The human student project owner directs Kiwi. Registered roles identify responsibilities and relationships, never concurrent activity or feature completion. Detailed operating instructions and configuration are private.
+Versioned public role overview v1.14.0. The human student project owner directs Kiwi. Registered roles identify responsibilities and relationships, never concurrent activity or feature completion. Detailed operating instructions and configuration are private.
 
 | Stable ID | Name | Role | Reports to | Public role summary |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
 # ClassPi – unser Team und die Aufgabenstationen
 
-**Rollenstand: v1.13.2 · Gruppe 04**
+**Rollenstand: v1.14.0 · Gruppe 04**
 
 Diese Übersicht hilft dir, das Schulprojekt zu verstehen. Die Namen stehen für tatsächlich registrierte KI-Arbeitsrollen mit klaren Zuständigkeiten. Das ist keine Echtzeitanzeige, keine Aussage, dass alle gleichzeitig arbeiten, und kein Nachweis fertiger Funktionen. Die Anleitungen und Zuständigkeiten sind in Git versioniert.
 
