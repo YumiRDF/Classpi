@@ -13,13 +13,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "docs/team-rundown-de.md"
 
-# Stable ID -> (canonical role, reviewed instruction version, parent ID,
+# Stable ID -> (canonical role, reviewed public role version, parent ID,
 # German station title, reviewed explanation). Update this mapping when the
-# manifest changes, review the description against the actual role instructions.
+# manifest changes, review the description against the public role summaries.
 DESCRIPTIONS = {
     "kiwi": (
         "Overseer",
-        "1.12.0",
+        "1.12.2",
         None,
         "Projektkoordination",
         "Übersetzt unsere Projektideen in konkrete Aufgaben für die Fachrollen, fragt nur bei wichtigen fehlenden Angaben nach, koordiniert und prüft Ergebnisse. "
@@ -48,7 +48,7 @@ DESCRIPTIONS = {
         "kiwi",
         "Webseite und Bedienbarkeit",
         "Gestaltet unsere Messwert-Webseite für Handy und PC: Karten, Diagramme, "
-        "verständliche Warnungen und Einstellungen. Das interne Entwickler-HQ ist separat.",
+        "verständliche Warnungen und Einstellungen. Entwicklungsgrafiken sind separat.",
     ),
     "kazane": (
         "Integrations",
@@ -96,8 +96,8 @@ DESCRIPTIONS = {
         "1.2.0",
         "kohaku",
         "Figuren und wiederverwendbare Grafikdateien",
-        "Erstellt im Auftrag von Kohaku/Kiwi freigegebene Figuren- und Grafikelemente für "
-        "das interne Entwickler-HQ, etwa Takumis Darstellung. Kein eigenständiges Veröffentlichen.",
+        "Erstellt im Auftrag von Kohaku/Kiwi freigegebene Illustrationen zur Entwicklung. Diese Grafiken sind getrennt "
+        "von der ClassPi-Messwert-Webseite.",
     ),
     "suzune": (
         "Room concept artist",
@@ -127,7 +127,7 @@ def render(roster: dict, seats: dict) -> str:
         "",
         f"**Rollenstand: v{roster['baseline_version']} · Gruppe 04**",
         "",
-        "Diese Übersicht hilft dir, dich im Projekt zurechtzufinden. Die Namen stehen für "
+        "Diese Übersicht hilft dir, das Schulprojekt zu verstehen. Die Namen stehen für "
         "tatsächlich registrierte KI-Arbeitsrollen mit klaren Zuständigkeiten. Das ist keine "
         "Echtzeitanzeige, keine Aussage, dass alle gleichzeitig arbeiten, und kein Nachweis "
         "fertiger Funktionen. Die Anleitungen und Zuständigkeiten sind in Git versioniert.",
@@ -141,7 +141,7 @@ def render(roster: dict, seats: dict) -> str:
     for row in workers:
         ident = row["id"]
         role, version, parent_id, title, explanation = DESCRIPTIONS[ident]
-        if (row["role"], row["instruction_version"], row["parent_id"]) != (
+        if (row["role"], row["role_version"], row["parent_id"]) != (
             role,
             version,
             parent_id,
@@ -152,7 +152,7 @@ def render(roster: dict, seats: dict) -> str:
             raise ValueError(f"Unknown membership for {ident}: {membership}")
         retired = " (ehemalige Rolle)" if membership == "retired" else ""
         parent = index[parent_id]["display_name"] if parent_id else "Projektleitung (Mensch)"
-        role_link = f"[{role} · v{version}](../{row['instruction_file']})"
+        role_link = f"[{role} · v{version}](../{row['role_file']})"
         lines.append(
             f"| **{row['display_name']}**{retired} (`{ident}`) | **{title}:** {explanation} "
             f"| {parent} | {role_link} |"
@@ -225,29 +225,16 @@ def render(roster: dict, seats: dict) -> str:
             "tatsächlichen Prüfungen gelang oder scheiterte und was wir beim nächsten Mal "
             "wiederholen oder vermeiden. Simulationen sind kein Hardware-Nachweis.",
             "",
-            "Für jede tatsächliche Teambesprechung bereitet jede Fachleitung (auch Kiwi) fünf "
-            "unterschiedliche, sinnvolle Themen und weitere wichtige offene Punkte mit Nachweisen "
-            "oder klar benannten Fragen vor. Fehlen Themen, wird die genaue Lücke genannt, "
-            "statt etwas zu erfinden. Doppelte Themen werden mit Herkunft zusammengefasst, "
-            "offene Punkte behalten Verantwortliche. Die "
-            "Projektleitung erhält danach genau zwei Sätze über die wichtigste Diskussion "
-            "und die tatsächliche Entscheidung bzw. den nächsten Schritt.",
-            "",
             "## Wie du mithelfen kannst",
             "",
             "- Lies zuerst die [Partner-Übersicht](partner-briefing-de.md) und die "
             "[Installationsanleitung](installation-de.md). Die öffentliche Dokumentation kannst "
-            "du unabhängig von einem Zugang zum internen Entwickler-HQ lesen.",
-            "- Wenn du später einen separat bestätigten Projektzugang erhältst, kannst du "
-            "Kiwi eine Projektfrage stellen, deine eigenen Aufgaben ansehen, dazu einen "
-            "Nachweis einreichen oder Arbeit bei einer bestimmten tatsächlich registrierten "
-            "Rolle anfragen. Beispiel: „Kiwi, kannst du Ritsu die Installation meines Pi prüfen "
-            "lassen?“ Kiwi prüft und koordiniert; deine Anfrage startet nicht automatisch "
-            "einen Arbeitsauftrag oder eine Änderung.",
-            "- Diese Übersicht ist keine Einladung und kein neuer Zugang. Persönliche Chats, "
-            "Passwörter und private Informationen gehören nicht in Projekt-Nachrichten. "
-            "Die [Projekt-Kommunikationsregeln](project-channel-policy.md) sind die "
-            "vorgesehene Richtlinie, kein Nachweis einer schon implementierten Freischaltung.",
+            "du direkt lesen.",
+            "- Besprich fachliche Fragen und tatsächliche Ergebnisse mit der Projektleitung "
+            "über Kiwi. Zum Beispiel: „Kann Ritsu die Installation meines Pi prüfen?“ Die "
+            "zuständige Rolle prüft konkrete Nachweise; eine Anfrage allein ist keine Freigabe.",
+            "- Persönliche Chats, Passwörter und private Informationen gehören nicht in "
+            "öffentliche Projektunterlagen. Interne Zusammenarbeit und Zugänge bleiben separat.",
             "- Verwendet für tatsächliche Funktionen und Tests die "
             "[Anforderungs- und Nachweisliste](requirements-matrix.md); die Zuständigkeit einer "
             "Rolle bedeutet nicht, dass die zugehörige Funktion schon fertig oder physisch "
@@ -270,7 +257,7 @@ def render(roster: dict, seats: dict) -> str:
             "",
             "Nur aus dem Projektordner ausführen. `--write` erzeugt diese Datei neu, "
             "`--check` prüft sie ohne Änderung. Die Rollenprüfung prüft diese Übersicht "
-            "ebenfalls. Bei Änderungen zuerst die geprüften Rollen-Dateien und die deutsche "
+            "ebenfalls. Bei Änderungen zuerst die geprüften öffentlichen Rollenübersichten und die deutsche "
             "Beschreibung aktualisieren, anschließend erzeugen und prüfen. Kiwi integriert "
             "den geprüften Stand. Keine Echtzeitdaten, privaten Chatverläufe oder Arbeitsstatus "
             "werden daraus abgeleitet.",

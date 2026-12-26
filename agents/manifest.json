@@ -1,8 +1,6 @@
 {
-  "schema_version": 1,
-  "baseline_version": "1.13.0",
-  "baseline_file": "AGENTS.md",
-  "baseline_sha256": "eb3cc6fe39a67f019d482a80f24aa071f870cb6b7a031a7168a5dbb238098a87",
+  "schema_version": 2,
+  "baseline_version": "1.13.2",
   "workers": [
     {
       "id": "kiwi",
@@ -10,11 +8,8 @@
       "role": "Overseer",
       "parent_id": null,
       "membership": "active",
-      "instruction_file": "agents/overseer.md",
-      "instruction_version": "1.12.0",
-      "instruction_sha256": "722de03503d41ce5aa6550bb2bd8a9ca3692067dc199f8c1dade9b773422a1ca",
-      "model_requested": "overseer default",
-      "reasoning_requested": "overseer default"
+      "role_file": "agents/overseer.md",
+      "role_version": "1.12.2"
     },
     {
       "id": "hotaru",
@@ -22,11 +17,8 @@
       "role": "Hardware & Sensors",
       "parent_id": "kiwi",
       "membership": "active",
-      "instruction_file": "agents/hardware.md",
-      "instruction_version": "1.12.0",
-      "instruction_sha256": "a9e6babd0f04609e63715c2a9602a2ceea66f3a23561e99275a108a1cb6cacf3",
-      "model_requested": "gpt-6.2-astra",
-      "reasoning_requested": "ultra"
+      "role_file": "agents/hardware.md",
+      "role_version": "1.12.0"
     },
     {
       "id": "shigure",
@@ -34,11 +26,8 @@
       "role": "Data & Backend",
       "parent_id": "kiwi",
       "membership": "active",
-      "instruction_file": "agents/data-backend.md",
-      "instruction_version": "1.12.0",
-      "instruction_sha256": "2e31cf6885230e66bd3daed01dd57b33a7c03550263811f3e4aede0a529298a4",
-      "model_requested": "gpt-6.2-astra",
-      "reasoning_requested": "ultra"
+      "role_file": "agents/data-backend.md",
+      "role_version": "1.12.0"
     },
     {
       "id": "kohaku",
@@ -46,11 +35,8 @@
       "role": "Dashboard & UX",
       "parent_id": "kiwi",
       "membership": "active",
-      "instruction_file": "agents/dashboard.md",
-      "instruction_version": "1.12.0",
-      "instruction_sha256": "942882da62d67198aafb57cbf734e7e2b39a901ff8e4131931252a0205a237f9",
-      "model_requested": "gpt-6.2-astra",
-      "reasoning_requested": "ultra"
+      "role_file": "agents/dashboard.md",
+      "role_version": "1.12.0"
     },
     {
       "id": "kazane",
@@ -58,11 +44,8 @@
       "role": "Integrations",
       "parent_id": "kiwi",
       "membership": "active",
-      "instruction_file": "agents/integrations.md",
-      "instruction_version": "1.12.0",
-      "instruction_sha256": "b1c81c51f6a02d65035cf1de24042a8bd692c7c652a2dc60825d5ffed539d38d",
-      "model_requested": "gpt-6.2-astra",
-      "reasoning_requested": "ultra"
+      "role_file": "agents/integrations.md",
+      "role_version": "1.12.0"
     },
     {
       "id": "ritsu",
@@ -70,11 +53,8 @@
       "role": "DevOps & QA",
       "parent_id": "kiwi",
       "membership": "active",
-      "instruction_file": "agents/devops-qa.md",
-      "instruction_version": "1.12.0",
-      "instruction_sha256": "6fb5058e2b1b57b11e292541c84550ee96967041d4894524a666b59c870cdfb1",
-      "model_requested": "gpt-6.2-astra",
-      "reasoning_requested": "ultra"
+      "role_file": "agents/devops-qa.md",
+      "role_version": "1.12.0"
     },
     {
       "id": "koyori",
@@ -82,11 +62,8 @@
       "role": "Requirements & Delivery",
       "parent_id": "kiwi",
       "membership": "active",
-      "instruction_file": "agents/requirements-delivery.md",
-      "instruction_version": "1.12.0",
-      "instruction_sha256": "f0b112b0d672fc3f0909009b2f7c8312dcbc278f7169865ba486a206b8e96836",
-      "model_requested": "gpt-6.2-astra",
-      "reasoning_requested": "ultra"
+      "role_file": "agents/requirements-delivery.md",
+      "role_version": "1.12.0"
     },
     {
       "id": "takumi",
@@ -94,11 +71,8 @@
       "role": "Mechanical & 3D Design",
       "parent_id": "kiwi",
       "membership": "active",
-      "instruction_file": "agents/mechanical.md",
-      "instruction_version": "1.2.0",
-      "instruction_sha256": "1989b102a2895163084f5642dce0dd97232e9b07499d4fe54e0e44bc1c4c7a19",
-      "model_requested": "gpt-6.2-astra",
-      "reasoning_requested": "ultra"
+      "role_file": "agents/mechanical.md",
+      "role_version": "1.2.0"
     },
     {
       "id": "ritsu-chihaya",
@@ -106,11 +80,8 @@
       "role": "Independent browser QA reviewer",
       "parent_id": "ritsu",
       "membership": "active",
-      "instruction_file": "agents/subagents/ritsu/chihaya.md",
-      "instruction_version": "1.0.2",
-      "instruction_sha256": "c65d1107d50bb4f4bbd3fa6727ede116e051a6ec29a42344c10b42d20ea053f7",
-      "model_requested": "gpt-6.2-astra",
-      "reasoning_requested": "ultra"
+      "role_file": "agents/subagents/ritsu/chihaya.md",
+      "role_version": "1.0.2"
     },
     {
       "id": "fuyune",
@@ -118,11 +89,8 @@
       "role": "Character & production asset artist",
       "parent_id": "kohaku",
       "membership": "active",
-      "instruction_file": "agents/subagents/kohaku/fuyune.md",
-      "instruction_version": "1.2.0",
-      "instruction_sha256": "bc62b71847ac46a701c0164007781e0d3a9f7dca723f92b6848d6f1ac0bdd372",
-      "model_requested": "gpt-6.2-astra",
-      "reasoning_requested": "ultra"
+      "role_file": "agents/subagents/kohaku/fuyune.md",
+      "role_version": "1.2.0"
     },
     {
       "id": "suzune",
@@ -130,11 +98,8 @@
       "role": "Room concept artist",
       "parent_id": "kohaku",
       "membership": "active",
-      "instruction_file": "agents/subagents/kohaku/suzune.md",
-      "instruction_version": "1.1.0",
-      "instruction_sha256": "5d173750f42a306bb7e61cd360ba66b2f6700e562e7af33c139136a81dd2d9eb",
-      "model_requested": "gpt-6.2-astra",
-      "reasoning_requested": "ultra"
+      "role_file": "agents/subagents/kohaku/suzune.md",
+      "role_version": "1.1.0"
     }
   ]
 }
