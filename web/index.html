@@ -97,7 +97,7 @@
               <div><p class="eyebrow">RAW MEASUREMENTS</p><h2 id="sensors-heading">Independent sensors</h2></div>
               <span class="pill neutral">Indoor</span>
             </div>
-            <p class="card-description">Latest separate attempts, not blended or averaged.</p>
+            <p class="card-description">Each sensor remains separate. Current usability and last-known raw values are distinguished.</p>
             <div id="sensor-grid" class="sensor-grid" aria-live="off">
               <div class="empty-state compact-empty">Waiting for DHT22 and BME280 readings.</div>
             </div>
@@ -110,6 +110,7 @@
             </div>
             <p id="preview-period" class="card-description">History has not been loaded.</p>
             <div class="chart-provenance" id="preview-provenance"></div>
+            <div class="time-quality-notice" id="preview-time-quality" hidden></div>
             <div class="chart-host" id="preview-chart" aria-label="Recent measurement history"></div>
             <div class="chart-selection text-small" id="preview-selection"></div>
             <p id="preview-message" class="chart-message muted">Waiting for recorded history.</p>
@@ -162,10 +163,11 @@
           </form>
           <p id="history-period" class="card-description">History has not been loaded.</p>
           <div class="chart-provenance" id="history-provenance"></div>
+          <div class="time-quality-notice" id="history-time-quality" hidden></div>
           <div class="chart-host main-chart" id="history-chart" aria-label="Selected measurement chart"></div>
           <div id="history-selection" class="chart-selection text-small" aria-live="polite"></div>
           <p id="history-message" class="chart-message muted" role="status">Waiting for recorded history.</p>
-          <div class="chart-note">Each plotted point is the mean of valid readings in the shown time bucket. Gaps are missing readings; missing values are never replaced with zero. Use the chart's left/right arrow keys, Home and End, pointer or touch to inspect a bucket.</div>
+          <div class="chart-note">Each plotted point is the server-computed mean of eligible readings in the shown time bucket. Gaps contain no eligible numeric readings; missing or excluded values are never replaced with zero. Use the chart's left/right arrow keys, Home and End, pointer or touch to inspect a bucket.</div>
         </section>
         <section class="card stats-section" aria-labelledby="stats-heading">
           <div class="card-top"><div><p class="eyebrow">SELECTED INTERVAL</p><h2 id="stats-heading">Statistics</h2></div></div>

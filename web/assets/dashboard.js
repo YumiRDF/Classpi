@@ -28,7 +28,7 @@ const HISTORY_POLL_MS = 60_000;
 const ERROR_LABELS = {
   not_configured: "Not configured", permission_denied: "Permission denied", not_detected: "Device not detected",
   chip_mismatch: "Unexpected sensor chip", timeout: "Request timed out", checksum_error: "Checksum error",
-  read_error: "Read failed", invalid_value: "Invalid reading", driver_error: "Driver error",
+  read_error: "Read failed", invalid_sample: "Rejected source response", sample_id_conflict: "Conflicting sample ID", sample_write_failed: "Sample could not be stored", clock_uncertain: "Local clock continuity uncertain", clock_state_unavailable: "Clock state temporarily unavailable", invalid_value: "Invalid reading", driver_error: "Driver error",
   missing_location: "Weather location not configured", invalid_location: "Invalid weather location",
   network_error: "Network unavailable", rate_limited: "Service rate limit", http_error: "External service error",
   invalid_response: "Invalid external response", partial_response: "Some weather values are unavailable",
@@ -90,6 +90,17 @@ function timeText(value) {
   return new Intl.DateTimeFormat(formatLocale(), {
     month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short",
   }).format(new Date(value));
+}
+// The source check and original capture timestamps are different observations.
+// Keep UTC explicit (including seconds) rather than silently folding one timestamp into another.
+function utcTimeText(value) {
+  if (!timestamp(value)) return "Not recorded";
+  return new Intl.DateTimeFormat(formatLocale(), {year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"UTC",timeZoneName:"short"}).format(new Date(value));
+}
+function addUtcLine(container,label,value,extraClass="") {
+  const line=addLine(container,label,utcTimeText(value),extraClass);
+  if (timestamp(value)) line.title=new Date(value).toISOString();
+  return line;
 }
 function periodText(from, to) {
   return timestamp(from) && timestamp(to) ? timeText(from) + " – " + timeText(to) : "Time period unavailable";
@@ -186,12 +197,42 @@ function renderHeader() {
   text("sample-cadence", finite(state.settings?.sampling?.interval_s) ? "Sampling: " + durationText(state.settings.sampling.interval_s) : "Sampling interval not loaded");
 }
 
+function currentSource(health) {
+  // Older backends omit current; preserve their original freshness behavior, not a fictional check.
+  if (!object(health) || !Object.hasOwn(health,"current")) return {kind:"legacy",fault:null,checked:null};
+  const c=health.current;
+  if (!object(c) || typeof c.usable!=="boolean" || !Object.hasOwn(c,"fault_code") ||
+      !(c.fault_code===null || typeof c.fault_code==="string" && c.fault_code.length>0) ||
+      !Object.hasOwn(c,"checked_at_ms") || !(c.checked_at_ms===null || timestamp(c.checked_at_ms))) {
+    return {kind:"unconfirmed",fault:null,checked:null};
+  }
+  if (!c.usable) return {kind:"unusable",fault:c.fault_code,checked:c.checked_at_ms};
+  // Contradictory status must not silently pass as fresh or make raw history current.
+  if (c.fault_code!==null || !timestamp(c.checked_at_ms)) return {kind:"unconfirmed",fault:c.fault_code,checked:c.checked_at_ms};
+  return {kind:"usable",fault:null,checked:c.checked_at_ms};
+}
+function greenSourceConflict(status) {
+  const healths=Array.isArray(status?.health?.sensors)?status.health.sensors:[];
+  const sensors=Array.isArray(status?.sensors)?status.sensors:[];
+  return SENSOR_IDS.some(id=>{
+    const h=healths.find(x=>x?.sensor_id===id),c=currentSource(h);
+    if(c.kind==="legacy")return false;
+    if(c.kind!=="usable")return true;
+    const sample=sensors.find(x=>x?.sensor_id===id),readings=Array.isArray(sample?.measurements)?sample.measurements:[];
+    return !["temperature_c","humidity_pct"].every(metric=>readings.some(m=>m?.metric===metric&&m.unit===METRICS[metric].unit&&m.quality==="valid"&&finite(m.value))) ||
+      h.freshness!=="fresh" || h.last_valid_at_ms!==sample?.captured_at_ms || c.checked>status.server_time_ms || !timestamp(sample?.captured_at_ms) || sample.captured_at_ms>status.server_time_ms;
+  });
+}
+function sensorClockUncertain(status) {
+  return Array.isArray(status?.health?.sensors)&&status.health.sensors.some(h=>currentSource(h).fault==="clock_uncertain");
+}
 function renderVentilation() {
   const decision = state.status?.ventilation;
+  const sourceConflict=decision?.desired_level==="green"&&greenSourceConflict(state.status);
   const valid = object(decision) && typeof decision.decision_id === "string" &&
     DECISION_LEVELS.has(decision.desired_level) && DECISION_QUALITIES.has(decision.quality) &&
     timestamp(decision.computed_at_ms) && knownMode() !== null &&
-    !(decision.desired_level === "green" && decision.quality !== "fresh");
+    !(decision.desired_level === "green" && decision.quality !== "fresh") && !sourceConflict;
   const current = Boolean(valid && statusCurrent());
   const desired = valid ? decision.desired_level : null;
   const quality = valid ? decision.quality : null;
@@ -222,7 +263,7 @@ function renderVentilation() {
     setPill($("decision-quality"), "Last known · not current", "warn");
   } else {
     text("recommendation-title", state.status ? "Recommendation unavailable" : "Waiting for readings");
-    text("recommendation-description", state.status ? "No usable current recommendation was reported. Check system status." : "The local service will calculate a recommendation from sensor measurements.");
+    text("recommendation-description", sourceConflict ? "The reported green recommendation conflicts with the current source status. No green level is shown; check system health." : state.status ? "No usable current recommendation was reported. Check system status." : "The local service will calculate a recommendation from sensor measurements.");
     setPill($("decision-quality"), "Unavailable", "neutral");
   }
   const reasons = $("recommendation-reasons");
@@ -295,9 +336,11 @@ function measurementState(sample, measurement, health) {
   const valid = measurement?.quality === "valid" && finite(measurement.value);
   if (!valid) return { state: "bad", label: measurement?.quality === "invalid" ? "Invalid reading" : "Unavailable" };
   if (!statusCurrent() || !knownMode()) return { state: "stale", label: "Last known · not current" };
+  const current=currentSource(health);
+  if (current.kind==="unusable" || current.kind==="unconfirmed") return {state:"stale",label:"Last known · source not usable"};
   const capture = sample?.captured_at_ms, server = state.status?.server_time_ms;
   const staleLimit = state.settings?.sampling?.stale_after_s;
-  if (!timestamp(capture) || !timestamp(server) || capture > server ||
+  if (!timestamp(capture) || !timestamp(server) || capture > server || (current.kind==="usable"&&current.checked>server) ||
       health?.freshness !== "fresh" || health?.last_valid_at_ms !== capture ||
       (finite(staleLimit) && server - capture > staleLimit * 1000)) {
     return { state: "stale", label: "Stale / freshness unconfirmed" };
@@ -313,8 +356,10 @@ function renderSensors() {
   for (const sensorId of SENSOR_IDS) {
     const sample = sensors.find((item) => item?.sensor_id === sensorId);
     const health = healths.find((item) => item?.sensor_id === sensorId);
+    const current=currentSource(health);
     const panel = element("article", "sensor-panel");
     panel.dataset.sensorId = sensorId;
+    panel.dataset.currentSource=current.kind;
     const head = element("div", "sensor-head");
     const name = element("h3", "sensor-name");
     name.append(element("span", "series-marker " + sensorId), document.createTextNode(SENSOR_LABEL[sensorId]));
@@ -341,17 +386,37 @@ function renderSensors() {
     }
     if (!state.status) setPill(badge, state.statusError ? "No connection" : "Waiting", "neutral");
     else if (!statusCurrent()) setPill(badge, "Last known", "warn");
+    else if (current.kind==="unconfirmed") setPill(badge,"Source status unconfirmed","warn");
+    else if (current.kind==="unusable"&&states.some(x=>x==="stale")) setPill(badge,"Last known · source unusable","warn");
+    else if (current.kind==="unusable"&&sample?.status!=="error") setPill(badge,"Source unavailable","warn");
     else if (sample?.status === "error") setPill(badge, "Read failed", "bad");
     else if (sample?.status === "partial") setPill(badge, "Partial reading", "warn");
     else if (states.every((item) => item === "good")) setPill(badge, "Fresh", "good");
     else if (sample) setPill(badge, "Stale / unavailable", "warn");
     head.append(name, badge);
     const meta = element("div", "sensor-meta");
-    addLine(meta, "Latest attempt", timeText(sample?.captured_at_ms ?? health?.last_attempt_at_ms));
-    addLine(meta, "Last valid attempt", timeText(health?.last_valid_at_ms));
+    if (current.kind==="legacy") {
+      addUtcLine(meta,"Latest attempt",health?.last_attempt_at_ms ?? sample?.captured_at_ms);
+      addUtcLine(meta,"Last valid attempt",health?.last_valid_at_ms);
+    } else {
+      addUtcLine(meta,"Displayed sample captured (UTC)",sample?.captured_at_ms);
+      addUtcLine(meta,"Latest normalized attempt (UTC)",health?.last_attempt_at_ms);
+      addUtcLine(meta,"Last valid capture (UTC)",health?.last_valid_at_ms);
+      addUtcLine(meta,"Source checked (UTC)",current.checked);
+    }
     const error = errorLabel(sample?.error_code);
-    if (error) meta.append(element("p", "sensor-error", error));
-    panel.append(head, metrics, meta);
+    if (error) meta.append(element("p","sensor-error",tr(current.kind==="legacy"?"Sample error":"Displayed sample error")+": "+tr(error)));
+    panel.append(head,metrics);
+    if (current.kind==="unusable" || current.kind==="unconfirmed") {
+      const note=element("div","source-notice");
+      const retained=states.some(x=>x==="stale");
+      note.append(element("strong","",current.kind==="unconfirmed"?"Current source status is unconfirmed":retained?"Current source unusable. Numbers are last known.":"No usable current source reading."));
+      const fault=errorLabel(current.fault);
+      if(fault)note.append(element("span","",tr("Current source fault")+": "+tr(fault)));
+      if(current.fault==="clock_uncertain") note.append(element("span","","Local clock continuity is uncertain; displayed timestamps are the original reported values, not corrected UTC."));
+      panel.append(note);
+    }
+    panel.append(meta);
     grid.append(panel);
   }
 }
@@ -393,17 +458,19 @@ function renderWeather() {
   const weather = state.status?.weather;
   const body = $("weather-content");
   body.replaceChildren();
+  const clockError=weather?.error_code==="clock_error";
+  const weatherStatus=clockError?(object(weather?.values)?"stale":"unavailable"):weather?.status;
   const label = {
     disabled: "Disabled", unconfigured: "Not configured", unavailable: "Unavailable", fresh: "Fresh model data", stale: "Stale weather",
-  }[weather?.status] || "Unknown";
-  const tone = weather?.status === "fresh" ? "good" : weather?.status === "stale" || weather?.status === "unavailable" ? "warn" : "neutral";
+  }[weatherStatus] || "Unknown";
+  const tone = weatherStatus === "fresh" ? "good" : weatherStatus === "stale" || weatherStatus === "unavailable" ? "warn" : "neutral";
   setPill($("weather-badge"), !statusCurrent() && state.status ? "Last known" : label, !statusCurrent() ? "neutral" : tone);
   if (!object(weather?.values)) {
     const messages = {
       disabled: "Weather is disabled.", unconfigured: "Weather location is not configured.",
       unavailable: "No usable weather snapshot yet.",
     };
-    body.append(element("p", "muted", messages[weather?.status] || "Waiting for weather status."));
+    body.append(element("p", "muted", messages[weatherStatus] || "Waiting for weather status."));
   } else {
     const values = weather.values;
     const top = element("div", "weather-heading-data");
@@ -426,13 +493,14 @@ function renderWeather() {
     }
     body.append(tiles);
     const meta = element("div", "weather-meta");
-    addLine(meta, "Model valid time", timeText(weather.observed_at_ms));
-    addLine(meta, "Fetched", timeText(weather.fetched_at_ms));
+    addUtcLine(meta, "Model valid time", weather.observed_at_ms);
+    addUtcLine(meta, "Fetched", weather.fetched_at_ms);
     body.append(meta);
   }
   const warning = errorLabel(weather?.error_code);
   if (warning) body.append(element("div", "inline-warning", warning + (weather?.values ? " · last validated snapshot retained." : ".")));
-  if (object(weather?.values) && (weather.status === "stale" || !statusCurrent())) body.append(element("p", "text-small muted", "Last known modeled conditions — not current."));
+  if (object(weather?.values) && (weatherStatus === "stale" || !statusCurrent())) body.append(element("p", "text-small muted", "Last known modeled conditions — not current."));
+  if (clockError) body.append(element("p","text-small muted","Weather clock continuity is uncertain. Retained model data is not current until the service confirms new usable data."));
   if (object(weather?.values)) body.append(element("p", "text-small muted", "Precipitation is for the preceding provider interval, not a daily total. Conditions are modeled, not a room sensor."));
 }
 function renderHealth() {
@@ -479,6 +547,27 @@ function validateStats(stats) {
   return finite(stats.min) && finite(stats.max) && finite(stats.mean) &&
     stats.min <= stats.max && stats.mean >= stats.min - 1e-8 && stats.mean <= stats.max + 1e-8;
 }
+const nonnegativeCount=n=>Number.isSafeInteger(n)&&n>=0;
+function timeQualityInfo(data) {
+  if(!object(data)||!Object.hasOwn(data,"time_quality"))return {kind:"legacy",series:[]};
+  const t=data.time_quality;
+  if(!object(t)||typeof t.policy!=="string")return {kind:"invalid",series:[]};
+  if(t.policy!=="local-time-v2")return {kind:"unknown",series:[]};
+  if(!Array.isArray(data.series)||!Array.isArray(t.series)||t.series.length!==data.series.length)return {kind:"invalid",series:[]};
+  const used=new Set();
+  for(const q of t.series){
+    const series=data.series.find(x=>x?.sensor_id===q?.sensor_id);
+    if(!object(q)||!series||used.has(q.sensor_id)||!Array.isArray(series.points)||!nonnegativeCount(q.quarantined_count)||!nonnegativeCount(q.legacy_or_imported_count)||
+       !Array.isArray(q.quarantined_per_bucket)||!Array.isArray(q.legacy_or_imported_per_bucket)||q.quarantined_per_bucket.length!==series.points.length||q.legacy_or_imported_per_bucket.length!==series.points.length)return {kind:"invalid",series:[]};
+    let excluded=0,included=0;
+    for(let i=0;i<series.points.length;i++){const a=q.quarantined_per_bucket[i],b=q.legacy_or_imported_per_bucket[i];if(!nonnegativeCount(a)||!nonnegativeCount(b)||!nonnegativeCount(series.points[i]?.count)||b>series.points[i].count)return {kind:"invalid",series:[]};excluded+=a;included+=b;if(!nonnegativeCount(excluded)||!nonnegativeCount(included))return {kind:"invalid",series:[]}}
+    if(excluded!==q.quarantined_count||included!==q.legacy_or_imported_count||!nonnegativeCount(series.summary?.count)||included>series.summary.count)return {kind:"invalid",series:[]};used.add(q.sensor_id);
+  }
+  return {kind:"known",series:t.series};
+}
+function qualityFor(data,sensorId){const info=timeQualityInfo(data);return info.kind==="known"?info.series.find(x=>x.sensor_id===sensorId):null;}
+function qualityCounts(q,index=null){return {excluded:index===null?q.quarantined_count:q.quarantined_per_bucket[index],included:index===null?q.legacy_or_imported_count:q.legacy_or_imported_per_bucket[index]};}
+function qualityCountText(q,index=null){const {excluded,included}=qualityCounts(q,index);return tr("Excluded (clock)")+": "+integerText(excluded)+" · "+tr("Included legacy/imported")+": "+integerText(included);}
 function validateHistory(body, selection, from, to) {
   if (!modeOf(body.mode) || body.metric !== selection.metric || body.unit !== METRICS[selection.metric].unit ||
       body.from_ms !== from || body.to_ms !== to || !Number.isSafeInteger(body.bucket_ms) || body.bucket_ms < 1000 ||
@@ -495,10 +584,12 @@ function validateHistory(body, selection, from, to) {
       const point = series.points[index], start = from + index * body.bucket_ms;
       if (!validateStats(point) || point.start_ms !== start || point.end_ms !== Math.min(to, start + body.bucket_ms)) return false;
       total += point.count;
+      if(!nonnegativeCount(total))return false;
     }
     if (total !== series.summary.count) return false;
   }
-  return seen.size === selection.sensorIds.length;
+  const timeQuality=timeQualityInfo(body);
+  return seen.size === selection.sensorIds.length&&["known","legacy"].includes(timeQuality.kind);
 }
 function currentHistoryKey() {
   return [state.metric, state.period, ...state.sensorSelection].join(":");
@@ -545,10 +636,13 @@ function drawChart(container, selectionPanel, data, kind) {
       state.historyError ? "Measurement history unavailable." : "No recorded history received.");
     return;
   }
+  const info=timeQualityInfo(data);if(info.kind==="unknown"||info.kind==="invalid"){empty(container,"Timestamp policy unrecognized. Numeric history is hidden.");return;}
   const values = data.series.flatMap((series) => series.points.flatMap((point) => point.count > 0 ? [point.min, point.max] : []));
+  const quality=timeQualityInfo(data);
   if (values.length === 0) {
-    empty(container, "No valid readings in this selected interval.");
-    selectionPanel.textContent = tr("The selected sensor series report no valid samples. No values have been fabricated.");
+    const excluded=quality.kind==="known"&&quality.series.some(q=>q.quarantined_count>0);
+    empty(container, excluded?"No eligible readings in this interval after clock exclusions.":"No valid readings in this selected interval.");
+    selectionPanel.textContent = tr(excluded?"Clock-quarantined values were excluded; no numeric values have been fabricated.":"The selected sensor series report no valid samples. No values have been fabricated.");
     return;
   }
   const height = width < 500 ? 238 : kind === "preview" ? 260 : 308;
@@ -567,6 +661,10 @@ function drawChart(container, selectionPanel, data, kind) {
     "aria-label": METRICS[data.metric].label + " chart in " + data.unit + ". Use arrows, Home or End to inspect time buckets.",
   });
   svg.append(svgEl("rect", { x: margin.left, y: margin.top, width: plotW, height: plotH, rx: 3, class: "chart-plot" }));
+  if(quality.kind==="known")for(let index=0;index<data.series[0].points.length;index++){
+    const point=data.series[0].points[index],excluded=quality.series.some(q=>q.quarantined_per_bucket[index]>0),legacy=quality.series.some(q=>q.legacy_or_imported_per_bucket[index]>0);
+    if(excluded||legacy)svg.append(svgEl("rect",{x:x(point.start_ms),y:margin.top,width:Math.max(.5,x(point.end_ms)-x(point.start_ms)),height:plotH,class:excluded?"chart-clock-excluded":"chart-legacy-time","data-time-quality":excluded?"quarantine":"legacy","aria-hidden":"true"}));
+  }
   const intervals = 4;
   // Use tick spacing, not the whole range: narrow real readings must not share rounded labels.
   const tickPrecision = (yMax - yMin) / intervals < 1 ? 1 : 0;
@@ -629,6 +727,7 @@ function drawChart(container, selectionPanel, data, kind) {
         (reading.count > 0
           ? "Mean " + metricValue(reading.mean, data.unit) + " · Min " + metricValue(reading.min, data.unit) + " · Max " + metricValue(reading.max, data.unit) + " · " + integerText(reading.count) + " valid"
           : "No valid readings (0)"));
+      const q=quality.kind==="known"?quality.series.find(x=>x.sensor_id===series.sensor_id):null;if(q)line.append(element("span","bucket-quality",qualityCountText(q,selected)));
       selectionPanel.append(line);
       if (reading.count) svgMarker(focusGroup, series.sensor_id, xx, y(reading.mean), 4.1);
     }
@@ -653,11 +752,27 @@ function drawChart(container, selectionPanel, data, kind) {
   if (hadFocus) svg.focus({ preventScroll: true });
 }
 
+function renderHistoryQuality(prefix,data) {
+  const panel=$(prefix+"-time-quality");panel.replaceChildren();panel.hidden=!data;
+  if(!data)return;
+  const info=timeQualityInfo(data);
+  if(info.kind==="legacy"){
+    panel.className="time-quality-notice notice-caution";
+    panel.append(element("strong","","Timestamp provenance not supplied"),element("p","","This older service does not report local timestamp provenance. The server aggregates are shown without independent time validation."));return;
+  }
+  if(info.kind!=="known"){panel.className="time-quality-notice notice-caution";panel.append(element("strong","","Timestamp policy unrecognized. Numeric history is hidden."));return;}
+  const flagged=info.series.some(q=>q.quarantined_count>0||q.legacy_or_imported_count>0);
+  panel.className="time-quality-notice"+(flagged?" notice-caution":"");panel.append(element("strong","","Timestamp provenance"));
+  for(const series of data.series){const q=info.series.find(x=>x.sensor_id===series.sensor_id);const row=element("div","time-quality-row");row.append(element("b","",SENSOR_LABEL[series.sensor_id]),element("span","",qualityCountText(q)));panel.append(row)}
+  if(flagged)panel.append(element("p","","Clock-quarantined values are excluded from numeric statistics; legacy/imported readings remain included with unverified timestamp provenance. Missing buckets remain gaps."),element("p","time-quality-legend","Amber bands: clock exclusions · Violet bands: included legacy/imported time without exclusions."));
+  else panel.append(element("p","","Local time checks reported; this is not proof of UTC synchronization."));
+}
 function renderHistoryMeta(prefix, data) {
   const provenance = $(prefix + "-provenance");
   const period = $(prefix + "-period");
   const message = $(prefix + "-message");
   provenance.replaceChildren();
+  renderHistoryQuality(prefix,data);
   if (data) {
     period.textContent = tr(METRICS[data.metric].label + " · " + periodText(data.from_ms, data.to_ms));
     const badge = element("span");
@@ -682,7 +797,7 @@ function renderHistoryMeta(prefix, data) {
 function renderStats(data) {
   const target = $("period-stats");
   target.replaceChildren();
-  if (!data) {
+  if (!data||!["known","legacy"].includes(timeQualityInfo(data).kind)) {
     target.append(element("div", "empty-state compact-empty", state.historyPending ? "Loading statistics…" : "No statistics for the selected interval."));
     text("stats-copy", "Statistics require a successful recorded-history response.");
     return;
@@ -707,6 +822,7 @@ function renderStats(data) {
       stats.append(cell);
     }
     panel.append(heading, stats);
+    const q=qualityFor(data,series.sensor_id);if(q)panel.append(element("p","stats-time-quality",qualityCountText(q)));
     target.append(panel);
   }
 }
@@ -749,6 +865,12 @@ async function refreshHistory() {
   try {
     const reply = await request("/api/v1/history?" + params, {}, controller.signal);
     if (generation !== state.historyGeneration) return;
+    const tq=timeQualityInfo(reply);
+    if(tq.kind==="unknown"||tq.kind==="invalid"){
+      state.history=null;state.historyKey=null;state.historyLastAt=null;
+      state.historyError=tq.kind==="unknown"?"Timestamp policy unrecognized. Numeric history is hidden.":"Timestamp provenance metadata is inconsistent. Numeric history is hidden.";
+      return;
+    }
     if (!validateHistory(reply, selection, from, to)) throw new Error("History response does not match the reviewed API contract.");
     if (knownMode() && knownMode() !== reply.mode) {
       state.historyError = "History mode differs from current service mode. Inconsistent history was not displayed.";
@@ -758,6 +880,11 @@ async function refreshHistory() {
   } catch (error) {
     if (generation !== state.historyGeneration || controller.signal.aborted) return;
     state.historyError = failureMessage(error);
+    // During a known clock alarm, a retained pre-alarm result may contain newly quarantined values.
+    if(sensorClockUncertain(state.status)){
+      state.history=null;state.historyKey=null;state.historyLastAt=null;
+      state.historyError="History unavailable during uncertain clock state. Waiting for verified server aggregates.";
+    }
   } finally {
     if (generation === state.historyGeneration) {
       state.historyPending = false;
@@ -1049,19 +1176,20 @@ async function refreshStatus() {
   if (state.statusPending) { state.statusQueued = true; return; }
   state.statusPending = true;
   $("retry-status").disabled = true;
-  let modeChanged = false, first = false;
+  let modeChanged = false, first = false, clockChanged=false;
   try {
     const reply = await request("/api/v1/status");
     if (!validateStatus(reply)) throw new Error("Unrecognized status response.");
     const oldMode = knownMode();
     first = state.status === null;
     modeChanged = !first && oldMode !== modeOf(reply.mode);
+    clockChanged=!first&&sensorClockUncertain(state.status)!==sensorClockUncertain(reply);
     state.status = reply; state.statusError = null; state.lastStatusAt = Date.now();
-    if (modeChanged) {
+    if (modeChanged||clockChanged) {
       state.history = null; state.historyKey = null; state.historyLastAt = null;
       state.historyController?.abort(); ++state.historyGeneration;
       state.historyPending = false;
-      if (state.editing) {
+      if (modeChanged&&state.editing) {
         state.conflict = true;
         setSettingsFeedback("Service mode changed. Your draft is retained. Review saved settings before another change.", "error");
       }
@@ -1079,8 +1207,8 @@ async function refreshStatus() {
     state.statusError = failureMessage(error);
   } finally {
     state.statusPending = false;
-    renderHeader(); renderVentilation(); renderSensors(); renderWeather(); renderHealth(); renderSettingsAccess(); renderHistory(first || modeChanged);
-    if ((first || modeChanged) && state.view !== "settings") refreshHistory();
+    renderHeader(); renderVentilation(); renderSensors(); renderWeather(); renderHealth(); renderSettingsAccess(); renderHistory(first || modeChanged || clockChanged);
+    if ((first || modeChanged || clockChanged) && state.view !== "settings") refreshHistory();
     if (state.statusQueued && document.visibilityState === "visible") {
       state.statusQueued = false;
       refreshStatus();

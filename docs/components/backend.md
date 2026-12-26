@@ -1,7 +1,7 @@
 # Data, history and ventilation backend
 
-**Component v0.1.0 · Shigure · 25 December 2026 · Mock MVP**  
-**Contract:** [API v1.0](../api-contract.md), revision 1, plus the owner/overseer-reviewed stricter loopback-only administration decision. Team baseline v1.7. This is the implemented cloud-tested **simulation**, not a verified Raspberry Pi or classroom release.
+**Component verification candidate v0.1.2 · 26 December 2026 · Mock MVP**
+**Contract:** [API v1.0](../api-contract.md), revision 2, with loopback-only administration. This is a cloud-tested **simulation**, not a verified Raspberry Pi or classroom release.
 
 ## Purpose and requirements
 
@@ -138,3 +138,9 @@ For settings/policy: revise thresholds via authorized loopback UI, retain stable
 ### BACKEND-IMPL-001 — proposed handoff
 
 From Shigure → Kiwi, Kohaku, Kazane, Ritsu. Requirement IDs SC-001, 003–009, ENG-002; supports SC-002/010/012. Artifacts: owned eight backend modules, three backend test files and this component document, v0.1.0 (no specialist commit; Kiwi integrates exact version). Review/reproduce with commands above. Kohaku verifies actual UI/API compatibility and truthful statuses; Kazane reviews committed event/worker gates; Ritsu repeats suite and actual entrypoint/restart smoke, then separate deployment/physical gates; Kiwi owns final integration. Open risks: identified real hardware, safe admin transport, broker/group/topic/location approval, actual Pi/LAN and long-term storage/backup evidence. Receiver acceptance pending; no claim of release readiness.
+
+## Clock correctness and current-source safety (mock verification)
+
+The data and API source in this candidate distinguishes trustworthy current local acquisitions from archived raw values, rejects malformed source responses without fabricating an event, and preserves each sensor's historical values and timestamps. Local clock anomalies impose caution, quarantine time-uncertain data from time-based statistics, and provide explicit source and history-status metadata. A stable interval observed while the collector is running is required before recovery; a timestamp correction or restart alone cannot restore healthy current status. The collector stores an active-run marker and stable checkpoint to distinguish a normally stopped process from an unresolved interrupted acquisition window. All original raw rows, IDs, units, values and UTC timestamps remain immutable. A dispatch-boundary clock check prevents a newly commanded green state based on a detected time anomaly.
+
+The additive SQLite v2 migration must first be tested on a disposable copy of a consistent pre-migration v1 backup. Older software rejects v2; rollback restores the separately retained v1 copy with any later raw observations reconciled separately, not by changing the schema version flag. No physical Raspberry Pi migration, real driver, clock service or production release is certified by these tests. See [synthetic backend verification](../evidence/2026-12-26-backend-clock-verification.md) and [API data contract](../api-contract.md). Frontend current-source/error and history-quality presentation, actual mobile/desktop checks and physical validation remain required.

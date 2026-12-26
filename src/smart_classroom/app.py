@@ -139,6 +139,7 @@ def create_app(
     config: AppConfig | None = None,
     *,
     clock_ms: Callable[[], int] = utc_ms,
+    monotonic_clock_ms: Callable[[], int] | None = None,
     sensors_factory: Callable[[], Any] | None = None,
     led_factory: Callable[[], Any] | None = None,
     integrations_factory: Callable[[], Any] | None = None,
@@ -190,7 +191,15 @@ def create_app(
                     else make_mock_sensors(clock_ms=clock_ms)
                 )
                 led = led_factory() if led_factory is not None else MockLed(clock_ms=clock_ms)
-                runtime = Backend(config, store, sensors, led, integration, clock_ms=clock_ms)
+                runtime = Backend(
+                    config,
+                    store,
+                    sensors,
+                    led,
+                    integration,
+                    clock_ms=clock_ms,
+                    monotonic_clock_ms=monotonic_clock_ms,
+                )
                 app.state.runtime = runtime
                 api.state.runtime = runtime
                 # Start with a real simulated acquisition, not static API fixtures.
@@ -199,11 +208,13 @@ def create_app(
                 task = asyncio.create_task(runtime.run(), name="smart-classroom-collector")
                 yield
             finally:
+                drained = False
                 try:
                     if runtime is not None:
                         runtime.stop_event.set()
                     if task is not None:
                         await task
+                        drained = True
                 finally:
                     try:
                         if integration is not None:
@@ -211,6 +222,8 @@ def create_app(
                     except Exception:
                         logger.warning("Integration shutdown failed.")
                     finally:
+                        if drained and runtime is not None:
+                            await asyncio.to_thread(runtime.finish_run)
                         store.close()
                         app.state.runtime = None
                         api.state.runtime = None

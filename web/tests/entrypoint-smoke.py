@@ -31,6 +31,10 @@ def main() -> None:
             assert "classpi.ui-language" in locale.text
             assert "/assets/dashboard.js" in home.text and "renderVentilation" in script.text
             assert client.get("/assets/../tests/logic-test.cjs").status_code != 200
+            assert (
+                client.get("/assets/../tests/fixtures/current-source-time-quality.json").status_code
+                != 200
+            )
             status = client.get("/api/v1/status")
             assert status.status_code == 200
             data = status.json()
@@ -39,6 +43,14 @@ def main() -> None:
             assert data["led"]["write_status"] == "simulated"
             assert data["weather"]["status"] == "unconfigured"
             assert data["health"]["mqtt"]["status"] == "disabled"
+            source_health = data["health"]["sensors"]
+            if any("current" in item for item in source_health):
+                assert all(
+                    isinstance(item["current"]["usable"], bool)
+                    and "fault_code" in item["current"]
+                    and "checked_at_ms" in item["current"]
+                    for item in source_health
+                )
             settings = client.get("/api/v1/settings")
             assert settings.status_code == 200 and not settings.json()["writes_enabled"]
             end = data["server_time_ms"] + 1
@@ -62,6 +74,21 @@ def main() -> None:
                 and sum(point["count"] for point in series["points"]) == series["summary"]["count"]
                 for series in stream["series"]
             )
+            if "time_quality" in stream:
+                quality = stream["time_quality"]
+                assert quality["policy"] == "local-time-v2"
+                assert {item["sensor_id"] for item in quality["series"]} == {"dht22", "bme280"}
+                for series in stream["series"]:
+                    item = next(
+                        q for q in quality["series"] if q["sensor_id"] == series["sensor_id"]
+                    )
+                    assert len(item["quarantined_per_bucket"]) == expected
+                    assert len(item["legacy_or_imported_per_bucket"]) == expected
+                    assert sum(item["quarantined_per_bucket"]) == item["quarantined_count"]
+                    assert (
+                        sum(item["legacy_or_imported_per_bucket"])
+                        == item["legacy_or_imported_count"]
+                    )
             mutation = client.patch(
                 "/api/v1/settings",
                 json={
