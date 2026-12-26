@@ -1,0 +1,7 @@
+# Enclosure concept — independent QA v0.1.1
+
+26 December 2026: exact archive [download source, all 8 STL meshes, scripts and evidence](ClassPi-04-enclosure-concept-v0.1.1.tar.gz), SHA-256 `1a942b4da0c69b61ed611a4e9ad088340961bae76f6d5842a362cf351eee7e4f`. The archive contains the full editable project and required dependencies/references; extract it before running README commands. The adjacent source and preview files are browsable copies.
+
+Ritsu verified 28 archive members match the reviewed directory, three component reference byte hashes, independently rebuilt 8/8 OpenSCAD meshes, 15/15 bare-component and 9/9 illustrative plug clearance comparisons, and four source-derived additional empty overlays. Previous v0.1.0 returned for CAD plug collisions; v0.1.1 shifts both provisional sensor models 3 mm and leaves all eight individual mesh geometries unchanged. Nominal Pi insertion and four post seating contacts were reviewed on unchanged geometry. Kiwi accepts **concept only**, not a print release or an owner-approved physical fit. Actual cooler, fasteners, plugs/cable bends, materials, slicing, thermal separation, electrical safety and unpowered fit remain distinct gates.
+
+Do not print or wire from the concept alone. First verify dimensions and dry-fit the [component gauges](../../components/v0.1.1/QA-ACCEPTANCE.md) under their stated conditions. The human teammate responsible for 3D printing coordinates through Kiwi; actual hardware wiring remains the project owner's responsibility.
