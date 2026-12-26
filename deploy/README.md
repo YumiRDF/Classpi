@@ -4,34 +4,19 @@ The partner-install and foreground-start scripts have been checked in the cloud 
 
 ## Easiest partner setup (fresh Raspberry Pi OS Lite 64-bit)
 
-Use Raspberry Pi Imager to provision a **separate** Raspberry Pi OS Lite 64-bit Trixie device with the partner's own account, secure password/SSH key, hostname and Wi-Fi. Connect it to an approved private network. Do not copy the owner's SD-card image, home directory, SSH keys, GitHub authorization, private configuration, credentials or runtime database. The portable [platform manifest](platform-manifest.md) records the reproducible nonsecret software requirements.
+Use the [one-command beginner setup](../docs/installation-de.md#schnellstart-ein-befehl-für-einen-neuen-pi)
+with the exact approved source SHA. Git, curl and CA certificates must be installed
+first; the beginner guide explains this separately. The setup command never invokes
+sudo. It runs the existing pinned uv dependency installation only after a source
+check. The local approval receipt permits subsequent `bash scripts/classpi.sh start --lan`,
+`status`, and `stop` without repasting an approval function. Run `--dry-run` for a plan.
+No automatic updates, boot service, port forwarding, real GPIO, MQTT, or settings writes.
+The read-only mock dashboard runs in the foreground; Ctrl+C also stops it.
 
-Log in as the partner's normal Pi user. If Git/curl/CA certificates are missing, install only those bootstrap packages (sudo may request the partner's own password):
-
-```sh
-sudo apt-get update
-apt-get -s install --no-install-recommends --no-upgrade --no-remove git curl ca-certificates
-```
-
-Check that the simulated plan upgrades and removes zero existing packages. Stop and ask if it requests any upgrade or removal. Only then run:
-
-```sh
-sudo apt-get install --no-install-recommends --no-upgrade --no-remove git curl ca-certificates
-```
-
-Skip the bootstrap when all three are already installed. No full OS/package upgrade is required. First follow the [canonical Raspberry Pi quick start](../README.md) to clone into a new directory, inspect and select the explicitly approved source (or verify an existing approved checkout without discarding local work). Publication does not authorize an installation; never install from moving main. In the same Bash terminal, define the canonical `classpi_source_guard` exactly as shown there, with `APPROVED_SHA` set to the specifically approved full 40-character lowercase hexadecimal commit. The function requires a successful Git HEAD verification and exact match, plus a successful clean-checkout check including untracked files. Then run the guarded sequence:
-
-```sh
-classpi_source_guard && bash scripts/install-pi.sh --dry-run &&
-  classpi_source_guard && bash scripts/install-pi.sh &&
-  classpi_source_guard && bash scripts/start-pi.sh --lan
-```
-
-Recheck before every actual installer, start, update reinstallation or dry-run, including after installation. If the function is missing or any check/command fails, stop; do not execute the script without the guard, guess a revision or force-clean files. In a new terminal redefine the canonical function and set the same verified approval before running any guarded command. The starter prints a URL such as `http://<Pi-private-IPv4>:8080/`. On an approved private LAN, open that displayed address from a phone/PC on the same permitted network. If several eligible addresses are listed, explicitly select the one on the intended Ethernet/Wi-Fi LAN with `classpi_source_guard && bash scripts/start-pi.sh --lan PRIVATE_IPV4` (replace the placeholder with the specific printed private IPv4 address). For use only on the Pi, use `classpi_source_guard && bash scripts/start-pi.sh` (loopback). Stop the foreground dashboard with Ctrl+C. No public exposure, internet port-forwarding, real admin token, school MQTT or hardware access. HTTP is not encrypted; this is a read-only mock dashboard. The shorter cloud QA cadence does not change the normal starter's 60 s capture interval.
-
-The installer refuses non-Pi/Trixie/ARM64/Python 3.13 targets, dirty Git checkouts, private dependency sources and existing unmarked/incompatible virtual environments. It installs only missing bootstrap packages after a no-upgrade/removal plan check, reuses an exact existing uv or verifies the official pinned ARM64 archive before installing a private user copy, then runs the existing lock with system Python 3.13. It never rewrites shell profiles, pulls new source, resets files, changes credentials or edits the operating system beyond the missing bootstrap package installation. See `scripts/install-pi.sh --help` and `scripts/start-pi.sh --help` invoked via Bash for options.
-
-Rerunning setup on the same clean checkout reuses its marked project .venv and pinned uv, syncing only that project environment. If an existing unmarked environment or state directory is detected, the script deliberately stops rather than replacing it; use a separate fresh clone or review/backup the existing data. The starter reuses its marked private state across restarts. `--dry-run` never installs, changes state or starts the server. An update is a separate reviewed Git change, not automatic: review and check out the intended new commit without discarding local work before re-running the installer.
+An existing unmarked environment or state directory is intentionally left unchanged.
+Run a separately reviewed update with verified backup/rollback rather than changing
+the saved approved SHA. A process started outside this wrapper cannot be stopped by
+its `stop` command. The supervisor/service work below remains a separate deployment gate.
 
 ## Verified target and OS decision
 

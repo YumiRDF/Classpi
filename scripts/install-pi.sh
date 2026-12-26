@@ -16,8 +16,7 @@ usage() {
 Usage: bash scripts/install-pi.sh [--dry-run]
 Supported target: Raspberry Pi OS (Debian Trixie), 64-bit ARM, Python 3.13.
   --dry-run  Read-only platform and installation plan; no download or changes.
-Run as your own ordinary Pi user, not with sudo. Only missing git, curl and
-CA-certificate packages may require sudo; no full OS upgrade/reflash.
+Run as your own ordinary Pi user, not with sudo. Missing git, curl and CA certificates are reported; this script never invokes sudo.
 The installer uses pinned uv and the existing public source/lockfile and
 creates or updates only its explicitly marked project virtual environment.
 HELP
@@ -33,6 +32,8 @@ esac
 [[ $# -eq 0 ]] || { usage >&2; exit 2; }
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd -- "$repo_root"
+source scripts/classpi-source.sh
+classpi_approved_sha >/dev/null
 [[ -f pyproject.toml && -f uv.lock && -f src/smart_classroom/__main__.py && -f web/index.html ]] ||
   die 'Source/lock/app files are missing. Clone the reviewed Classpi repository first.'
 [[ $EUID -ne 0 ]] || unsupported 'Use your own non-root Pi user, not sudo for this script.'
@@ -147,7 +148,7 @@ PY
 if $dry_run; then
   printf 'DRY RUN — no package installation, download, virtual environment or source changes.\n'
   if (("${#missing[@]}" > 0)); then
-    printf 'Would run sudo apt-get update and install only missing bootstrap packages: %s\n' "${missing[*]}"
+    printf 'Missing packages; install these separately before setup: %s\n' "${missing[*]}"
   fi
   if [[ -z "$uv_bin" ]]; then
     printf 'Would fetch official ARM64 uv %s, verify pinned SHA256 and install a private user copy.\n' "$UV_VERSION"
@@ -177,17 +178,8 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 if (("${#missing[@]}" > 0)); then
-  command -v sudo >/dev/null || die 'Missing bootstrap packages; ask the Pi administrator to install them.'
-  printf 'Installing only missing bootstrap packages; this may ask your sudo password.\n'
-  sudo apt-get update
-  # Abort before the install if APT plans to upgrade or remove existing
-  # system packages. This is a conservative safety guard, not an OS update.
-  plan="$(LC_ALL=C apt-get -s install --no-install-recommends --no-upgrade --no-remove "${missing[@]}")" ||
-    die 'APT could not plan the minimal bootstrap installation; review with the Pi administrator.'
-  if grep -Eq '^Inst [^[:space:]]+ \[|^Remv |^[1-9][0-9]* upgraded,|, [1-9][0-9]* to remove' <<<"$plan"; then
-    die 'APT would upgrade or remove existing system packages; stopped before installation.'
-  fi
-  sudo apt-get install -y --no-install-recommends --no-upgrade --no-remove "${missing[@]}"
+  printf 'Ask your Pi administrator to install only the missing packages first: %s\n' "${missing[*]}" >&2
+  die 'No sudo or system package changes were made.'
 fi
 command -v git >/dev/null && command -v curl >/dev/null &&
   [[ -r /etc/ssl/certs/ca-certificates.crt ]] ||
@@ -245,5 +237,5 @@ for package in ("smart-classroom", "fastapi", "uvicorn", "httpx", "paho-mqtt"):
     print(f"{package}: {importlib.metadata.version(package)}")
 PY
 printf '\nClassPi dependencies are installed. This did not start or deploy the service.\n'
-printf 'On this Pi: bash scripts/start-pi.sh\n'
-printf 'On an approved private LAN: bash scripts/start-pi.sh --lan\n'
+printf 'Next: bash scripts/classpi.sh start\n'
+printf 'On an approved private LAN: bash scripts/classpi.sh start --lan\n'

@@ -6,39 +6,34 @@ Du brauchst keinen Datenträger-Klon von unserem Pi. GitHub enthält den geprüf
 
 > **Wichtig:** Aktuell läuft ClassPi nur im **MOCK-Modus** mit simulierten Messwerten. Es steuert keine echten GPIO-Pins, sendet keine Daten an den Schulserver und installiert keinen automatischen Hintergrunddienst. Die Installation und der Start wurden auf unserem vorhandenen Pi erfolgreich geprüft, einschließlich Windows/Chrome-Desktopzugriff und erhaltener simulierten Historie. **Dein Pi mit frischer Lite-Installation wurde noch nicht unabhängig getestet.** Verwende nur den getesteten oder gemeinsam freigegebenen GitHub-Stand.
 
-## Wenn dein Betriebssystem bereit ist: vier Schritte mit Pflichtprüfung
+## Schnellstart: ein Befehl für einen neuen Pi
 
-Vorausgesetzt Raspberry Pi OS Trixie 64 Bit läuft, Git ist vorhanden und dein Pi hängt im erlaubten privaten LAN: Lass dir **vor der Installation den vollständigen Git-Commit (40 Zeichen) für diesen Pi ausdrücklich freigeben**. Ein neuer öffentlicher Stand auf GitHub ist nicht automatisch für dein Gerät freigegeben. Öffne das Terminal und überprüfe zuerst den neu geklonten Quellcode:
+Voraussetzung: Raspberry Pi OS Trixie 64 Bit, Git und ein erlaubtes privates
+WLAN/LAN. Du bekommst vom Projektleiter die **freigegebene Version mit 40 Zeichen**.
+Setze sie anstelle von VOLLSTAENDIGER_FREIGEGEBENER_SHA ein und kopiere den ganzen
+Befehl ins Terminal (nur wenn der Ordner Classpi noch nicht existiert):
 
-```sh
-git clone https://github.com/YumiRDF/Classpi.git &&
-cd Classpi &&
-git rev-parse HEAD
+```bash
+SHA='VOLLSTAENDIGER_FREIGEGEBENER_SHA'; [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && git clone --no-checkout https://github.com/YumiRDF/Classpi.git Classpi && cd Classpi && git switch --detach "$SHA" && [[ "$(git rev-parse --verify HEAD)" == "$SHA" && -z "$(git status --porcelain=v1 --untracked-files=all)" ]] && bash scripts/classpi.sh setup --approved-sha "$SHA" --lan
 ```
 
-Vergleiche die vollständige Ausgabe mit dem genehmigten Commit. Wenn sie abweicht: anhalten. Nur in diesem neuen, sauberen Klon kannst du den ausdrücklich bestätigten und lokal vorhandenen Stand mit `git switch --detach VOLLSTAENDIGER_FREIGEGEBENER_SHA` auswählen (den Platzhalter durch die 40 Zeichen ersetzen); danach nochmals `git rev-parse HEAD` prüfen. Falls der Stand fehlt, abweicht oder der Ordner schon existiert, frage uns statt irgendetwas zu löschen, zu aktualisieren oder ungeprüft zu installieren.
+Öffne die angezeigte ClassPi URL auf deinem PC oder Handy im selben Netzwerk.
+ClassPi prüft die freigegebene Version, installiert die benötigten Python-Pakete
+und startet im Terminal. Es verwendet nur simulierte Daten. Drücke **Strg+C**,
+um ClassPi zu stoppen. Später verwendest du im Classpi-Ordner:
 
-Erst wenn der genehmigte und der ausgegebene Commit genau gleich sind, verwende Bash und ersetze den Platzhalter durch den vollständigen genehmigten Commit (40 kleingeschriebene Hexadezimalzeichen). Die Prüffunktion verlangt eine erfolgreiche Git-Prüfung, exakte Übereinstimmung und einen sauberen Projektordner, auch ohne unversionierte Dateien. Sie läuft vor der Installation und erneut vor dem Start. Bei STOPP oder Fehler anhalten:
-
-```sh
-APPROVED_SHA='VOLLSTAENDIGER_FREIGEGEBENER_SHA'
-classpi_source_guard() {
-  local expected="${APPROVED_SHA:-}" actual dirty
-  if [[ "$expected" =~ ^[0-9a-f]{40}$ ]] &&
-     actual=$(git rev-parse --verify HEAD) &&
-     [[ "$actual" == "$expected" ]] &&
-     dirty=$(git status --porcelain=v1 --untracked-files=all) &&
-     [[ -z "$dirty" ]]; then
-    return 0
-  fi
-  printf '%s\n' 'STOPP: freigegebener Quellstand nicht bestätigt oder Projektordner nicht sauber.' >&2
-  return 1
-}
-classpi_source_guard && bash scripts/install-pi.sh &&
-  classpi_source_guard && bash scripts/start-pi.sh --lan
+```bash
+bash scripts/classpi.sh start --lan
+bash scripts/classpi.sh status
+bash scripts/classpi.sh stop
 ```
 
-Danach öffnest du die im Terminal angezeigte **ClassPi URL** im Browser auf deinem PC oder Handy im selben privaten Netzwerk. Mit **Strg+C** beendest du ClassPi. Möchtest du die Einrichtung vorab nur prüfen, definiere dieselbe Prüffunktion mit dem genehmigten SHA und verwende `classpi_source_guard && bash scripts/install-pi.sh --dry-run` (es wird nichts installiert). In einem neuen Terminal musst du die Funktion mit derselben Freigabe erneut definieren; bei fehlender Funktion oder STOPP nicht ohne Prüfung starten und keine Dateien zwangsweise bereinigen. Fehlen dir Betriebssystem, Git oder SSH, folge den ausführlichen Schritten unten.
+Die letzten zwei Befehle kannst du in einem zweiten Terminal verwenden. `start`
+ohne `--lan` erlaubt Zugriff nur am Pi. Die freigegebene Version wird lokal
+gespeichert; keine Prüffunktion und keine erneute Eingabe nötig. Es gibt keine
+automatische Aktualisierung, kein sudo und keinen automatischen Start beim Booten.
+Bei einem vorhandenen Ordner, einer Fehlermeldung oder nicht freigegebener
+Version: nichts löschen, sondern den Projektleiter fragen.
 
 Der am vorhandenen Pi im MOCK-Modus beobachtete frühere Stand hat den Commit `addfe05b8054071399bdb188b19f40a9a333e1b2`. Er ist ein datierter Nachweis, keine automatische Freigabe für eine neue Installation. Auch neuere geprüfte Softwarestände belegen nicht, dass sie bereits auf einem Pi laufen; siehe [Wartungskurzcheck](pi-session-preflight-de.md).
 
@@ -113,68 +108,31 @@ git rev-parse HEAD
 
 Vergleiche die Ausgabe mit dem vollständigen, ausdrücklich genehmigten Git-Commit für diese Installation. Wähle einen abweichenden Stand nur im neuen sauberen Klon und nur wie im Kurzstart beschrieben aus; prüfe ihn danach erneut. **Ohne genaue Übereinstimmung nicht mit Schritt 4 beginnen.** Falls der Ordner schon existiert, lösche ihn nicht. Frage nach, ob du bereits den richtigen Stand hast. Der Installer schützt bereits vorhandene, nicht von ihm erzeugte Umgebungen. Wir möchten keine vorhandenen Dateien oder Daten unbemerkt überschreiben.
 
-## 4. ClassPi installieren
+## 4. ClassPi installieren und starten
 
-Definiere in Bash dieselbe Prüffunktion wie im Kurzstart; ersetze den Platzhalter durch den vollständigen ausdrücklich freigegebenen SHA. Führe erst dann eine reine Vorabprüfung aus. Sie zeigt an, ob dein Pi passt und was installiert werden soll, ohne das System zu ändern:
+Verwende den Schnellstart oben. Wenn du bereits im **geprüften**, freigegebenen
+Classpi-Ordner bist, genügt dieser Befehl mit der vollständigen freigegebenen
+Version:
 
-```sh
-APPROVED_SHA='VOLLSTAENDIGER_FREIGEGEBENER_SHA'
-classpi_source_guard() {
-  local expected="${APPROVED_SHA:-}" actual dirty
-  if [[ "$expected" =~ ^[0-9a-f]{40}$ ]] &&
-     actual=$(git rev-parse --verify HEAD) &&
-     [[ "$actual" == "$expected" ]] &&
-     dirty=$(git status --porcelain=v1 --untracked-files=all) &&
-     [[ -z "$dirty" ]]; then
-    return 0
-  fi
-  printf '%s\n' 'STOPP: freigegebener Quellstand nicht bestätigt oder Projektordner nicht sauber.' >&2
-  return 1
-}
-classpi_source_guard && bash scripts/install-pi.sh --dry-run
+```bash
+bash scripts/classpi.sh setup --approved-sha VOLLSTAENDIGER_FREIGEGEBENER_SHA --lan
 ```
 
-Nur wenn die Vorabprüfung erfolgreich ist, verwende im gleichen Terminal die Prüffunktion unmittelbar vor der Einrichtung erneut:
+Mit `--dry-run` am Ende wird nur geprüft, nicht installiert oder gestartet.
+Fehlende Systempakete werden angezeigt; ClassPi fordert kein sudo-Passwort an.
+Wenn die Installation fehlschlägt, bleiben vorhandene Daten erhalten. Eine
+unbekannte oder veränderte Installation wird nicht überschrieben.
 
-```sh
-classpi_source_guard && bash scripts/install-pi.sh
+## 5. ClassPi später starten
+
+```bash
+bash scripts/classpi.sh start --lan
 ```
 
-Wenn du ein neues Terminal öffnest oder die Funktion fehlt, definiere sie mit dem genehmigten SHA erneut. Bei STOPP oder Fehler anhalten; keine Installation ohne die Funktion starten.
-
-**Nicht** `sudo bash scripts/install-pi.sh` verwenden. Das Skript soll unter deinem normalen Benutzerkonto laufen. Nur wenn notwendige Grundpakete fehlen, kann es selbst sudo für genau diese Pakete anfordern.
-
-Das Skript prüft, ob es wirklich auf einem Raspberry Pi mit Trixie/ARM64/System-Python 3.13 und einem sauberen Git-Projektordner läuft. Es verwendet die festgelegte offizielle ARM64-uv-Version 0.13.15, prüft den hinterlegten Hash eines Downloads und richtet nur die markierte projektbezogene Python-Umgebung ein. Es installiert die gesperrten Projektabhängigkeiten in seiner eigenen Python-Umgebung, ohne System-Python zu verändern, lädt keine anderen Python-Versionen nach und installiert keinen automatischen Dienst. Vorhandene fremde Python-Umgebungen und Daten werden nicht überschrieben. Du brauchst uv deshalb nicht vorher selbst zu installieren. Wenn die Prüfung fehlschlägt, bitte den Fehler melden; nicht durch Löschen, andere Downloads oder erzwungene Updates umgehen.
-
-## 5. ClassPi starten
-
-Beginne diesen Schritt nur, wenn die Quellstandprüfung und Installation in Schritt 4 erfolgreich abgeschlossen wurden. Verwende vor jeder Startvariante und auch vor der Start-Vorabprüfung dieselbe Prüffunktion. In einem neuen Terminal definiere sie wie in Schritt 4 erneut mit dem ausdrücklich freigegebenen SHA. Bei fehlender Funktion, STOPP oder Fehler nicht starten.
-
-### Auf dem Pi selbst – nur lokal
-
-```sh
-classpi_source_guard && bash scripts/start-pi.sh
-```
-
-Das Skript startet die Anwendung im Vordergrund. Auf dem Pi selbst ist sie über `http://127.0.0.1:8080/` erreichbar. Achtung: Diese Adresse zeigt auf das jeweilige Gerät, deshalb funktioniert sie **nicht** vom anderen PC/Handy aus; auf Raspberry Pi OS Lite wird üblicherweise auch kein Browser am Pi benutzt.
-
-### Am eigenen PC oder Handy – im erlaubten privaten Netzwerk
-
-Verbinde Pi und PC/Handy mit demselben von dir autorisierten privaten WLAN/LAN. Prüfe den geplanten lokalen Netzwerkstart:
-
-```sh
-classpi_source_guard && bash scripts/start-pi.sh --lan --dry-run
-```
-
-Wenn die angezeigte Adresse zu deinem vorgesehenen privaten Netzwerk gehört, starte:
-
-```sh
-classpi_source_guard && bash scripts/start-pi.sh --lan
-```
-
-Das Terminal zeigt die **ClassPi URL** mit der tatsächlichen lokalen Adresse. Öffne genau diese angezeigte URL im Browser deines PCs oder Handys. Falls das Skript mehrere geeignete Adressen nennt, wähle nur die Adresse des richtigen privaten Netzwerks und führe den Start erneut mit `classpi_source_guard && bash scripts/start-pi.sh --lan DEINE-IP` aus. Ersetze `DEINE-IP` durch die entsprechende angezeigte Adresse.
-
-Das Skript bindet die Webseite nur an eine gewählte geeignete private lokale Adresse. HTTP im WLAN ist nicht verschlüsselt: Dieser Simulationsbetrieb bleibt schreibgeschützt. **Keine Portweiterleitung, kein öffentlicher Server, keine Zugangsdaten im Browser.** Sind das Schul-/Gastnetz oder die Geräte voneinander abgeschottet, frage den Netzwerkadministrator oder uns. Umgehe die Netzwerksperre nicht.
+Ohne `--lan` ist ClassPi nur am Pi erreichbar. Wenn mehrere passende Netzwerke
+angezeigt werden, wähle mit `--lan DEINE-IP` ausdrücklich die passende Adresse.
+Die angezeigte URL öffnest du am PC oder Handy im selben erlaubten Netzwerk.
+Mit `--dry-run` wird nur geprüft.
 
 ## 6. Was du jetzt sehen solltest
 
@@ -186,7 +144,12 @@ Wenn die Seite nicht erreichbar ist oder der erwartete Hinweis fehlt, gib uns de
 
 Lass das Terminal geöffnet, solange du ClassPi verwendest. In der laufenden Terminalsitzung kannst du das Programm mit **Strg+C** beenden. Es ist noch kein automatisch startender Dauerbetrieb.
 
-Beim nächsten Start (wieder im Projektordner `Classpi`) verwendest du denselben Befehl, beispielsweise `classpi_source_guard && bash scripts/start-pi.sh --lan`. Definiere die Prüffunktion in einem neuen Terminal nochmals mit dem genehmigten SHA wie in Schritt 4; bei STOPP nicht starten. Der reguläre Start benutzt eine private, gekennzeichnete Datendatei/State-Verzeichnissammlung im Projektordner und bewahrt die simulierte Historie zwischen Starts. Lösche den Datenordner nicht einfach, falls etwas nicht funktioniert. Starte nicht gleichzeitig zwei Instanzen mit demselben Datenordner.
+Beim nächsten Start im Classpi-Ordner genügt `bash scripts/classpi.sh start --lan`.
+Status prüfen: `bash scripts/classpi.sh status`. Stoppen: Strg+C im Startterminal,
+oder `bash scripts/classpi.sh stop` in einem zweiten Terminal. Das Stoppen gilt
+nur für einen mit diesem neuen Wrapper gestarteten Prozess. Der Datenordner und
+seine simulierte Historie bleiben erhalten. Starte keine zweite Instanz mit
+demselben Datenordner. Aktualisierungen erfolgen separat nach Prüfung und Sicherung.
 
 ## 8. Falls etwas nicht klappt
 
@@ -196,7 +159,7 @@ Beim nächsten Start (wieder im Projektordner `Classpi`) verwendest du denselben
 | Betriebssystem, Architektur oder Python nicht unterstützt | Kopiere die Fehlermeldung. Installiere kein anderes Betriebssystem und aktualisiere Python nicht auf Verdacht. |
 | Projektdateien oder Script fehlen | Prüfe, ob du den vollständigen geprüften GitHub-Stand und richtigen Projektordner hast. |
 | Installer meldet fremde/beschädigte Python-Umgebung oder Prüfsummenfehler | Stoppe; keine Ordner löschen und keinen Ersatzdownload verwenden. Wir prüfen gemeinsam den Stand. |
-| Port bereits belegt | Stoppe deine bisherige Instanz. Alternativ kannst du `classpi_source_guard && bash scripts/start-pi.sh --lan --port 8081` verwenden und dann die angezeigte URL öffnen. |
+| Port bereits belegt | Stoppe deine bisherige Instanz. Starte erneut erst, wenn der bisherige Server beendet ist. |
 | Keine geeignete lokale Netzwerkadresse / mehrere Adressen | Prüfe dein erlaubtes privates LAN; bei mehreren Adressen wähle nur die richtige tatsächlich angezeigte Adresse. Keine Router-/Firewall-Änderung. |
 | Seite zeigt keine Daten oder zeigt einen Fehler | Prüfe, ob das Terminal noch läuft, warte auf einen neuen Messzyklus und schicke uns eine bereinigte Fehlermeldung. Keine echten Sensoren anschließen, um einen Simulationsfehler zu „lösen“. |
 

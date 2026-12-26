@@ -53,6 +53,8 @@ port="$((10#$port))"
 
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd -- "$repo_root"
+source scripts/classpi-source.sh
+classpi_approved_sha >/dev/null
 [[ -f web/index.html && -d web/assets && -f src/smart_classroom/__main__.py ]] ||
   die 'ClassPi source/dashboard files are incomplete. Use the reviewed repository.'
 venv_dir="$repo_root/.venv"
@@ -145,6 +147,17 @@ if [[ -e "$state_dir" || -L "$state_dir" ]]; then
     die 'Existing nonempty unmarked state directory is not touched. Use a new private temporary directory or review it first.'
   fi
 fi
+
+# Detect an occupied port before creating a state directory. This is only a
+# preflight; the server must still acquire the actual listening socket.
+"$python_bin" -I - "$host" "$port" <<'PYPORT' ||
+import socket
+import sys
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    listener.bind((sys.argv[1], int(sys.argv[2])))
+PYPORT
+  die 'Port already in use or unavailable. Stop the previous server; no state changed.'
 
 printf 'ClassPi URL: http://%s:%s/\n' "$host" "$port"
 printf 'Mode: MOCK — simulated data only; settings read-only; no school MQTT or real GPIO.\n'

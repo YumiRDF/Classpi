@@ -18,37 +18,32 @@ The actual Pi mock installation, read-only local-network access from a Windows d
 
 ## Quick start on a Raspberry Pi — mock only
 
-Historical source actually observed on the existing Pi in MOCK mode: `addfe05b8054071399bdb188b19f40a9a333e1b2`. This is evidence from that date, not the default revision for a new installation. Later reviewed mock/fake-only source is public, but publication does not approve any target installation. Before starting on an approved Pi with Raspberry Pi OS Trixie 64-bit, system Python 3.13, Git and a permitted private LAN, obtain the **full 40-character Git commit explicitly approved for that installation**. First clone into a new directory and inspect the source:
+Get the **full 40-character release SHA approved for this Pi** from the project lead. On
+Raspberry Pi OS Trixie 64-bit, with Git installed, paste this command into a terminal
+from a directory that does not already contain `Classpi`. Replace only the SHA placeholder.
 
-```sh
-git clone https://github.com/YumiRDF/Classpi.git &&
-cd Classpi &&
-git rev-parse HEAD
+```bash
+SHA='FULL_APPROVED_SHA'; [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && git clone --no-checkout https://github.com/YumiRDF/Classpi.git Classpi && cd Classpi && git switch --detach "$SHA" && [[ "$(git rev-parse --verify HEAD)" == "$SHA" && -z "$(git status --porcelain=v1 --untracked-files=all)" ]] && bash scripts/classpi.sh setup --approved-sha "$SHA" --lan
 ```
 
-Compare the complete output with the approved commit before running any installer. If it differs, stop. Only in this new clean checkout, after the exact revision has been explicitly selected and is present locally, you may select it with `git switch --detach FULL_APPROVED_SHA` (replace `FULL_APPROVED_SHA` with that full commit), then verify `git rev-parse HEAD` again. If it is unavailable or still differs, stop; do not guess a revision, change an existing project checkout, or install from moving main.
+Open the URL printed in your terminal from your phone or PC on the same approved
+private network. The dashboard runs in this terminal, in read-only simulated mode.
+Stop it with Ctrl+C, or open a second terminal in the same project folder:
 
-Only after selecting the correct source, use Bash and replace the placeholder with the same explicitly approved full lowercase 40-character hexadecimal commit. The reusable check requires Git to successfully verify HEAD, an exact match and a clean checkout (including untracked files). It runs before installation and again before startup; if any check or the installer fails, stop:
-
-```sh
-APPROVED_SHA='FULL_APPROVED_SHA'
-classpi_source_guard() {
-  local expected="${APPROVED_SHA:-}" actual dirty
-  if [[ "$expected" =~ ^[0-9a-f]{40}$ ]] &&
-     actual=$(git rev-parse --verify HEAD) &&
-     [[ "$actual" == "$expected" ]] &&
-     dirty=$(git status --porcelain=v1 --untracked-files=all) &&
-     [[ -z "$dirty" ]]; then
-    return 0
-  fi
-  printf '%s\n' 'STOP: exact approved source not verified or checkout not clean.' >&2
-  return 1
-}
-classpi_source_guard && bash scripts/install-pi.sh &&
-  classpi_source_guard && bash scripts/start-pi.sh --lan
+```bash
+bash scripts/classpi.sh status
+bash scripts/classpi.sh stop
+bash scripts/classpi.sh start --lan
 ```
 
-Open the URL printed by the start script from another device on that approved LAN. The app is read-only MOCK; stop it with Ctrl+C. For a precheck, after defining the same function and approval, use `classpi_source_guard && bash scripts/install-pi.sh --dry-run` or `classpi_source_guard && bash scripts/start-pi.sh --lan --dry-run`. Use the guard again before every actual install or start. It is local to this Bash session; in a new terminal first define it again with the same verified approval. If the check or function is missing or fails, stop; do not run the script without it or force-clean files. If Git or the required bootstrap packages are missing, or for a fresh Lite Pi, follow the [German beginner guide](docs/installation-de.md) and [deployment procedure](deploy/README.md).
+Use `start` without `--lan` for access only on the Pi. Setup checks the exact source
+and remembers the approved revision locally after successful dependency installation.
+It never downloads a new release, deletes data, runs sudo, enables hardware/MQTT,
+or installs an automatic boot service. Add `--dry-run` to setup to check the plan
+without changing anything. If a folder already exists or a check fails, keep it
+unchanged and contact the project lead; do not clone over it. See the [German
+beginner guide](docs/installation-de.md) and [deployment procedure](deploy/README.md)
+for missing prerequisites and safe updates.
 
 The four main actions (clone, enter directory, install, start) passed at the historical addfe source on the existing ARM64 Pi, with pinned uv 0.13.15 and locked production dependencies, no OS upgrade. One Windows desktop using Chrome rendered Overview, History and Settings. The application still refuses live sensor mode. See [actual Pi mock evidence](docs/evidence/2026-12-25-pi-mock-install.md) and the [preflight source/target distinction](docs/pi-session-preflight-de.md). The partner's fresh Lite Pi has not yet been independently tested.
 
