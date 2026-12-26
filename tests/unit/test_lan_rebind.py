@@ -202,6 +202,7 @@ class MockAppFixture:
     def __init__(self, path: Path):
         self.state_dir = path
         self.clock_ms = 1_798_218_000_000
+        self.mono_ms = 0
         self.starts = []
         self.stops = 0
         self.client = None
@@ -225,12 +226,16 @@ class MockAppFixture:
             sample_interval_s=60,
         )
         self.active_app = create_app(
-            cfg, clock_ms=lambda: self.clock_ms, integrations_factory=NullIntegrations
+            cfg,
+            clock_ms=lambda: self.clock_ms,
+            monotonic_clock_ms=lambda: self.mono_ms,
+            integrations_factory=NullIntegrations,
         )
         self.client = TestClient(self.active_app)
         self.client.__enter__()
         self.starts.append(binding)
         self.clock_ms += 60_000
+        self.mono_ms += 60_000
         self.check()
 
     def check(self):

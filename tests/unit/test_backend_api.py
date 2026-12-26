@@ -12,6 +12,14 @@ from smart_classroom.settings import AppConfig
 class Clock:
     def __init__(self, value=1_798_218_000_000):
         self.value = value
+        self.mono = 0
+
+    def advance(self, span):
+        self.value += span
+        self.mono += span
+
+    def monotonic(self):
+        return self.mono
 
     def __call__(self):
         return self.value
@@ -29,7 +37,7 @@ class RecordingIntegration(NullIntegrations):
     def stop(self):
         self.stopped = True
 
-    def enqueue_sample(self, event):
+    def enqueue_sample(self, event, *, expected_epoch=None):
         self.events.append(event)
 
 
@@ -48,7 +56,7 @@ def test_lifespan_default_mock_status_static_and_get_stability(tmp_path):
     (cfg.web_dir / "assets" / "dashboard.css").write_text("body {}", encoding="utf-8")
     (cfg.web_dir / "private.txt").write_text("not served", encoding="utf-8")
     clock = Clock()
-    app = create_app(cfg, clock_ms=clock)
+    app = create_app(cfg, clock_ms=clock, monotonic_clock_ms=clock.monotonic)
     with local_client(app) as client:
         response = client.get("/api/v1/status")
         assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
@@ -76,7 +84,12 @@ def test_api_history_after_restart_and_no_read_on_get(tmp_path):
     clock = Clock()
     cfg = config(tmp_path)
     integration = RecordingIntegration()
-    app = create_app(cfg, clock_ms=clock, integrations_factory=lambda: integration)
+    app = create_app(
+        cfg,
+        clock_ms=clock,
+        monotonic_clock_ms=clock.monotonic,
+        integrations_factory=lambda: integration,
+    )
     begin = clock()
     with local_client(app) as client:
         assert integration.started and len(integration.events) == 2
@@ -85,8 +98,8 @@ def test_api_history_after_restart_and_no_read_on_get(tmp_path):
         assert len(integration.events) == 2  # no new acquisition from GET
         assert all(e["mode"] == "mock" for e in integration.events)
     assert integration.stopped
-    clock.value += 60_000
-    reopened = create_app(cfg, clock_ms=clock)
+    clock.advance(60_000)
+    reopened = create_app(cfg, clock_ms=clock, monotonic_clock_ms=clock.monotonic)
     with local_client(reopened) as client:
         response = client.get(
             "/api/v1/history",
@@ -110,13 +123,13 @@ def test_api_history_after_restart_and_no_read_on_get(tmp_path):
 
 def test_time_expiry_without_new_sample_is_one_transition(tmp_path):
     clock = Clock()
-    app = create_app(config(tmp_path), clock_ms=clock)
+    app = create_app(config(tmp_path), clock_ms=clock, monotonic_clock_ms=clock.monotonic)
     with local_client(app) as client:
         first = client.get("/api/v1/status").json()
-        clock.value += 180_000
+        clock.advance(180_000)
         boundary = client.get("/api/v1/status").json()
         assert boundary["ventilation"]["decision_id"] == first["ventilation"]["decision_id"]
-        clock.value += 1
+        clock.advance(1)
         stale = client.get("/api/v1/status").json()
         assert stale["ventilation"]["quality"] == "stale"
         assert stale["ventilation"]["desired_level"] == "yellow"
@@ -131,7 +144,9 @@ def test_settings_security_and_revision_atomicity(tmp_path):
     cfg = config(tmp_path, token="test-only-token")
     headers = {"Authorization": "Bearer test-only-token"}
     clock = Clock()
-    with local_client(create_app(cfg, clock_ms=clock)) as client:
+    with local_client(
+        create_app(cfg, clock_ms=clock, monotonic_clock_ms=clock.monotonic)
+    ) as client:
         initial = client.get("/api/v1/settings").json()
         assert initial["writes_enabled"] and initial["revision"] == 0
         body = {"revision": 0, "ventilation": {"temperature_yellow_c": 25}}
@@ -180,7 +195,9 @@ def test_settings_security_and_revision_atomicity(tmp_path):
         assert status["settings_revision"] == 1 and status["ventilation"]["decision_id"] != before
         assert "test-only-token" not in repr(cfg)
     # Restart persistence.
-    with local_client(create_app(cfg, clock_ms=clock)) as client:
+    with local_client(
+        create_app(cfg, clock_ms=clock, monotonic_clock_ms=clock.monotonic)
+    ) as client:
         assert client.get("/api/v1/settings").json()["ventilation"]["temperature_yellow_c"] == 25
 
 
@@ -228,7 +245,7 @@ def test_concurrent_patch_loser_does_not_overwrite(tmp_path):
 
 def test_integration_fault_does_not_stop_local_collecting(tmp_path):
     class Faulty(NullIntegrations):
-        def enqueue_sample(self, event):
+        def enqueue_sample(self, event, *, expected_epoch=None):
             raise RuntimeError("untrusted integration text")
 
         def get_weather_status(self, now_ms=None):
@@ -260,7 +277,12 @@ def test_malformed_adapter_does_not_forge_data_or_stop_other_sensor(tmp_path):
         return [BadSensor(), make_mock_sensors(clock_ms=clock)[1]]
 
     with local_client(
-        create_app(config(tmp_path), sensors_factory=factory, clock_ms=clock)
+        create_app(
+            config(tmp_path),
+            sensors_factory=factory,
+            clock_ms=clock,
+            monotonic_clock_ms=clock.monotonic,
+        )
     ) as client:
         status = client.get("/api/v1/status").json()
         assert [s["sensor_id"] for s in status["sensors"]] == ["bme280"]

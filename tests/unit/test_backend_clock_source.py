@@ -43,7 +43,7 @@ class Sink(NullIntegrations):
         super().__init__()
         self.events = []
 
-    def enqueue_sample(self, event):
+    def enqueue_sample(self, event, *, expected_epoch=None):
         self.events.append(event)
 
 
@@ -61,7 +61,7 @@ class Script:
         return MockSensor("dht22", [step], clock_ms=self.clock.utc).read()
 
 
-def runtime(path, clock, *, use_mono=False, dht_steps=None, sink=None):
+def runtime(path, clock, *, use_mono=True, dht_steps=None, sink=None):
     store = Storage(path / "measurements.sqlite3")
     sink = sink or Sink()
     backend = Backend(
@@ -378,6 +378,7 @@ def test_single_adapter_outside_acquisition_window_is_not_global_clock_fault(tmp
             MockLed(clock_ms=clock.utc),
             sink,
             clock_ms=clock.utc,
+            monotonic_clock_ms=clock.monotonic,
         )
         result = collect(backend)
         assert source(result)["current"]["fault_code"] == "invalid_sample"
@@ -723,8 +724,8 @@ def test_returned_led_lock_wait_reobserves_clock_before_actual_new_command(tmp_p
         sample = event(clock, "returned-led-lock")
         original = sink.enqueue_sample
 
-        def offer(e):
-            original(e)
+        def offer(e, *, expected_epoch=None):
+            original(e, expected_epoch=expected_epoch)
             offered.set()
 
         monkeypatch.setattr(sink, "enqueue_sample", offer)

@@ -18,7 +18,7 @@ class Sink(NullIntegrations):
         super().__init__()
         self.events = []
 
-    def enqueue_sample(self, event):
+    def enqueue_sample(self, event, *, expected_epoch=None):
         self.events.append(deepcopy(event))
 
 

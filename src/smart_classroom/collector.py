@@ -12,6 +12,13 @@ import uuid
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from .clock_quality import CLOCK_JUMP_TOLERANCE_MS as CLOCK_JUMP_TOLERANCE_MS
+from .clock_quality import (
+    clock_pair_continuous,
+    clock_pair_valid,
+    is_safe_clock_ms,
+)
+from .integrations.mqtt import PublisherClockView
 from .models import (
     SENSOR_REGISTRY,
     SampleContractError,
@@ -33,9 +40,6 @@ def utc_ms() -> int:
 
 def monotonic_ms() -> int:
     return time.monotonic_ns() // 1_000_000
-
-
-CLOCK_JUMP_TOLERANCE_MS = 5_000
 
 
 def empty_weather(*, failure: bool = False) -> dict:
@@ -72,7 +76,19 @@ class NullIntegrations:
     def stop(self) -> None:
         pass
 
-    def enqueue_sample(self, event: dict) -> None:
+    def local_clock_state(self) -> PublisherClockView:
+        return PublisherClockView(False, False, None, False, False, 0)
+
+    def set_local_clock_state(self, epoch: int, trusted: bool) -> bool:
+        return True
+
+    def closure_clock_state(self) -> PublisherClockView | None:
+        return None
+
+    def quiesce_local_clock(self) -> PublisherClockView:
+        return self.local_clock_state()
+
+    def enqueue_sample(self, event: dict, *, expected_epoch: int | None = None) -> None:
         pass
 
     def get_weather_status(self, now_ms: int | None = None) -> dict:
@@ -129,22 +145,26 @@ class Backend:
         self.led_adapter = led
         self.integrations = integrations if integrations is not None else NullIntegrations()
         self.clock_ms = clock_ms
-        # The real default always checks wall/monotonic offset. Deterministic
-        # legacy test clocks can instead inject a matching monotonic clock.
-        self.monotonic_clock_ms = (
-            monotonic_clock_ms
-            if monotonic_clock_ms is not None
-            else (monotonic_ms if clock_ms is utc_ms else None)
-        )
-        self._clock_anchor: tuple[int, int | None] | None = None
+        # An injected UTC source never implies elapsed monotonic time.
+        self.monotonic_clock_ms = monotonic_clock_ms or monotonic_ms
+        self._clock_anchor: tuple[int, int] | None = None
+        self._invalid_pair_seen = False
+        self._alarm_needs_decision = False
+        self._publisher_epoch: int | None = None
+        self._publisher_released = False
+        self._publisher_shutdown_uncertain = False
+        self._publisher_anchor: tuple[int, int] | None = None
         self._clock_pending = False
         self._clock_alarm_wall: int | None = None
         self._clock_alarm_samples: set[str] = set()
-        self._recovery_anchor: tuple[int, int | None] | None = None
-        self._checkpoint_anchor: tuple[int, int | None] | None = None
+        self._recovery_anchor: tuple[int, int] | None = None
+        self._checkpoint_anchor: tuple[int, int] | None = None
         self._run_token = str(uuid.uuid4())
-        # Must durably mark the process active before any acquisition/output.
-        self.store.begin_collector_run(config.mode, self._run_token, clock_ms())
+        # No fabricated UTC for the initial durable run marker.
+        initial = self._raw_clock_pair()
+        if not is_safe_clock_ms(initial[0]):
+            raise StorageError("clock_state_unavailable")
+        self.store.begin_collector_run(config.mode, self._run_token, initial[0])
         persisted_clock = store.clock_status(config.mode)
         self._clock_epoch = persisted_clock[0] if persisted_clock else None
         self._clock_global_pending = persisted_clock[1] if persisted_clock else False
@@ -175,7 +195,10 @@ class Backend:
         self.decision: dict = {}
         self.led_result: dict = {}
         self._signature: tuple | None = None
-        self._evaluate_locked(clock_ms())
+        self._evaluate_locked(initial[0])
+        if self._clock_epoch is not None:
+            self._signal_publisher_locked(self._clock_epoch, False)
+        self._observe_clock_locked(initial)
 
     @property
     def stale_after_ms(self) -> int:
@@ -222,8 +245,10 @@ class Backend:
                     # LED serialization may have waited while wall time moved.
                     # Observe at the actual dispatch boundary, not just at
                     # decision evaluation or last offer.
-                    now = self.clock_ms()
-                    self._detect_clock_locked(now)
+                    observed = self._observe_clock_locked()
+                    now = observed[0]
+                    if not is_safe_clock_ms(now):
+                        return  # no actual UTC for a new timestamped command
                     try:
                         self._persist_clock_alarm_locked(now)
                     except StorageError:
@@ -244,12 +269,19 @@ class Backend:
                     result = {
                         "decision_id": decision_id,
                         "write_status": "error",
-                        "last_write_at_ms": self.clock_ms(),
+                        "last_write_at_ms": now,  # actual observed attempted dispatch time
                         "error_code": "driver_error",
                     }
                     logger.warning("LED adapter failed or returned invalid result.")
                 with self.lock:
-                    if self.decision["decision_id"] == decision_id:
+                    # A command already handed to the driver cannot be recalled.
+                    # Do not certify its result as current across a new alarm.
+                    observed = self._observe_clock_locked()
+                    if (
+                        is_safe_clock_ms(observed[0])
+                        and not self._clock_pending
+                        and self.decision["decision_id"] == decision_id
+                    ):
                         self.led_result = copy.deepcopy(result)
                 if alarm_write_failed:
                     # Do not spin forever creating/retrying caution commands
@@ -270,6 +302,7 @@ class Backend:
     def _collector_failure_locked(
         self, code: str, source_id: str | None = None, *, checked_at: int | None = None
     ) -> None:
+        observed = self._observe_clock_locked()
         if self._clock_pending or self._clock_global_pending:
             code = "clock_uncertain"
         self.collector_health["status"] = "degraded"
@@ -288,7 +321,8 @@ class Backend:
                     # and refreshes the database-backed source state.
                     self.ephemeral_faults[source_id] = dict(self.current_state[source_id])
                     self._storage_failure_locked("source_state_failed")
-            self._evaluate_locked(self.clock_ms())
+            if is_safe_clock_ms(observed[0]):
+                self._evaluate_locked(observed[0])
 
     def _storage_failure_locked(self, code: str) -> None:
         self.storage_health.update(status="error", last_error_code=code)
@@ -313,36 +347,143 @@ class Backend:
                 self._storage_failure_locked("sample_write_failed")
             return False
 
-    def _clock_pair(self, wall: int) -> tuple[int, int | None]:
-        return wall, self.monotonic_clock_ms() if self.monotonic_clock_ms is not None else None
+    def _raw_clock_pair(self) -> tuple[int | None, int | None]:
+        try:
+            wall = self.clock_ms()
+        except Exception:
+            wall = None
+        try:
+            mono = self.monotonic_clock_ms()
+        except Exception:
+            mono = None
+        return (wall if is_safe_clock_ms(wall) else None, mono if is_safe_clock_ms(mono) else None)
 
-    def _latch_clock_locked(self, now: int) -> None:
-        self._clock_alarm_wall = (
-            now if self._clock_alarm_wall is None else min(now, self._clock_alarm_wall)
+    def _publisher_view_locked(self) -> PublisherClockView | None:
+        try:
+            view = self.integrations.local_clock_state()
+            return view if isinstance(view, PublisherClockView) else None
+        except Exception:
+            self.sink_failed = True
+            return None
+
+    def _matching_released_publisher_locked(self, view: PublisherClockView | None) -> bool:
+        return bool(
+            view is not None
+            and view.active
+            and not view.closed
+            and self._publisher_released
+            and self._publisher_epoch == self._clock_epoch
+            and view.epoch == self._clock_epoch
+            and view.release_consumed
         )
-        self._recovery_anchor = None
-        self._checkpoint_anchor = None
+
+    def _consume_closure_view_locked(
+        self, prior: PublisherClockView | None, wall: int | None
+    ) -> None:
+        if prior is None:
+            self._publisher_shutdown_uncertain = True
+            self._publisher_released = False
+            return
+        if not self._publisher_released:
+            return  # no released current authority to distinguish
+        if self._matching_released_publisher_locked(prior):
+            if not prior.trusted:
+                # Already revoked BEFORE the atomic intentional closure. A
+                # real independent worker fault must not become a clean run.
+                self._latch_clock_locked(wall)
+                self._publisher_released = False  # terminal admission may reject redundant false
+            else:
+                # True immediately before closure: normal lifecycle only.
+                self._publisher_released = False
+        else:
+            # Missing/mismatched/closed prior cannot certify causal ordering.
+            # Keep local monitoring independent, but do not claim clean run.
+            self._publisher_shutdown_uncertain = True
+            self._publisher_released = False
+
+    def _signal_publisher_locked(self, epoch: int, trusted: bool) -> None:
+        # Never construct or release authority from an event timestamp or
+        # an unknown publisher epoch. This callback is bounded memory only.
+        if self._publisher_epoch == epoch and self._publisher_released == trusted:
+            return
+        try:
+            admitted = self.integrations.set_local_clock_state(epoch, trusted)
+        except Exception:
+            self._publisher_epoch = None  # retry false rather than claim rejected notification
+            self._publisher_released = False
+            self.sink_failed = True
+            return
+        if admitted is False:
+            # Runtime gate already closed. Do not invent a release receipt;
+            # the real prior release, if any, is consumed from closure view.
+            return
+        # This records the producer's admitted notification, not independent proof
+        # of publisher trust. Offer admission checks the actual view again;
+        # a consumed release that the worker revoked is feedback to the owner.
+        self._publisher_epoch = epoch
+        self._publisher_released = trusted
+
+    def _latch_clock_locked(self, now: int | None) -> None:
+        # Revocation must precede any durable operation including a failed
+        # alarm write. Status GET may clear unsent publisher memory only.
+        if self._clock_epoch is not None:
+            self._signal_publisher_locked(self._clock_epoch, False)
+        if is_safe_clock_ms(now):
+            self._clock_alarm_wall = (
+                now if self._clock_alarm_wall is None else min(now, self._clock_alarm_wall)
+            )
+        self._recovery_anchor = self._checkpoint_anchor = self._publisher_anchor = None
         self._clock_global_pending = True
-        if not self._clock_pending:
-            self._clock_pending = True
-            self.bad_sources.update(SENSOR_REGISTRY)
-            self.collector_health.update(status="degraded", last_error_code="clock_uncertain")
+        first = not self._clock_pending
+        self._clock_pending = True
+        self.bad_sources.update(SENSOR_REGISTRY)
+        self.collector_health.update(status="degraded", last_error_code="clock_uncertain")
+        if not is_safe_clock_ms(now):
+            # Can't attach a synthetic current UTC to a decision or a GPIO
+            # command. The first later valid wall observation evaluates caution.
+            self._alarm_needs_decision = True
+            self.pending_led = None
+        elif first or self._alarm_needs_decision:
+            self._alarm_needs_decision = False
             self._evaluate_locked(now)
 
-    def _detect_clock_locked(self, now: int) -> bool:
-        """Observe clock continuity; latch a fail-closed alarm even between rounds."""
-        wall, mono = self._clock_pair(now)
-        previous = self._clock_anchor
-        self._clock_anchor = wall, mono
-        if previous is not None:
-            wall0, mono0 = previous
-            if now < wall0 or (
-                mono is not None
-                and mono0 is not None
-                and (mono < mono0 or abs((now - wall0) - (mono - mono0)) > CLOCK_JUMP_TOLERANCE_MS)
+    def _observe_clock_locked(
+        self, pair: tuple[int | None, int | None] | None = None
+    ) -> tuple[int | None, int | None]:
+        """One actual independent pair per observation; no wall-only fallback."""
+        wall, mono = pair if pair is not None else self._raw_clock_pair()
+        if not clock_pair_valid(wall, mono):
+            if (
+                not self._invalid_pair_seen
+                or not self._clock_global_pending
+                or not is_safe_clock_ms(wall)
+                or self._alarm_needs_decision
             ):
-                self._latch_clock_locked(now)
-        return self._clock_pending
+                self._latch_clock_locked(wall)
+            self._invalid_pair_seen = True
+            self._clock_anchor = None
+            self._recovery_anchor = self._checkpoint_anchor = self._publisher_anchor = None
+            return wall, mono
+        self._invalid_pair_seen = False
+        previous = self._clock_anchor
+        self._clock_anchor = (wall, mono)
+        if previous is not None and not clock_pair_continuous(previous, (wall, mono)):
+            self._latch_clock_locked(wall)
+        if self._alarm_needs_decision:
+            self._alarm_needs_decision = False
+            self._evaluate_locked(wall)
+        view = self._publisher_view_locked()
+        if view is not None and view.closed and self._publisher_released:
+            try:
+                prior = self.integrations.closure_clock_state()
+            except Exception:
+                prior = None
+            self._consume_closure_view_locked(
+                prior if isinstance(prior, PublisherClockView) else None, wall
+            )
+        elif self._matching_released_publisher_locked(view) and not view.trusted:
+            self._latch_clock_locked(wall)
+        return wall, mono
 
     def _persist_clock_alarm_locked(
         self, now: int, *, quarantine_sample_id: str | None = None
@@ -357,81 +498,126 @@ class Backend:
             quarantine_after=self._clock_alarm_wall,
             quarantine_sample_ids=tuple(sorted(self._clock_alarm_samples)),
         )
-        # Preserve these exact affected IDs across transient storage failure;
-        # clear only after a committed quarantine transaction.
         self._clock_alarm_samples.clear()
         self._clock_pending = False
         self._clock_alarm_wall = None
         self._clock_global_pending = True
         state = self.store.clock_status(self.config.mode)
         self._clock_epoch = state[0] if state else None
-        # A new-process stable observation interval is required; persisted
-        # elapsed wall time while this process was absent is never sufficient.
-        self._recovery_anchor = self._clock_pair(now)
+        if self._clock_epoch is not None:
+            self._signal_publisher_locked(self._clock_epoch, False)
+        # This is a NEW actual observation after the commit/readback, not a
+        # stale wall value paired with monotonic from a later DB boundary.
+        observed = self._observe_clock_locked()
+        if clock_pair_valid(*observed) and not self._clock_pending:
+            self._recovery_anchor = observed
+            self._publisher_anchor = observed
+        else:
+            self._recovery_anchor = self._publisher_anchor = None
         self._refresh_current_locked()
-        self._evaluate_locked(now)
+        if is_safe_clock_ms(observed[0]):
+            self._evaluate_locked(observed[0])
 
-    def _observed_recovery_ms_locked(self, now: int) -> int:
-        if self._recovery_anchor is None:
-            self._recovery_anchor = self._clock_pair(now)
-            return 0
-        wall0, mono0 = self._recovery_anchor
-        wall, mono = self._clock_pair(now)
-        elapsed = wall - wall0
-        if mono is not None and mono0 is not None:
-            elapsed = min(elapsed, mono - mono0)
-        return max(0, elapsed)
+    def _require_pair_locked(self) -> tuple[int, int]:
+        """Each interior prepare/checkpoint observation independently valid.
+
+        One missing/invalid value or a continuity alarm aborts this window;
+        subsequent successful callback values cannot retroactively release it.
+        """
+        observed = self._observe_clock_locked()
+        if self._clock_pending or not clock_pair_valid(*observed):
+            if is_safe_clock_ms(observed[0]):
+                self._persist_clock_alarm_locked(observed[0])
+            raise StorageError("clock_state_unavailable")
+        return observed
+
+    def _elapsed_observed_locked(self, anchor: tuple[int, int], pair: tuple[int, int]) -> int:
+        if not clock_pair_continuous(anchor, pair):
+            self._latch_clock_locked(pair[0])
+            self._persist_clock_alarm_locked(pair[0])
+            raise StorageError("clock_state_unavailable")
+        return min(pair[0] - anchor[0], pair[1] - anchor[1])
 
     def _prepare_local_round(self) -> tuple[int, bool]:
         with self.lock:
-            wall = self.clock_ms()
-            self._detect_clock_locked(wall)
+            observed = self._observe_clock_locked()
+            wall = observed[0]
+            if not is_safe_clock_ms(wall):
+                raise StorageError("clock_state_unavailable")
             self._persist_clock_alarm_locked(wall)
+            if self._clock_pending or not clock_pair_valid(*observed):
+                raise StorageError("clock_state_unavailable")
             state = self.store.clock_status(self.config.mode)
             self._clock_global_pending = bool(state and state[1])
-            recovery = self._observed_recovery_ms_locked(wall) if self._clock_global_pending else 0
+            if state is not None and self._clock_epoch != state[0]:
+                self._clock_epoch = state[0]
+                self._signal_publisher_locked(self._clock_epoch, False)
+                self._recovery_anchor = self._publisher_anchor = None
+            pair = self._require_pair_locked()  # actual readback/recovery boundary
+            recovery = 0
+            if self._clock_global_pending:
+                if self._recovery_anchor is None:
+                    self._recovery_anchor = pair
+                else:
+                    recovery = self._elapsed_observed_locked(self._recovery_anchor, pair)
             previous_epoch = state[0] if state else None
             epoch, ready = self.store.prepare_local_round(
                 self.config.mode,
-                wall,
+                pair[0],
                 discontinuity=False,
                 recovery_ms=self.config.sample_interval_s * 1000,
                 recovery_observed_ms=recovery,
             )
             self._clock_epoch = epoch
             self._clock_global_pending = not ready
+            if self._publisher_epoch != epoch:
+                self._signal_publisher_locked(epoch, False)
+                self._publisher_anchor = None
+            pair = self._require_pair_locked()  # never release after invalid interior read
             if ready:
                 self._recovery_anchor = None
                 if self._checkpoint_anchor is None:
-                    self._checkpoint_anchor = self._clock_pair(wall)
+                    self._checkpoint_anchor = pair
                 else:
-                    wall0, mono0 = self._checkpoint_anchor
-                    wall1, mono1 = self._clock_pair(wall)
-                    elapsed = wall1 - wall0
-                    if mono0 is not None and mono1 is not None:
-                        elapsed = min(elapsed, mono1 - mono0)
+                    elapsed = self._elapsed_observed_locked(self._checkpoint_anchor, pair)
                     if elapsed >= self.config.sample_interval_s * 1000:
                         if not self.store.checkpoint_collector_run(
                             self.config.mode, self._run_token, epoch=epoch
                         ):
                             raise StorageError("collector_checkpoint_failed")
-                        self._checkpoint_anchor = wall1, mono1
+                        self._checkpoint_anchor = self._require_pair_locked()
             elif previous_epoch != epoch or self._recovery_anchor is None:
-                # The persistent comparison can detect correction on startup
-                # before this process has an in-memory clock anchor.
-                self._recovery_anchor = self._clock_pair(wall)
+                self._recovery_anchor = pair
             if not ready:
                 self._checkpoint_anchor = None
+                self._signal_publisher_locked(epoch, False)
                 self._refresh_current_locked()
                 self.collector_health.update(status="degraded", last_error_code="clock_uncertain")
-                self._evaluate_locked(wall)
+                self._evaluate_locked(pair[0])
+            # Publisher requires its own observed interval, including clean
+            # startup. Local storage/ventilation remain independently usable.
+            view = self._publisher_view_locked()
+            if view is not None and view.active and not view.closed:
+                if self._publisher_anchor is None:
+                    self._publisher_anchor = pair
+                if ready and not self._publisher_released:
+                    pair = self._require_pair_locked()
+                    if (
+                        self._elapsed_observed_locked(self._publisher_anchor, pair)
+                        >= self.config.sample_interval_s * 1000
+                    ):
+                        self._signal_publisher_locked(epoch, True)
             return epoch, ready
 
     def _check_commit_clock_locked(self, sample_id: str) -> tuple[int, bool]:
-        """Checks bracket raw commit, confirmation and final offer boundary."""
-        now = self.clock_ms()
-        if self._detect_clock_locked(now):
-            self._persist_clock_alarm_locked(now, quarantine_sample_id=sample_id)
+        observed = self._observe_clock_locked()
+        now = observed[0]
+        if self._clock_pending or not clock_pair_valid(*observed):
+            self._clock_alarm_samples.add(sample_id)
+            if is_safe_clock_ms(now):
+                self._persist_clock_alarm_locked(now, quarantine_sample_id=sample_id)
+            if not is_safe_clock_ms(now):
+                raise StorageError("clock_state_unavailable")
             return now, False
         return now, not self._clock_global_pending
 
@@ -454,8 +640,10 @@ class Backend:
                     raise SampleContractError("adapter_id_mismatch")
                 # Check immediately before writing raw data. A read-window
                 # clock fault is global even if another observation hid it.
-                now = self.clock_ms()
-                self._detect_clock_locked(now)
+                observed = self._observe_clock_locked()
+                now = observed[0]
+                if not is_safe_clock_ms(now):
+                    raise StorageError("clock_state_unavailable")
                 if clock_fault:
                     self._latch_clock_locked(min(now, checked_at))
                 self._persist_clock_alarm_locked(now)
@@ -514,12 +702,33 @@ class Backend:
                     now_ms, stable = self._check_commit_clock_locked(event["sample_id"])
                     trusted = stable
                     if trusted and is_fresh(sample["captured_at_ms"], now_ms, self.stale_after_ms):
-                        try:
-                            self.integrations.enqueue_sample(copy.deepcopy(event))
-                            self.sink_failed = False
-                        except Exception:
-                            self.sink_failed = True
-                            logger.warning("Integration rejected sample offer.")
+                        view = self._publisher_view_locked()
+                        # Inactive mock sinks retain their local contract; an
+                        # active publisher receives only exact released local
+                        # epoch authority, never a startup or unknown offer.
+                        if view is not None and (
+                            not view.active
+                            or (
+                                not view.closed
+                                and self._publisher_released
+                                and self._publisher_epoch == epoch
+                                and view.epoch == epoch
+                                and view.release_consumed
+                                and view.trusted
+                            )
+                        ):
+                            try:
+                                self.integrations.enqueue_sample(
+                                    copy.deepcopy(event), expected_epoch=epoch
+                                )
+                                self.sink_failed = False
+                            except Exception:
+                                self.sink_failed = True
+                                logger.warning("Integration rejected sample offer.")
+                        # Publisher can independently revoke during admission;
+                        # observe rather than infer delivery from returned count.
+                        _, stable = self._check_commit_clock_locked(event["sample_id"])
+                        trusted = stable
         except SampleContractError:
             with self.lock:
                 self._collector_failure_locked(
@@ -539,35 +748,37 @@ class Backend:
         return trusted
 
     async def _read_one(self, sensor: Any, epoch: int, ready: bool) -> bool:
-        started = self.clock_ms()
-        mono_start = self.monotonic_clock_ms() if self.monotonic_clock_ms is not None else None
+        with self.lock:
+            start = self._observe_clock_locked()
+        if not clock_pair_valid(*start):
+            await asyncio.to_thread(self.dispatch_pending_led)
+            return False
+        failed = False
         try:
             sample = await asyncio.to_thread(sensor.read)
         except Exception:
-            sample = failed_sample(sensor.sensor_id, self.clock_ms(), "driver_error")
+            failed = True
             logger.warning("Sensor adapter raised an unexpected read error.")
-        checked = self.clock_ms()
-        mono_end = self.monotonic_clock_ms() if self.monotonic_clock_ms is not None else None
-        clock_fault = checked < started or (
-            mono_start is not None
-            and mono_end is not None
-            and (
-                mono_end < mono_start
-                or abs((checked - started) - (mono_end - mono_start)) > CLOCK_JUMP_TOLERANCE_MS
-            )
-        )
+        with self.lock:
+            end = self._observe_clock_locked()
+            checked = end[0]
+            if not is_safe_clock_ms(checked):
+                return False  # cannot fabricate attempt/check timestamp
+            clock_fault = not clock_pair_continuous(start, end)
+        if failed:
+            sample = failed_sample(sensor.sensor_id, checked, "driver_error")
         try:
             event = make_event(sample, self.config.mode)
             if sample["sensor_id"] != sensor.sensor_id:
                 raise SampleContractError("adapter_id_mismatch")
         except SampleContractError:
             with self.lock:
-                self._detect_clock_locked(checked)
+                observed = self._observe_clock_locked()
                 if clock_fault:
-                    self._latch_clock_locked(checked)
-                if self._clock_pending:
+                    self._latch_clock_locked(checked if is_safe_clock_ms(observed[0]) else None)
+                if self._clock_pending and is_safe_clock_ms(observed[0]):
                     try:
-                        self._persist_clock_alarm_locked(checked)
+                        self._persist_clock_alarm_locked(observed[0])
                     except StorageError:
                         self._clock_pending = True
                         self._clock_global_pending = True
@@ -578,9 +789,7 @@ class Backend:
             logger.warning("Rejected malformed sensor adapter response.")
             await asyncio.to_thread(self.dispatch_pending_led)
             return False
-        # A normalized timestamp outside this actual local acquisition window
-        # remains raw evidence but cannot advance current/authenticated mapping.
-        timestamp_untrusted = not started <= sample["captured_at_ms"] <= checked
+        timestamp_untrusted = not start[0] <= sample["captured_at_ms"] <= checked
         return await asyncio.to_thread(
             self._ingest_local_event,
             event,
@@ -603,7 +812,9 @@ class Backend:
                 self.awaiting_local = set(SENSOR_REGISTRY)
                 self.bad_sources = set(SENSOR_REGISTRY)
                 self.collector_health.update(status="degraded", last_error_code="clock_uncertain")
-                self._evaluate_locked(self.clock_ms())
+                observed = self._observe_clock_locked()
+                if is_safe_clock_ms(observed[0]):
+                    self._evaluate_locked(observed[0])
             await asyncio.to_thread(self.dispatch_pending_led)
             return
         if not ready:
@@ -612,22 +823,54 @@ class Backend:
             *(self._read_one(sensor, epoch, ready) for sensor in self.sensors)
         )
         with self.lock:
-            if all(outcomes):
+            if all(outcomes) and not self._clock_pending and not self._clock_global_pending:
                 self.collector_health.update(status="running", last_error_code=None)
             else:
                 self.collector_health["status"] = "degraded"
+                if self._clock_pending or self._clock_global_pending:
+                    self.collector_health["last_error_code"] = "clock_uncertain"
+
+    def quiesce_publisher(self) -> None:
+        """After collector drain, atomically distinguish prior independent fault.
+
+        The publisher returns its pre-closure view from the same atomic memory
+        operation that revokes it. Neither a stale snapshot nor a generation
+        delta can establish whether a prior independent alarm occurred.
+        """
+        with self.lock:
+            self._observe_clock_locked()
+            try:
+                prior = self.integrations.quiesce_local_clock()
+            except Exception:
+                prior = None
+                self.sink_failed = True
+            # This observation itself is fully validated. It normally consumes
+            # the runtime's retained prior closure view, including a revocation
+            # that occurred between the original read and atomic closure. A
+            # direct returned prior/unknown is a fallback for a faulty facade,
+            # not a stale clock pair or invented causal ordering.
+            observed = self._observe_clock_locked()
+            self._consume_closure_view_locked(
+                prior if isinstance(prior, PublisherClockView) else None, observed[0]
+            )
 
     def finish_run(self) -> bool:
         """Explicit orderly drained shutdown, never infer clean from DB close."""
         with self.led_lock, self.lock:
-            now = self.clock_ms()
-            self._detect_clock_locked(now)
+            # Even a direct drained caller must atomically quiesce before
+            # claiming a clean run; normal app already made this idempotent call.
+            self.quiesce_publisher()
+            observed = self._observe_clock_locked()
+            now = observed[0]
+            if not is_safe_clock_ms(now):
+                return False
             try:
                 self._persist_clock_alarm_locked(now)
                 if (
                     self._clock_pending
                     or self._clock_global_pending
                     or self.pending_led is not None
+                    or self._publisher_shutdown_uncertain
                 ):
                     return False
                 if self._clock_epoch is None:
@@ -643,8 +886,10 @@ class Backend:
 
     def tick(self) -> None:
         with self.lock:
-            now = self.clock_ms()
-            self._detect_clock_locked(now)
+            observed = self._observe_clock_locked()
+            now = observed[0]
+            if not is_safe_clock_ms(now):
+                return
             try:
                 self._persist_clock_alarm_locked(now)
             except StorageError:
@@ -679,11 +924,14 @@ class Backend:
     def update_settings(self, revision: int, changes: dict) -> dict:
         try:
             with self.lock:
+                observed = self._observe_clock_locked()
+                if not is_safe_clock_ms(observed[0]):
+                    raise StorageError("clock_state_unavailable")
                 new_revision, values = self.store.patch_settings(revision, changes)
                 self.revision, self.ventilation_settings = new_revision, values
-                self._storage_success_locked(self.clock_ms())
+                self._storage_success_locked(observed[0])
                 self.engine.reset()
-                self._evaluate_locked(self.clock_ms())
+                self._evaluate_locked(observed[0])
                 return settings_snapshot(self.config, self.revision, values)
         except StorageError:
             with self.lock:
@@ -695,7 +943,7 @@ class Backend:
         # while the quarantine write failed. The bounded WAL reader does not
         # hold the collector lock; reject a snapshot crossing an epoch alarm.
         with self.lock:
-            self._detect_clock_locked(self.clock_ms())
+            self._observe_clock_locked()
             if self._clock_pending:
                 raise StorageError("clock_state_unavailable")
             epoch = self._clock_epoch
@@ -706,21 +954,23 @@ class Backend:
                 self._storage_failure_locked("history_read_failed")
             raise
         with self.lock:
-            self._detect_clock_locked(self.clock_ms())
+            self._observe_clock_locked()
             if self._clock_pending or self._clock_epoch != epoch:
                 raise StorageError("clock_state_unavailable")
         return result
 
     def snapshot(self) -> dict:
         with self.lock:
-            now_ms = self.clock_ms()
+            observed = self._observe_clock_locked()
+            now_ms = observed[0]
+            if not is_safe_clock_ms(now_ms):
+                raise StorageError("clock_state_unavailable")
             # Catch actual expiry transitions even at the boundary between
             # background ticks. This queues a pending command; GET does not
             # dispatch GPIO or do network/adapter reads and repeated GETs do
             # not create new decisions without an input/freshness transition.
             # GET can expose a newly observed unsafe clock in memory, like
             # freshness expiry; only acquisition/tick persists the alarm.
-            self._detect_clock_locked(now_ms)
             self._refresh_time_locked(now_ms)
             health = source_health(self.latest, self.last_valid, now_ms, self.stale_after_ms)
             for item in health:

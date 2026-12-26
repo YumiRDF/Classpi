@@ -134,13 +134,17 @@ class FakeMQTT:
 
 
 def publisher(factory, **kwargs):
-    return MQTTPublisher(
+    result = MQTTPublisher(
         kwargs.pop("config", MQTT),
         mode=kwargs.pop("mode", "live"),
         client_factory=factory,
         jitter_s=no_jitter,
         **kwargs,
     )
+    # Isolated fixtures explicitly supply the new collector trust signal. No
+    # product runtime/collector hook is activated by these publisher tests.
+    result.set_local_clock_state(0, True)
+    return result
 
 
 def test_default_runtime_status_and_lifecycle_offline(tmp_path):
@@ -460,13 +464,13 @@ def test_mqtt_no_factory_or_unconfirmed_config_never_connects():
         (MQTT, "mock"),
     ]:
         pub = publisher(forbidden, config=config, mode=mode)
-        pub.step(NOW)
-        assert pub.offer(raw_event(), NOW) == 0
+        pub.step(NOW, monotonic_now_ms=NOW)
+        assert pub.offer(raw_event(), NOW, monotonic_now_ms=NOW, expected_epoch=0) == 0
         assert pub.status()["status"] in ("disabled", "unconfigured")
         assert pub.status()["last_attempt_at_ms"] is None
         assert pub.status()["skipped_count"] == 0
     absent = MQTTPublisher(MQTT, mode="live")
-    absent.step(NOW)
+    absent.step(NOW, monotonic_now_ms=NOW)
     assert absent.status()["status"] == "unconfigured"
 
 
@@ -474,16 +478,16 @@ def test_mqtt_connection_ack_and_raw_send():
     fake = FakeMQTT()
     pub = publisher(lambda _: fake)
     assert pub.status()["status"] == "connecting"
-    assert pub.offer(raw_event(), NOW) == 0
+    assert pub.offer(raw_event(), NOW, monotonic_now_ms=NOW, expected_epoch=0) == 0
     assert pub.status()["skipped_count"] == 2
-    pub.step(NOW)
+    pub.step(NOW, monotonic_now_ms=NOW)
     assert pub.status()["status"] == "connected"
     assert pub.status()["last_attempt_at_ms"] is None
     assert pub.status()["last_ack_at_ms"] is None
-    assert pub.offer(raw_event(), NOW) == 2
+    assert pub.offer(raw_event(), NOW, monotonic_now_ms=NOW, expected_epoch=0) == 2
     assert fake.published == []
-    pub.step(NOW + 1)
-    pub.step(NOW + 2)
+    pub.step(NOW + 1, monotonic_now_ms=NOW + 1)
+    pub.step(NOW + 2, monotonic_now_ms=NOW + 2)
     assert fake.published == [
         ("ETV2628/04/dht22/temperatur", b"21.5", 1, False),
         ("ETV2628/04/dht22/luftfeuchte", b"48.2", 1, False),
@@ -506,33 +510,51 @@ def test_mqtt_failure_backoff_fresh_connection_and_no_replay():
         return next(clients)
 
     pub = publisher(factory)
-    pub.step(NOW)
+    pub.step(NOW, monotonic_now_ms=NOW)
     assert pub.status()["status"] == "error"
     assert pub.status()["last_error_code"] == "auth_error"
-    pub.step(NOW + 999)
+    pub.step(NOW + 999, monotonic_now_ms=NOW + 999)
     assert len(factory_calls) == 1
-    pub.step(NOW + 1000)
+    pub.step(NOW + 1000, monotonic_now_ms=NOW + 1000)
     assert pub.status()["status"] == "connected"
-    assert pub.offer(raw_event(at_ms=NOW + 1000), NOW + 1000) == 2
-    pub.step(NOW + 1001)
+    assert (
+        pub.offer(
+            raw_event(at_ms=NOW + 1000), NOW + 1000, monotonic_now_ms=NOW + 1000, expected_epoch=0
+        )
+        == 2
+    )
+    pub.step(NOW + 1001, monotonic_now_ms=NOW + 1001)
     assert pub.status()["last_ack_at_ms"] == NOW + 1001
     # The second old queued metric must be dropped, not replayed.
     first.connected = False
-    pub.step(NOW + 1002)
+    pub.step(NOW + 1002, monotonic_now_ms=NOW + 1002)
     assert pub.status()["status"] == "disconnected"
     assert pub.status()["last_ack_at_ms"] == NOW + 1001
     assert pub.status()["skipped_count"] == 1
     assert first.disconnect_count == 1
-    assert pub.offer(raw_event("bme280", at_ms=NOW + 1002), NOW + 1002) == 0
+    assert (
+        pub.offer(
+            raw_event("bme280", at_ms=NOW + 1002),
+            NOW + 1002,
+            monotonic_now_ms=NOW + 1002,
+            expected_epoch=0,
+        )
+        == 0
+    )
     assert pub.status()["skipped_count"] == 4
-    pub.step(NOW + 2001)
+    pub.step(NOW + 2001, monotonic_now_ms=NOW + 2001)
     assert len(factory_calls) == 2
-    pub.step(NOW + 2002)
+    pub.step(NOW + 2002, monotonic_now_ms=NOW + 2002)
     assert len(factory_calls) == 3
-    pub.step(NOW + 2003)
+    pub.step(NOW + 2003, monotonic_now_ms=NOW + 2003)
     assert recovered.published == []
-    assert pub.offer(raw_event(at_ms=NOW + 2003), NOW + 2003) == 2
-    pub.step(NOW + 2004)
+    assert (
+        pub.offer(
+            raw_event(at_ms=NOW + 2003), NOW + 2003, monotonic_now_ms=NOW + 2003, expected_epoch=0
+        )
+        == 2
+    )
+    pub.step(NOW + 2004, monotonic_now_ms=NOW + 2004)
     assert recovered.published == [("ETV2628/04/dht22/temperatur", b"21.5", 1, False)]
     pub.close()
 
@@ -540,17 +562,30 @@ def test_mqtt_failure_backoff_fresh_connection_and_no_replay():
 def test_mqtt_queue_bound_expiry_and_ack_timeout():
     timed_out = FakeMQTT(ack=False)
     pub = publisher(lambda _: timed_out, config=replace(MQTT, queue_size=1))
-    pub.step(NOW)
-    assert pub.offer(raw_event(), NOW) == 1
+    pub.step(NOW, monotonic_now_ms=NOW)
+    assert pub.offer(raw_event(), NOW, monotonic_now_ms=NOW, expected_epoch=0) == 1
     assert pub.status()["skipped_count"] == 1
     assert pub.status()["last_error_code"] == "queue_full"
-    pub.step(NOW + 60_001)  # expired while queued, no send
+    pub.step(NOW + 60_001, monotonic_now_ms=NOW + 60_001)  # expired while queued, no send
     assert timed_out.published == []
     assert pub.status()["skipped_count"] == 2
-    assert pub.offer(raw_event(at_ms=NOW), NOW + 60_001) == 0
+    assert (
+        pub.offer(
+            raw_event(at_ms=NOW), NOW + 60_001, monotonic_now_ms=NOW + 60_001, expected_epoch=0
+        )
+        == 0
+    )
     assert pub.status()["skipped_count"] == 4
-    assert pub.offer(raw_event(at_ms=NOW + 60_001), NOW + 60_001) == 1
-    pub.step(NOW + 60_002)  # attempted, but no matching ACK
+    assert (
+        pub.offer(
+            raw_event(at_ms=NOW + 60_001),
+            NOW + 60_001,
+            monotonic_now_ms=NOW + 60_001,
+            expected_epoch=0,
+        )
+        == 1
+    )
+    pub.step(NOW + 60_002, monotonic_now_ms=NOW + 60_002)  # attempted, but no matching ACK
     assert len(timed_out.published) == 1
     assert pub.status()["last_attempt_at_ms"] == NOW + 60_002
     assert pub.status()["last_ack_at_ms"] is None
@@ -564,16 +599,20 @@ def test_mqtt_inflight_transport_does_not_block_collector_or_fake_ack():
     entered, release = threading.Event(), threading.Event()
     fake = FakeMQTT(publish_entered=entered, publish_release=release)
     pub = publisher(lambda _: fake)
-    pub.step(NOW)
-    assert pub.offer(raw_event(), NOW) == 2
-    thread = threading.Thread(target=lambda: pub.step(NOW + 1), daemon=True)
+    pub.step(NOW, monotonic_now_ms=NOW)
+    assert pub.offer(raw_event(), NOW, monotonic_now_ms=NOW, expected_epoch=0) == 2
+    thread = threading.Thread(
+        target=lambda: pub.step(NOW + 1, monotonic_now_ms=NOW + 1), daemon=True
+    )
     thread.start()
     try:
         assert entered.wait(1.0)
         assert pub.status()["last_attempt_at_ms"] == NOW + 1
         assert pub.status()["last_ack_at_ms"] is None
         # While transport is waiting, another collector event can enqueue.
-        assert pub.offer(raw_event("bme280"), NOW + 1) == 3
+        assert (
+            pub.offer(raw_event("bme280"), NOW + 1, monotonic_now_ms=NOW + 1, expected_epoch=0) == 3
+        )
     finally:
         release.set()
         thread.join(1.0)
@@ -615,6 +654,7 @@ def test_runtime_workers_independent_when_external_weather_stalls(tmp_path):
         clock=lambda: NOW,
         monotonic=lambda: NOW,
     )
+    runtime.mqtt.set_local_clock_state(0, True)  # fake-only fixture signal
     runtime.start()
     try:
         assert entered.wait(1.0)
@@ -626,7 +666,11 @@ def test_runtime_workers_independent_when_external_weather_stalls(tmp_path):
                 break
             deadline.wait(0.01)
         assert runtime.get_weather_status(NOW)["status"] == "unavailable"
-        assert runtime.enqueue_sample(raw_event()) == 2
+        # The production runtime is intentionally unmodified: unscoped raw
+        # ingress cannot gain epoch authority. Explicit fake producer admission
+        # is still serviced by its independent worker.
+        assert runtime.enqueue_sample(raw_event()) == 0
+        assert runtime.mqtt.offer(raw_event(), expected_epoch=0) == 2
         assert mqtt_published.wait(1.0)
         release.set()
         for _ in range(100):

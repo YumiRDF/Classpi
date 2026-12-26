@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .collector import Backend, NullIntegrations, utc_ms
+from .collector import Backend, NullIntegrations, monotonic_ms, utc_ms
 from .models import ApiError, parse_history_query, validation_error
 from .settings import AppConfig, validate_settings_patch
 from .storage import Storage, StorageError
@@ -173,7 +173,12 @@ def create_app(
                     if integrations_factory is None:
                         from .integrations import make_integrations
 
-                        integration = make_integrations(config.mode, config.state_dir)
+                        integration = make_integrations(
+                            config.mode,
+                            config.state_dir,
+                            clock=clock_ms,
+                            monotonic=monotonic_clock_ms or monotonic_ms,
+                        )
                     else:
                         integration = integrations_factory()
                     await asyncio.to_thread(integration.start)
@@ -217,6 +222,8 @@ def create_app(
                         drained = True
                 finally:
                     try:
+                        if runtime is not None:
+                            await asyncio.to_thread(runtime.quiesce_publisher)
                         if integration is not None:
                             await asyncio.to_thread(integration.stop)
                     except Exception:

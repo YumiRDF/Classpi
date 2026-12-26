@@ -254,7 +254,7 @@ class RecordingIntegrations(NullIntegrations):
         super().__init__()
         self.events = []
 
-    def enqueue_sample(self, event):
+    def enqueue_sample(self, event, *, expected_epoch=None):
         self.events.append(event)
 
 
@@ -290,6 +290,7 @@ def test_existing_collector_history_last_good_mqtt_and_ventilation_fail_closed(t
             MockLed(clock_ms=clock.utc_ms),
             integration,
             clock_ms=clock.utc_ms,
+            monotonic_clock_ms=lambda: clock.monotonic_ms,
         )
         asyncio.run(backend.collect_round())
         first = backend.snapshot()

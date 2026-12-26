@@ -5,9 +5,10 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from pathlib import Path
 
-from .mqtt import MQTTClientFactory, MQTTConfig, MQTTPublisher
+from .mqtt import MQTTClientFactory, MQTTConfig, MQTTPublisher, PublisherClockView
 from .weather import WeatherCache, WeatherConfig, WeatherFetch, clock_ms, monotonic_ms
 
 
@@ -44,6 +45,11 @@ class IntegrationRuntime:
         self._stop = threading.Event()
         self._mqtt_wake = threading.Event()
         self._lifecycle_lock = threading.Lock()
+        # Short admission gate, never held over clocks, transport, weather
+        # providers or a thread join. Atomic publisher revocation is pure memory.
+        self._admission_lock = threading.Lock()
+        self._admission_closed = False
+        self._closure_prior: PublisherClockView | None = None
         self._threads: list[threading.Thread] = []
         self._started = False
         self._stopped = False
@@ -54,21 +60,72 @@ class IntegrationRuntime:
     def get_mqtt_status(self) -> dict:
         return self.mqtt.status()
 
-    def enqueue_sample(self, event: Mapping) -> int:
-        """Call after successful local persistence; never waits on MQTT transport."""
-        if self._stop.is_set():
-            return 0
-        count = self.mqtt.offer(event)
-        if count:
-            self._mqtt_wake.set()
+    def local_clock_state(self) -> PublisherClockView:
+        """Immutable local feedback: logical closure overrides admission.
+
+        ``closed`` here means the runtime no longer admits samples/signals;
+        actual publisher closure and stop() result separately report transport
+        teardown. No clock, transport or provider operation is performed.
+        """
+        with self._admission_lock:
+            view = self.mqtt.local_clock_state()
+            return replace(view, closed=True) if self._admission_closed else view
+
+    def closure_clock_state(self) -> PublisherClockView | None:
+        """First actual atomic pre-revocation view, retained on repeated closure."""
+        with self._admission_lock:
+            return self._closure_prior
+
+    def quiesce_local_clock(self) -> PublisherClockView:
+        """Irreversibly close local admission, returning true prior publisher view."""
+        with self._admission_lock:
+            if not self._admission_closed:
+                self._admission_closed = True
+                # The publisher returns the actual view before revocation
+                # under its own short state lock; never infer causal order
+                # from separate getter and setter observations.
+                try:
+                    self._closure_prior = self.mqtt.revoke_local_clock_for_shutdown()
+                finally:
+                    # Even an unverified closure must shut the worker down;
+                    # the collector will not certify a clean causal view.
+                    self._stop.set()
+                    self._mqtt_wake.set()
+            if self._closure_prior is None:
+                raise RuntimeError("publisher_closure_unverified")
+            return self._closure_prior
+
+    def set_local_clock_state(self, epoch: int, trusted: bool) -> bool:
+        """Bounded signal; return admission receipt, NOT clock-trust proof."""
+        with self._admission_lock:
+            if self._admission_closed:
+                return False
+            self.mqtt.set_local_clock_state(epoch, trusted)
+            return True
+
+    def enqueue_sample(self, event: Mapping, *, expected_epoch: int | None = None) -> int:
+        """Confirmed local acquisition with its retained epoch; no transport wait."""
+        with self._admission_lock:
+            if self._admission_closed:
+                return 0
+        # Mapping and clock reads must not hold the admission gate. An offer
+        # already started when close wins is rejected by publisher generation /
+        # terminal shutdown gate or its already-admitted unsent metrics discarded.
+        count = self.mqtt.offer(event, expected_epoch=expected_epoch)
+        with self._admission_lock:
+            if self._admission_closed:
+                return 0
+            if count:
+                self._mqtt_wake.set()
         return count
 
     def start(self) -> None:
         """Start only explicitly configured, injected integrations."""
         with self._lifecycle_lock:
-            if self._started or self._stopped:
-                return
-            self._started = True
+            with self._admission_lock:
+                if self._started or self._stopped or self._admission_closed:
+                    return
+                self._started = True
             if self.weather.active:
                 self._threads.append(
                     threading.Thread(
@@ -104,7 +161,12 @@ class IntegrationRuntime:
         """
         with self._lifecycle_lock:
             self._stopped = True
-            self._stop.set()
+            try:
+                self.quiesce_local_clock()
+            except Exception:
+                # Admission is already closed and worker signalled; no causal
+                # clock proof is invented. Continue bounded actual teardown.
+                pass
             self.weather.close()
             self._mqtt_wake.set()
             threads = tuple(self._threads)
