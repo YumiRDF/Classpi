@@ -17,7 +17,10 @@ def git(path, *args):
 
 
 @pytest.fixture
-def checkout(tmp_path):
+def checkout(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
     root = tmp_path / "Classpi"
     root.mkdir()
     git(root, "init", "-q")
@@ -25,7 +28,7 @@ def checkout(tmp_path):
     git(root, "config", "user.name", "Fixture")
     scripts = root / "scripts"
     scripts.mkdir()
-    for name in ("classpi.sh", "classpi-source.sh", "classpi-process.py"):
+    for name in ("classpi.sh", "classpi-source.sh", "classpi-process.py", "classpi-launcher.sh"):
         shutil.copyfile(ROOT / "scripts" / name, scripts / name)
     # A stand-in for the guarded installer/start entry points: no real install.
     (scripts / "install-pi.sh").write_text(
@@ -36,7 +39,7 @@ def checkout(tmp_path):
     (scripts / "start-pi.sh").write_text(
         "#!/bin/bash\nset -e\nsource scripts/classpi-source.sh\n"
         "classpi_approved_sha >/dev/null\n"
-        '[[ " $* " == *" --dry-run "* ]] || printf started > .git/start-observed\n'
+        '[[ " $* " == *" --dry-run "* || " $* " == *" --preflight "* ]] || printf started > .git/start-observed\n'
     )
     git(root, "add", ".")
     git(root, "commit", "-qm", "test fixture")
@@ -69,6 +72,17 @@ def test_setup_dry_run_and_repeat(checkout):
     assert (root / ".git/start-observed").read_text() == "started"
     assert cli(root, "setup", "--approved-sha", sha).returncode == 0
     assert cli(root, "start", "--lan").returncode == 0
+    launcher = Path.home() / ".local/bin/classpi"
+    assert launcher.exists()
+    assert subprocess.run([str(launcher), "start", "--lan"]).returncode == 0
+    (root / "scripts/classpi.sh").write_text("echo unexpected-execution > .git/BAD\n")
+    assert subprocess.run([str(launcher), "start"]).returncode != 0
+    assert not (root / ".git/BAD").exists()
+    git(root, "restore", "scripts/classpi.sh")
+    (root / ".git/index").write_text("invalid index")
+    assert subprocess.run([str(launcher), "start"]).returncode != 0
+    assert not (root / ".git/BAD").exists()
+    git(root, "read-tree", "HEAD")
     assert cli(root, "setup", "--approved-sha", "0" * 40).returncode != 0
     assert receipt.read_text().strip() == sha
 
@@ -101,7 +115,7 @@ def test_stop_refuses_unrelated_or_reused_pid(tmp_path):
         assert result.returncode != 0
         assert sleeper.poll() is None
         receipt = meta / "classpi-process"
-        receipt.write_text(f"{sleeper.pid} 0\n")
+        receipt.write_text(f"incorrect-boot-id {sleeper.pid} 0\n")
         assert subprocess.run([*proc_args, "stop", str(meta), str(root)]).returncode != 0
         assert sleeper.poll() is None
     finally:
@@ -136,9 +150,54 @@ def test_exact_managed_process_can_stop(tmp_path):
         )
         assert "managed server process is running" in status.stdout
         assert subprocess.run([*proc_args, "preflight", str(meta), str(root)]).returncode != 0
+        receipt = meta / "classpi-process"
+        valid = receipt.read_text()
+        _, pid, ticks = valid.split()
+        receipt.write_text(f"incorrect-boot-id {pid} {ticks}\n")
+        assert subprocess.run([*proc_args, "stop", str(meta), str(root)]).returncode != 0
+        assert server.poll() is None
+        receipt.write_text(valid)
+        receipt.chmod(0o644)
+        assert subprocess.run([*proc_args, "stop", str(meta), str(root)]).returncode != 0
+        assert server.poll() is None
+        receipt.chmod(0o600)
         subprocess.run([*proc_args, "stop", str(meta), str(root)], check=True)
         server.wait(timeout=5)
     finally:
         if server.poll() is None:
             server.terminate()
             server.wait(timeout=5)
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux Pi process identity")
+def test_preflight_refuses_alternate_python_and_state_lock(tmp_path):
+    import fcntl
+
+    root = tmp_path / "Classpi"
+    root.mkdir()
+    state = root / "state"
+    state.mkdir()
+    meta = tmp_path / "meta"
+    meta.mkdir()
+    proc_args = [sys.executable, "-I", str(ROOT / "scripts/classpi-process.py")]
+    sleeper = subprocess.Popen([sys.executable, "-c", "import time;time.sleep(30)"], cwd=root)
+    try:
+        # Different executable spelling and args still block sync when running in this checkout.
+        result = subprocess.run(
+            [*proc_args, "preflight", str(meta), str(root), str(state)], capture_output=True
+        )
+        assert result.returncode != 0
+        assert sleeper.poll() is None
+    finally:
+        sleeper.terminate()
+        sleeper.wait(timeout=5)
+    lock = state / "collector.lock"
+    with lock.open("w") as handle:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        result = subprocess.run(
+            [*proc_args, "preflight", str(meta), str(root), str(state)], capture_output=True
+        )
+        assert result.returncode != 0
+    assert (
+        subprocess.run([*proc_args, "preflight", str(meta), str(root), str(state)]).returncode == 0
+    )

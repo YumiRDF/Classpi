@@ -14,7 +14,7 @@ Setze sie anstelle von VOLLSTAENDIGER_FREIGEGEBENER_SHA ein und kopiere den ganz
 Befehl ins Terminal (nur wenn der Ordner Classpi noch nicht existiert):
 
 ```bash
-SHA='VOLLSTAENDIGER_FREIGEGEBENER_SHA'; [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && git clone --no-checkout https://github.com/YumiRDF/Classpi.git Classpi && cd Classpi && git switch --detach "$SHA" && [[ "$(git rev-parse --verify HEAD)" == "$SHA" && -z "$(git status --porcelain=v1 --untracked-files=all)" ]] && bash scripts/classpi.sh setup --approved-sha "$SHA" --lan
+SHA='VOLLSTAENDIGER_FREIGEGEBENER_SHA'; [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && git clone --no-checkout https://github.com/YumiRDF/Classpi.git Classpi && cd Classpi && git switch --detach "$SHA" && actual="$(git rev-parse --verify HEAD)" && [[ "$actual" == "$SHA" ]] && dirty="$(git status --porcelain=v1 --untracked-files=all)" && [[ -z "$dirty" ]] && bash scripts/classpi.sh setup --approved-sha "$SHA" --lan
 ```
 
 Öffne die angezeigte ClassPi URL auf deinem PC oder Handy im selben Netzwerk.
@@ -23,9 +23,9 @@ und startet im Terminal. Es verwendet nur simulierte Daten. Drücke **Strg+C**,
 um ClassPi zu stoppen. Später verwendest du im Classpi-Ordner:
 
 ```bash
-bash scripts/classpi.sh start --lan
-bash scripts/classpi.sh status
-bash scripts/classpi.sh stop
+~/.local/bin/classpi start --lan
+~/.local/bin/classpi status
+~/.local/bin/classpi stop
 ```
 
 Die letzten zwei Befehle kannst du in einem zweiten Terminal verwenden. `start`
@@ -115,7 +115,7 @@ Classpi-Ordner bist, genügt dieser Befehl mit der vollständigen freigegebenen
 Version:
 
 ```bash
-bash scripts/classpi.sh setup --approved-sha VOLLSTAENDIGER_FREIGEGEBENER_SHA --lan
+SHA='VOLLSTAENDIGER_FREIGEGEBENER_SHA'; [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && actual="$(git rev-parse --verify HEAD)" && [[ "$actual" == "$SHA" ]] && dirty="$(git status --porcelain=v1 --untracked-files=all)" && [[ -z "$dirty" ]] && bash scripts/classpi.sh setup --approved-sha "$SHA" --lan
 ```
 
 Mit `--dry-run` am Ende wird nur geprüft, nicht installiert oder gestartet.
@@ -126,7 +126,7 @@ unbekannte oder veränderte Installation wird nicht überschrieben.
 ## 5. ClassPi später starten
 
 ```bash
-bash scripts/classpi.sh start --lan
+~/.local/bin/classpi start --lan
 ```
 
 Ohne `--lan` ist ClassPi nur am Pi erreichbar. Wenn mehrere passende Netzwerke
@@ -144,9 +144,9 @@ Wenn die Seite nicht erreichbar ist oder der erwartete Hinweis fehlt, gib uns de
 
 Lass das Terminal geöffnet, solange du ClassPi verwendest. In der laufenden Terminalsitzung kannst du das Programm mit **Strg+C** beenden. Es ist noch kein automatisch startender Dauerbetrieb.
 
-Beim nächsten Start im Classpi-Ordner genügt `bash scripts/classpi.sh start --lan`.
-Status prüfen: `bash scripts/classpi.sh status`. Stoppen: Strg+C im Startterminal,
-oder `bash scripts/classpi.sh stop` in einem zweiten Terminal. Das Stoppen gilt
+Beim nächsten Start im Classpi-Ordner genügt `~/.local/bin/classpi start --lan`.
+Status prüfen: `~/.local/bin/classpi status`. Stoppen: Strg+C im Startterminal,
+oder `~/.local/bin/classpi stop` in einem zweiten Terminal. Das Stoppen gilt
 nur für einen mit diesem neuen Wrapper gestarteten Prozess. Der Datenordner und
 seine simulierte Historie bleiben erhalten. Starte keine zweite Instanz mit
 demselben Datenordner. Aktualisierungen erfolgen separat nach Prüfung und Sicherung.

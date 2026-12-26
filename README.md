@@ -23,7 +23,7 @@ Raspberry Pi OS Trixie 64-bit, with Git installed, paste this command into a ter
 from a directory that does not already contain `Classpi`. Replace only the SHA placeholder.
 
 ```bash
-SHA='FULL_APPROVED_SHA'; [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && git clone --no-checkout https://github.com/YumiRDF/Classpi.git Classpi && cd Classpi && git switch --detach "$SHA" && [[ "$(git rev-parse --verify HEAD)" == "$SHA" && -z "$(git status --porcelain=v1 --untracked-files=all)" ]] && bash scripts/classpi.sh setup --approved-sha "$SHA" --lan
+SHA='FULL_APPROVED_SHA'; [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && git clone --no-checkout https://github.com/YumiRDF/Classpi.git Classpi && cd Classpi && git switch --detach "$SHA" && actual="$(git rev-parse --verify HEAD)" && [[ "$actual" == "$SHA" ]] && dirty="$(git status --porcelain=v1 --untracked-files=all)" && [[ -z "$dirty" ]] && bash scripts/classpi.sh setup --approved-sha "$SHA" --lan
 ```
 
 Open the URL printed in your terminal from your phone or PC on the same approved
@@ -31,9 +31,9 @@ private network. The dashboard runs in this terminal, in read-only simulated mod
 Stop it with Ctrl+C, or open a second terminal in the same project folder:
 
 ```bash
-bash scripts/classpi.sh status
-bash scripts/classpi.sh stop
-bash scripts/classpi.sh start --lan
+~/.local/bin/classpi status
+~/.local/bin/classpi stop
+~/.local/bin/classpi start --lan
 ```
 
 Use `start` without `--lan` for access only on the Pi. Setup checks the exact source

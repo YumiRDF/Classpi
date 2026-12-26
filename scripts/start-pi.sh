@@ -23,6 +23,7 @@ requested_ip=
 port=8080
 state_arg=
 dry_run=false
+preflight_only=false
 while (($#)); do
   case "$1" in
     --lan)
@@ -42,6 +43,7 @@ while (($#)); do
       state_arg="$2"; shift 2
       ;;
     --dry-run) dry_run=true; shift ;;
+    --preflight) preflight_only=true; shift ;;
     --help|-h) usage; exit 0 ;;
     *) usage >&2; die 'Unknown option.' ;;
   esac
@@ -55,27 +57,12 @@ repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd -- "$repo_root"
 source scripts/classpi-source.sh
 classpi_approved_sha >/dev/null
+if ! $dry_run && ! $preflight_only; then classpi_run_lock; fi
 [[ -f web/index.html && -d web/assets && -f src/smart_classroom/__main__.py ]] ||
   die 'ClassPi source/dashboard files are incomplete. Use the reviewed repository.'
-venv_dir="$repo_root/.venv"
-python_bin="$venv_dir/bin/python"
-[[ -d "$venv_dir" && ! -L "$venv_dir" && -O "$venv_dir" && -f "$venv_dir/pyvenv.cfg" && -x "$python_bin" ]] ||
-  die 'Project virtual environment missing or unsuitable. Run bash scripts/install-pi.sh on a supported Pi first.'
-"$python_bin" -I - "$venv_dir" <<'PY' ||
-import importlib.metadata
-import pathlib
-import sys
-valid = (
-    (3, 12) <= sys.version_info[:2] < (3, 14)
-    and sys.prefix != sys.base_prefix
-    and pathlib.Path(sys.prefix).resolve() == pathlib.Path(sys.argv[1]).resolve()
-)
-if not valid:
-    raise SystemExit(1)
-for name in ("smart-classroom", "fastapi", "uvicorn", "httpx", "paho-mqtt"):
-    importlib.metadata.version(name)
-PY
-  die 'Project interpreter or dependencies not ready. Install reviewed locked dependencies first.'
+# System Python can inspect network/state before any venv installation.
+preflight_python=/usr/bin/python3
+[[ -x "$preflight_python" ]] || die 'System Python is missing.'
 
 host=127.0.0.1
 if $lan; then
@@ -86,7 +73,7 @@ if $lan; then
     die 'Could not read local interface addresses. No server started.'
   fi
   candidates="$(
-    printf '%s\n' "$addresses" | "$python_bin" -I -c '
+    printf '%s\n' "$addresses" | "$preflight_python" -I -c '
 import ipaddress
 import re
 import sys
@@ -150,7 +137,7 @@ fi
 
 # Detect an occupied port before creating a state directory. This is only a
 # preflight; the server must still acquire the actual listening socket.
-"$python_bin" -I - "$host" "$port" <<'PYPORT' ||
+"$preflight_python" -I - "$host" "$port" <<'PYPORT' ||
 import socket
 import sys
 with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
@@ -158,6 +145,33 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
     listener.bind((sys.argv[1], int(sys.argv[2])))
 PYPORT
   die 'Port already in use or unavailable. Stop the previous server; no state changed.'
+
+# Fail closed on an existing collector lease or ambiguous same-checkout Python process.
+"$preflight_python" -I scripts/classpi-process.py preflight "$(git rev-parse --absolute-git-dir)" "$repo_root" "$state_dir" ||
+  die 'ClassPi may already be running. Stop the existing server before setup or start.'
+if $preflight_only; then
+  printf 'Preflight passed: source, target address, port and existing state checked. No changes.\n'
+  exit 0
+fi
+venv_dir="$repo_root/.venv"
+python_bin="$venv_dir/bin/python"
+[[ -d "$venv_dir" && ! -L "$venv_dir" && -O "$venv_dir" && -f "$venv_dir/pyvenv.cfg" && -x "$python_bin" ]] ||
+  die 'Project virtual environment missing or unsuitable. Run bash scripts/install-pi.sh on a supported Pi first.'
+"$python_bin" -I - "$venv_dir" <<'PY' ||
+import importlib.metadata
+import pathlib
+import sys
+valid = (
+    (3, 12) <= sys.version_info[:2] < (3, 14)
+    and sys.prefix != sys.base_prefix
+    and pathlib.Path(sys.prefix).resolve() == pathlib.Path(sys.argv[1]).resolve()
+)
+if not valid:
+    raise SystemExit(1)
+for name in ("smart-classroom", "fastapi", "uvicorn", "httpx", "paho-mqtt"):
+    importlib.metadata.version(name)
+PY
+  die 'Project interpreter or dependencies not ready. Install reviewed locked dependencies first.'
 
 printf 'ClassPi URL: http://%s:%s/\n' "$host" "$port"
 printf 'Mode: MOCK — simulated data only; settings read-only; no school MQTT or real GPIO.\n'

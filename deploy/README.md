@@ -8,7 +8,7 @@ Use the [one-command beginner setup](../docs/installation-de.md#schnellstart-ein
 with the exact approved source SHA. Git, curl and CA certificates must be installed
 first; the beginner guide explains this separately. The setup command never invokes
 sudo. It runs the existing pinned uv dependency installation only after a source
-check. The local approval receipt permits subsequent `bash scripts/classpi.sh start --lan`,
+check. The local approval receipt permits subsequent `~/.local/bin/classpi start --lan`,
 `status`, and `stop` without repasting an approval function. Run `--dry-run` for a plan.
 No automatic updates, boot service, port forwarding, real GPIO, MQTT, or settings writes.
 The read-only mock dashboard runs in the foreground; Ctrl+C also stops it.

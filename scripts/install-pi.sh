@@ -23,13 +23,17 @@ HELP
 }
 
 dry_run=false
-case "${1-}" in
-  "") ;;
-  --dry-run) dry_run=true; shift ;;
-  --help|-h) usage; exit 0 ;;
-  *) usage >&2; exit 2 ;;
-esac
-[[ $# -eq 0 ]] || { usage >&2; exit 2; }
+start_args=()
+while (($#)); do
+  case "$1" in
+    --dry-run) dry_run=true; shift ;;
+    --lan)
+      start_args+=("$1"); shift
+      if (($#)) && [[ "$1" != -* ]]; then start_args+=("$1"); shift; fi ;;
+    --help|-h) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+done
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd -- "$repo_root"
 source scripts/classpi-source.sh
@@ -161,6 +165,14 @@ if $dry_run; then
   exit 0
 fi
 
+if (("${#missing[@]}" > 0)); then
+  printf 'Ask your Pi administrator to install only the missing packages first: %s\n' "${missing[*]}" >&2
+  die 'No sudo or system package changes were made.'
+fi
+
+# Shared wrapper/direct lock and target/state/port preflight before syncing.
+classpi_run_lock
+bash scripts/start-pi.sh "${start_args[@]}" --preflight
 # One installer at a time in this checkout; remove only our empty lock on exit.
 install_lock="$repo_root/.classpi-installing"
 mkdir -- "$install_lock" 2>/dev/null ||
@@ -177,10 +189,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-if (("${#missing[@]}" > 0)); then
-  printf 'Ask your Pi administrator to install only the missing packages first: %s\n' "${missing[*]}" >&2
-  die 'No sudo or system package changes were made.'
-fi
+
 command -v git >/dev/null && command -v curl >/dev/null &&
   [[ -r /etc/ssl/certs/ca-certificates.crt ]] ||
   die 'git, curl or usable CA certificate bundle is missing; stop and review bootstrap packages.'

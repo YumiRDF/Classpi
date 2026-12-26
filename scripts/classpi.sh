@@ -53,6 +53,8 @@ if [[ "$action" == status || "$action" == stop ]]; then
 fi
 if [[ "$dry" == true ]]; then
   if [[ "$action" == setup ]]; then
+    classpi_install_launcher "$expected" check
+    bash scripts/start-pi.sh "${start_args[@]}" --preflight
     bash scripts/install-pi.sh --dry-run
     printf 'After successful installation, start with: bash scripts/classpi.sh start'
     if (("${#start_args[@]}" > 0)); then printf ' %q' "${start_args[@]}"; fi
@@ -62,20 +64,18 @@ if [[ "$dry" == true ]]; then
   fi
   exit 0
 fi
-# Exclusive lock for both setup and start; held across exec into the server.
-lock="$runtime_dir/classpi-run.lock"
-[[ ! -L "$lock" && ( ! -e "$lock" || ( -f "$lock" && -O "$lock" ) ) ]] ||
-  { classpi_stop 'Unexpected run lock; it was left unchanged.'; exit 1; }
-exec 9>>"$lock"
-flock -n 9 || { classpi_stop 'ClassPi is already starting or running from this checkout.'; exit 1; }
+# Direct installer/starter and wrapper all acquire the same checkout lock.
+classpi_run_lock
 if [[ "$action" == setup ]]; then
-  /usr/bin/python3 -I scripts/classpi-process.py preflight "$runtime_dir" "$(pwd -P)"
-  bash scripts/install-pi.sh
+  classpi_install_launcher "$expected" check
+  bash scripts/start-pi.sh "${start_args[@]}" --preflight
+  bash scripts/install-pi.sh "${start_args[@]}"
   classpi_source_guard "$expected"
   if [[ ! -e "$receipt" && ! -L "$receipt" ]]; then
     (set -o noclobber; printf '%s\n' "$expected" > "$receipt") ||
       { classpi_stop 'Approval receipt appeared during setup; it was not changed.'; exit 1; }
   fi
+  classpi_install_launcher "$expected"
 fi
 # The separately guarded start dry run checks the state and chosen network before launch.
 bash scripts/start-pi.sh "${start_args[@]}" --dry-run
