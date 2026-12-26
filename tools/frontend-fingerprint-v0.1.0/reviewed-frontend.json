@@ -1,0 +1,81 @@
+{
+  "entries": [
+    {
+      "body_path": "bodies/assets/dashboard.css",
+      "bytes": 41117,
+      "git_blob": "b5648df032f8ecf031178354de8297e64c77a760",
+      "request_path": "/assets/dashboard.css",
+      "sha256": "5215f431f62c5cb820033057e1a7cd0d915bbbc3df55a83099e89dcde03d48a2",
+      "source_path": "web/assets/dashboard.css"
+    },
+    {
+      "body_path": "bodies/assets/dashboard.js",
+      "bytes": 76793,
+      "git_blob": "2450d4eb9343eb4875f487f9d676b73a07f2edce",
+      "request_path": "/assets/dashboard.js",
+      "sha256": "594ea7f22c026a6891b289a03af326d376e1713892b4e82cd3b18fcf0f506ef6",
+      "source_path": "web/assets/dashboard.js"
+    },
+    {
+      "body_path": "bodies/assets/favicon.svg",
+      "bytes": 452,
+      "git_blob": "7468e8a0b89c8c2ab2a4b14a52376d2eaf9c67e6",
+      "request_path": "/assets/favicon.svg",
+      "sha256": "b60b546212c709e2f8fc578e315df8aaa3233ff8d1e900a51cc37e337b5b184a",
+      "source_path": "web/assets/favicon.svg"
+    },
+    {
+      "body_path": "bodies/assets/fonts/IBMPlexSans_400Regular.ttf",
+      "bytes": 218236,
+      "git_blob": "5387ad48ccb9dd751aef3f1ee7122b5c6dd56946",
+      "request_path": "/assets/fonts/IBMPlexSans_400Regular.ttf",
+      "sha256": "8685116dfbcfa639621631c4af0ad62e52ddeb9979acbec0007ccef2e4801a27",
+      "source_path": "web/assets/fonts/IBMPlexSans_400Regular.ttf"
+    },
+    {
+      "body_path": "bodies/assets/fonts/IBMPlexSans_700Bold.ttf",
+      "bytes": 218212,
+      "git_blob": "258c10a96a9c949899883aa2f6b2794f8d1391ad",
+      "request_path": "/assets/fonts/IBMPlexSans_700Bold.ttf",
+      "sha256": "cf74841e461235ac7205369329b14fd13a126af4c93927f8b287cad9aa6ffaab",
+      "source_path": "web/assets/fonts/IBMPlexSans_700Bold.ttf"
+    },
+    {
+      "body_path": "bodies/assets/fonts/SpaceGrotesk_400Regular.ttf",
+      "bytes": 86588,
+      "git_blob": "8215f81e1163af47817f14b12e84128e6324ef88",
+      "request_path": "/assets/fonts/SpaceGrotesk_400Regular.ttf",
+      "sha256": "637578d47b0e70e02b3eb5056847dd9add17bd683234d28f5d11a6cf66ff2725",
+      "source_path": "web/assets/fonts/SpaceGrotesk_400Regular.ttf"
+    },
+    {
+      "body_path": "bodies/assets/fonts/SpaceGrotesk_700Bold.ttf",
+      "bytes": 86516,
+      "git_blob": "8a8611a5836243678f08e7b5081afee916be03b9",
+      "request_path": "/assets/fonts/SpaceGrotesk_700Bold.ttf",
+      "sha256": "8fb63865c6afd083723dc1775548306b7751f20397bebcb79646032c598c81b9",
+      "source_path": "web/assets/fonts/SpaceGrotesk_700Bold.ttf"
+    },
+    {
+      "body_path": "bodies/assets/locale.js",
+      "bytes": 38666,
+      "git_blob": "e81a62c54641fde7f311bae6736f3be075f7323c",
+      "request_path": "/assets/locale.js",
+      "sha256": "e6ad452d19e48e143b97f2600803e4f21d2ba2a1a904bf9a4a76bab835502327",
+      "source_path": "web/assets/locale.js"
+    },
+    {
+      "body_path": "bodies/index.html",
+      "bytes": 19477,
+      "git_blob": "b283763221ed6e19f972e24a246eaedf7e545efc",
+      "request_path": "/",
+      "sha256": "877280961de0533c3d16910078ca12d90d9914cdf59f693ccf6ad914cf095394",
+      "source_path": "web/index.html"
+    }
+  ],
+  "reference_version": "RITSU-FE-FP-001 v0.1.0",
+  "schema": "classpi-reviewed-frontend-v1",
+  "scope": "HTML and referenced local runtime assets only; no API/backend or physical acceptance",
+  "source_commit": "2e1c8d125632aa639bdb094c21a81a7a495ba4b7",
+  "source_repository": "YumiRDF/Classpi"
+}
