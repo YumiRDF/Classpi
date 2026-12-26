@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import sqlite3
+import threading
 import time
 from dataclasses import replace
 
@@ -19,7 +20,7 @@ from fake_acquisition_adapters import (
 from smart_classroom.acquisition_contract import AcquisitionRelease, AcquisitionResult
 from smart_classroom.acquisition_supervisor import FakeSupervisorPolicy
 from smart_classroom.app import create_app
-from smart_classroom.collector import NullIntegrations
+from smart_classroom.collector import Backend, NullIntegrations
 from smart_classroom.integrations.mqtt import map_sample
 from smart_classroom.settings import AppConfig
 
@@ -220,7 +221,25 @@ def test_actual_tick_stale_yellow_dht_spacing_recovery_and_no_catchup(tmp_path):
     asyncio.run(scenario())
 
 
-def test_actual_terminal_result_held_release_and_explicit_release_before_result(tmp_path):
+def test_actual_terminal_result_held_release_and_explicit_release_before_result(
+    tmp_path, monkeypatch
+):
+    # A committed row is observable before the executor returns and the
+    # event-loop supervisor marks the adapter's logical terminal outcome.
+    # Expose that legitimate gap deterministically, without changing the backend.
+    original_complete = Backend.complete_fake_attempt
+    first_committed = threading.Event()
+    allow_completion = threading.Event()
+
+    def hold_first_dht_completion(backend, lease, sample, *, timeout=False):
+        result = original_complete(backend, lease, sample, timeout=timeout)
+        if lease.source_id == "dht22" and not first_committed.is_set():
+            first_committed.set()
+            assert allow_completion.wait(5), "test must release actual completion worker"
+        return result
+
+    monkeypatch.setattr(Backend, "complete_fake_attempt", hold_first_dht_completion)
+
     async def scenario():
         clock, ledger, dht, bme, sink, app = fixture(
             tmp_path,
@@ -229,8 +248,14 @@ def test_actual_terminal_result_held_release_and_explicit_release_before_result(
         )
         async with app.router.lifespan_context(app):
             runtime = app.state.runtime
-            await until(lambda: len(rows(runtime, "dht22")) == 1)
-            first = dht.latest
+            try:
+                await until(lambda: first_committed.is_set() and len(rows(runtime, "dht22")) == 1)
+                first = dht.latest
+                assert not first.terminal and not first.explicitly_released
+                assert first.lease in ledger.held_leases()
+            finally:
+                allow_completion.set()
+            await until(lambda: first.terminal)
             assert first.terminal and not first.explicitly_released
             clock.advance(2000)
             await until(lambda: len(rows(runtime, "bme280")) == 2)
