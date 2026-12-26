@@ -19,17 +19,15 @@ Check that the simulated plan upgrades and removes zero existing packages. Stop 
 sudo apt-get install --no-install-recommends --no-upgrade --no-remove git curl ca-certificates
 ```
 
-Skip the bootstrap when all three are already installed. No full OS/package upgrade is required. Then clone and run:
+Skip the bootstrap when all three are already installed. No full OS/package upgrade is required. First follow the [canonical Raspberry Pi quick start](../README.md) to clone into a new directory, inspect and select the explicitly approved source (or verify an existing approved checkout without discarding local work). Publication does not authorize an installation; never install from moving main. In the same Bash terminal, define the canonical `classpi_source_guard` exactly as shown there, with `APPROVED_SHA` set to the specifically approved full 40-character lowercase hexadecimal commit. The function requires a successful Git HEAD verification and exact match, plus a successful clean-checkout check including untracked files. Then run the guarded sequence:
 
 ```sh
-git clone https://github.com/YumiRDF/Classpi.git
-cd Classpi
-bash scripts/install-pi.sh --dry-run
-bash scripts/install-pi.sh
-bash scripts/start-pi.sh --lan
+classpi_source_guard && bash scripts/install-pi.sh --dry-run &&
+  classpi_source_guard && bash scripts/install-pi.sh &&
+  classpi_source_guard && bash scripts/start-pi.sh --lan
 ```
 
-The starter prints a URL such as `http://<Pi-private-IPv4>:8080/`. On an approved private LAN, open that displayed address from a phone/PC on the same permitted network. If several eligible addresses are listed, explicitly select the one on the intended Ethernet/Wi-Fi LAN with `bash scripts/start-pi.sh --lan <IPv4>` (replace the placeholder with the specific printed IPv4 address). For use only on the Pi, use `bash scripts/start-pi.sh` (loopback). Stop the foreground dashboard with Ctrl+C. No public exposure, internet port-forwarding, real admin token, school MQTT or hardware access. HTTP is not encrypted; this is a read-only mock dashboard. The shorter cloud QA cadence does not change the normal starter's 60 s capture interval.
+Recheck before every actual installer, start, update reinstallation or dry-run, including after installation. If the function is missing or any check/command fails, stop; do not execute the script without the guard, guess a revision or force-clean files. In a new terminal redefine the canonical function and set the same verified approval before running any guarded command. The starter prints a URL such as `http://<Pi-private-IPv4>:8080/`. On an approved private LAN, open that displayed address from a phone/PC on the same permitted network. If several eligible addresses are listed, explicitly select the one on the intended Ethernet/Wi-Fi LAN with `classpi_source_guard && bash scripts/start-pi.sh --lan PRIVATE_IPV4` (replace the placeholder with the specific printed private IPv4 address). For use only on the Pi, use `classpi_source_guard && bash scripts/start-pi.sh` (loopback). Stop the foreground dashboard with Ctrl+C. No public exposure, internet port-forwarding, real admin token, school MQTT or hardware access. HTTP is not encrypted; this is a read-only mock dashboard. The shorter cloud QA cadence does not change the normal starter's 60 s capture interval.
 
 The installer refuses non-Pi/Trixie/ARM64/Python 3.13 targets, dirty Git checkouts, private dependency sources and existing unmarked/incompatible virtual environments. It installs only missing bootstrap packages after a no-upgrade/removal plan check, reuses an exact existing uv or verifies the official pinned ARM64 archive before installing a private user copy, then runs the existing lock with system Python 3.13. It never rewrites shell profiles, pulls new source, resets files, changes credentials or edits the operating system beyond the missing bootstrap package installation. See `scripts/install-pi.sh --help` and `scripts/start-pi.sh --help` invoked via Bash for options.
 
