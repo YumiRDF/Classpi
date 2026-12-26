@@ -1,0 +1,298 @@
+[
+  {
+    "file": "airgap-bridge.stl",
+    "triangles": 500,
+    "bounds_mm": [
+      [
+        -5.0,
+        5.0
+      ],
+      [
+        0.4,
+        23.6
+      ],
+      [
+        0.0,
+        3.0
+      ]
+    ],
+    "extents_mm": [
+      10.0,
+      23.2,
+      3.0
+    ],
+    "signed_volume_mm3": 639.0116,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "d196d64799a84576c8c29396a650c135398b6e2ea031fbd95fb130c57b4f4a00",
+    "canonical_geometry_sha256": "fb8b2d8a843078f53943ee83fdc9539775dc8a611168362b1c730ee19c358e71",
+    "topology_pass": true,
+    "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+    "accepted_baseline_geometry_pass": true
+  },
+  {
+    "file": "electronics-lid.stl",
+    "triangles": 8052,
+    "bounds_mm": [
+      [
+        0.0,
+        97.79999
+      ],
+      [
+        0.0,
+        68.79999
+      ],
+      [
+        0.0,
+        2.8
+      ]
+    ],
+    "extents_mm": [
+      97.8,
+      68.8,
+      2.8
+    ],
+    "signed_volume_mm3": 15437.5785,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "a55ef6ae05b99ff30b3ed889721cb6b263b4475b598740f4cda466d3aa58c260",
+    "canonical_geometry_sha256": "78141d52039fa9ceb7f37623ac7f234951403716959d40794629d11f57ffc955",
+    "topology_pass": true,
+    "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+    "accepted_baseline_geometry_pass": true
+  },
+  {
+    "file": "electronics-tray.stl",
+    "triangles": 2924,
+    "bounds_mm": [
+      [
+        0.0,
+        97.79999
+      ],
+      [
+        0.0,
+        75.8
+      ],
+      [
+        0.0,
+        39.6
+      ]
+    ],
+    "extents_mm": [
+      97.8,
+      75.8,
+      39.6
+    ],
+    "signed_volume_mm3": 38553.5279,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "e25c8bb70fc55c6c359b2aaabc1fec25857f16ee478f3d13ebede6a72165bae3",
+    "canonical_geometry_sha256": "50ddcdd920e399caaa06ad18c15e776dcdcfc785e5e369674ce1306bfc37fe5f",
+    "topology_pass": true,
+    "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+    "accepted_baseline_geometry_pass": true
+  },
+  {
+    "file": "led-caddy.stl",
+    "triangles": 1140,
+    "bounds_mm": [
+      [
+        0.0,
+        32.0
+      ],
+      [
+        0.0,
+        79.0
+      ],
+      [
+        0.0,
+        14.0
+      ]
+    ],
+    "extents_mm": [
+      32.0,
+      79.0,
+      14.0
+    ],
+    "signed_volume_mm3": 13295.2702,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "0b8d54707ced76fd1fef8ccf1fae4660e5f592e005f197d30e7a7264f2841066",
+    "canonical_geometry_sha256": "20f538e4d6b5df35f2d93d4c17cfd0d7398477b00fbcf6612f1224683021d8d8",
+    "topology_pass": true,
+    "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+    "accepted_baseline_geometry_pass": true
+  },
+  {
+    "file": "led-faceplate.stl",
+    "triangles": 1008,
+    "bounds_mm": [
+      [
+        0.0,
+        32.0
+      ],
+      [
+        0.0,
+        79.0
+      ],
+      [
+        0.0,
+        2.8
+      ]
+    ],
+    "extents_mm": [
+      32.0,
+      79.0,
+      2.8
+    ],
+    "signed_volume_mm3": 5822.6799,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "f16e702d7a033a4d0ef63ab91408912269245b0d252c63a1951cc171949d917b",
+    "canonical_geometry_sha256": "5f05f6db7b39fa81f0956de2b2b866349194d1349dbf54760b6ac47e18ee430d",
+    "topology_pass": true,
+    "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+    "accepted_baseline_geometry_pass": true
+  },
+  {
+    "file": "pi-reference.stl",
+    "triangles": 1058,
+    "bounds_mm": [
+      [
+        -2.0,
+        88.0
+      ],
+      [
+        -2.0,
+        56.0
+      ],
+      [
+        -2.0,
+        17.56
+      ]
+    ],
+    "extents_mm": [
+      90.0,
+      58.0,
+      19.56
+    ],
+    "signed_volume_mm3": 24988.5891,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "50774a7ceaa99a19d010dfa58945482c4f1da8a1b1d6d3bf81a10e84f4a18de7",
+    "canonical_geometry_sha256": "7767ace604ead3efa1c0b71b3cc556aa57ca17077da6f811c394c8c83d5b9bdb",
+    "topology_pass": true,
+    "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+    "accepted_baseline_geometry_pass": true
+  },
+  {
+    "file": "room-air-lid.stl",
+    "triangles": 7708,
+    "bounds_mm": [
+      [
+        0.0,
+        76.0
+      ],
+      [
+        0.0,
+        53.0
+      ],
+      [
+        0.0,
+        2.6
+      ]
+    ],
+    "extents_mm": [
+      76.0,
+      53.0,
+      2.6
+    ],
+    "signed_volume_mm3": 7852.4557,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "7a1bb1f543d8fc88f4f0d821bc0c3272a387a83c16707b690d7ba2d0d2aba1d6",
+    "canonical_geometry_sha256": "6c8935481ee1511e6510f67d5c367d52ca3cc4878a8aa1eab60c93f62c35ff50",
+    "topology_pass": true,
+    "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+    "accepted_baseline_geometry_pass": true
+  },
+  {
+    "file": "room-air-tray.stl",
+    "triangles": 2188,
+    "bounds_mm": [
+      [
+        0.0,
+        76.0
+      ],
+      [
+        -7.0,
+        53.0
+      ],
+      [
+        0.0,
+        22.0
+      ]
+    ],
+    "extents_mm": [
+      76.0,
+      60.0,
+      22.0
+    ],
+    "signed_volume_mm3": 22162.9493,
+    "components": 1,
+    "degenerate_triangles": 0,
+    "boundary_edges": 0,
+    "nonmanifold_edges": 0,
+    "inconsistent_orientations": 0,
+    "split_vertex_fans": 0,
+    "duplicate_triangles": false,
+    "expected_bounds_pass": true,
+    "sha256": "b32c453be30ae7405f57c1f2d16b740cb69ed770601a377d2916ce63fb31af50",
+    "canonical_geometry_sha256": "20314a7b63b402c0f560b2c06477a16c98db77181877775f4051491227641201",
+    "topology_pass": true,
+    "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+    "accepted_baseline_geometry_pass": true
+  }
+]

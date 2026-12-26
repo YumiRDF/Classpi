@@ -1,0 +1,42 @@
+[
+  {
+    "file": "airgap-bridge.stl",
+    "canonical_geometry_same_as_v0_1_1": true,
+    "canonical_geometry_sha256": "fb8b2d8a843078f53943ee83fdc9539775dc8a611168362b1c730ee19c358e71"
+  },
+  {
+    "file": "electronics-lid.stl",
+    "canonical_geometry_same_as_v0_1_1": true,
+    "canonical_geometry_sha256": "78141d52039fa9ceb7f37623ac7f234951403716959d40794629d11f57ffc955"
+  },
+  {
+    "file": "electronics-tray.stl",
+    "canonical_geometry_same_as_v0_1_1": true,
+    "canonical_geometry_sha256": "50ddcdd920e399caaa06ad18c15e776dcdcfc785e5e369674ce1306bfc37fe5f"
+  },
+  {
+    "file": "led-caddy.stl",
+    "canonical_geometry_same_as_v0_1_1": true,
+    "canonical_geometry_sha256": "20f538e4d6b5df35f2d93d4c17cfd0d7398477b00fbcf6612f1224683021d8d8"
+  },
+  {
+    "file": "led-faceplate.stl",
+    "canonical_geometry_same_as_v0_1_1": true,
+    "canonical_geometry_sha256": "5f05f6db7b39fa81f0956de2b2b866349194d1349dbf54760b6ac47e18ee430d"
+  },
+  {
+    "file": "pi-reference.stl",
+    "canonical_geometry_same_as_v0_1_1": true,
+    "canonical_geometry_sha256": "7767ace604ead3efa1c0b71b3cc556aa57ca17077da6f811c394c8c83d5b9bdb"
+  },
+  {
+    "file": "room-air-lid.stl",
+    "canonical_geometry_same_as_v0_1_1": true,
+    "canonical_geometry_sha256": "6c8935481ee1511e6510f67d5c367d52ca3cc4878a8aa1eab60c93f62c35ff50"
+  },
+  {
+    "file": "room-air-tray.stl",
+    "canonical_geometry_same_as_v0_1_1": true,
+    "canonical_geometry_sha256": "20314a7b63b402c0f560b2c06477a16c98db77181877775f4051491227641201"
+  }
+]

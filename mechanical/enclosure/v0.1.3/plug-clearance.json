@@ -1,0 +1,443 @@
+{
+  "version": "TAK-ENC-001 v0.1.3",
+  "units": "mm",
+  "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+  "sensor_local_poses_mm": {
+    "am2302-reference": [
+      17.0,
+      23.0,
+      5.6
+    ],
+    "bme-bmp280-reference": [
+      52.0,
+      23.0,
+      6.6
+    ]
+  },
+  "plug_boxes": {
+    "am2302-reference": {
+      "local_origin_mm": [
+        -6.2,
+        -19,
+        0.2
+      ],
+      "size_mm": [
+        12.4,
+        16,
+        5.4
+      ],
+      "world_origin_mm": [
+        21.7,
+        96.8,
+        5.8
+      ]
+    },
+    "bme-bmp280-reference": {
+      "local_origin_mm": [
+        -6.2,
+        -19,
+        0.5
+      ],
+      "size_mm": [
+        12.4,
+        17,
+        6.6
+      ],
+      "world_origin_mm": [
+        56.7,
+        96.8,
+        7.1
+      ]
+    },
+    "traffic-light-reference": {
+      "local_origin_mm": [
+        -6.3,
+        -21,
+        0.2
+      ],
+      "size_mm": [
+        12.6,
+        19,
+        6.8
+      ],
+      "world_origin_mm": [
+        -48.3,
+        -7,
+        5.2
+      ]
+    }
+  },
+  "results": [
+    {
+      "pair": "AM2302 approximate attached plug vs pod",
+      "result": "empty intersection",
+      "triangles": 0,
+      "signed_volume_mm3": 0,
+      "openscad_rc": 1,
+      "pass": true,
+      "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+      "first": {
+        "kind": "approximate_plug",
+        "reference": "am2302-reference",
+        "box": {
+          "local_origin_mm": [
+            -6.2,
+            -19,
+            0.2
+          ],
+          "size_mm": [
+            12.4,
+            16,
+            5.4
+          ],
+          "world_origin_mm": [
+            21.7,
+            96.8,
+            5.8
+          ]
+        }
+      },
+      "second": {
+        "kind": "mesh",
+        "reference": "room-air-tray",
+        "file": "room-air-tray.stl",
+        "pose_mm": [
+          10.9,
+          92.8,
+          0
+        ]
+      }
+    },
+    {
+      "pair": "BME/BMP approximate attached plug vs pod",
+      "result": "empty intersection",
+      "triangles": 0,
+      "signed_volume_mm3": 0,
+      "openscad_rc": 1,
+      "pass": true,
+      "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+      "first": {
+        "kind": "approximate_plug",
+        "reference": "bme-bmp280-reference",
+        "box": {
+          "local_origin_mm": [
+            -6.2,
+            -19,
+            0.5
+          ],
+          "size_mm": [
+            12.4,
+            17,
+            6.6
+          ],
+          "world_origin_mm": [
+            56.7,
+            96.8,
+            7.1
+          ]
+        }
+      },
+      "second": {
+        "kind": "mesh",
+        "reference": "room-air-tray",
+        "file": "room-air-tray.stl",
+        "pose_mm": [
+          10.9,
+          92.8,
+          0
+        ]
+      }
+    },
+    {
+      "pair": "LED approximate attached plug vs cassette",
+      "result": "empty intersection",
+      "triangles": 0,
+      "signed_volume_mm3": 0,
+      "openscad_rc": 1,
+      "pass": true,
+      "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+      "first": {
+        "kind": "approximate_plug",
+        "reference": "traffic-light-reference",
+        "box": {
+          "local_origin_mm": [
+            -6.3,
+            -21,
+            0.2
+          ],
+          "size_mm": [
+            12.6,
+            19,
+            6.8
+          ],
+          "world_origin_mm": [
+            -48.3,
+            -7,
+            5.2
+          ]
+        }
+      },
+      "second": {
+        "kind": "mesh",
+        "reference": "led-caddy",
+        "file": "led-caddy.stl",
+        "pose_mm": [
+          -58,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "pair": "AM2302 approximate plug vs vented pod lid",
+      "result": "empty intersection",
+      "triangles": 0,
+      "signed_volume_mm3": 0,
+      "openscad_rc": 1,
+      "pass": true,
+      "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+      "first": {
+        "kind": "approximate_plug",
+        "reference": "am2302-reference",
+        "box": {
+          "local_origin_mm": [
+            -6.2,
+            -19,
+            0.2
+          ],
+          "size_mm": [
+            12.4,
+            16,
+            5.4
+          ],
+          "world_origin_mm": [
+            21.7,
+            96.8,
+            5.8
+          ]
+        }
+      },
+      "second": {
+        "kind": "mesh",
+        "reference": "room-air-lid",
+        "file": "room-air-lid.stl",
+        "pose_mm": [
+          10.9,
+          92.8,
+          22.02
+        ]
+      }
+    },
+    {
+      "pair": "BME/BMP approximate plug vs vented pod lid",
+      "result": "empty intersection",
+      "triangles": 0,
+      "signed_volume_mm3": 0,
+      "openscad_rc": 1,
+      "pass": true,
+      "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+      "first": {
+        "kind": "approximate_plug",
+        "reference": "bme-bmp280-reference",
+        "box": {
+          "local_origin_mm": [
+            -6.2,
+            -19,
+            0.5
+          ],
+          "size_mm": [
+            12.4,
+            17,
+            6.6
+          ],
+          "world_origin_mm": [
+            56.7,
+            96.8,
+            7.1
+          ]
+        }
+      },
+      "second": {
+        "kind": "mesh",
+        "reference": "room-air-lid",
+        "file": "room-air-lid.stl",
+        "pose_mm": [
+          10.9,
+          92.8,
+          22.02
+        ]
+      }
+    },
+    {
+      "pair": "AM2302 vs BME/BMP approximate plug envelopes",
+      "result": "empty intersection",
+      "triangles": 0,
+      "signed_volume_mm3": 0,
+      "openscad_rc": 1,
+      "pass": true,
+      "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+      "first": {
+        "kind": "approximate_plug",
+        "reference": "am2302-reference",
+        "box": {
+          "local_origin_mm": [
+            -6.2,
+            -19,
+            0.2
+          ],
+          "size_mm": [
+            12.4,
+            16,
+            5.4
+          ],
+          "world_origin_mm": [
+            21.7,
+            96.8,
+            5.8
+          ]
+        }
+      },
+      "second": {
+        "kind": "approximate_plug",
+        "reference": "bme-bmp280-reference",
+        "box": {
+          "local_origin_mm": [
+            -6.2,
+            -19,
+            0.5
+          ],
+          "size_mm": [
+            12.4,
+            17,
+            6.6
+          ],
+          "world_origin_mm": [
+            56.7,
+            96.8,
+            7.1
+          ]
+        }
+      }
+    },
+    {
+      "pair": "AM2302 approximate plug vs other bare PCB",
+      "result": "empty intersection",
+      "triangles": 0,
+      "signed_volume_mm3": 0,
+      "openscad_rc": 1,
+      "pass": true,
+      "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+      "first": {
+        "kind": "approximate_plug",
+        "reference": "am2302-reference",
+        "box": {
+          "local_origin_mm": [
+            -6.2,
+            -19,
+            0.2
+          ],
+          "size_mm": [
+            12.4,
+            16,
+            5.4
+          ],
+          "world_origin_mm": [
+            21.7,
+            96.8,
+            5.8
+          ]
+        }
+      },
+      "second": {
+        "kind": "mesh",
+        "reference": "bme-bmp280-reference",
+        "file": "bme-bmp280-reference.stl",
+        "pose_mm": [
+          62.9,
+          115.8,
+          6.6
+        ]
+      }
+    },
+    {
+      "pair": "BME/BMP approximate plug vs other bare package",
+      "result": "empty intersection",
+      "triangles": 0,
+      "signed_volume_mm3": 0,
+      "openscad_rc": 1,
+      "pass": true,
+      "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+      "first": {
+        "kind": "approximate_plug",
+        "reference": "bme-bmp280-reference",
+        "box": {
+          "local_origin_mm": [
+            -6.2,
+            -19,
+            0.5
+          ],
+          "size_mm": [
+            12.4,
+            17,
+            6.6
+          ],
+          "world_origin_mm": [
+            56.7,
+            96.8,
+            7.1
+          ]
+        }
+      },
+      "second": {
+        "kind": "mesh",
+        "reference": "am2302-reference",
+        "file": "am2302-reference.stl",
+        "pose_mm": [
+          27.9,
+          115.8,
+          5.6
+        ]
+      }
+    },
+    {
+      "pair": "LED approximate plug vs replaceable faceplate",
+      "result": "empty intersection",
+      "triangles": 0,
+      "signed_volume_mm3": 0,
+      "openscad_rc": 1,
+      "pass": true,
+      "source_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+      "first": {
+        "kind": "approximate_plug",
+        "reference": "traffic-light-reference",
+        "box": {
+          "local_origin_mm": [
+            -6.3,
+            -21,
+            0.2
+          ],
+          "size_mm": [
+            12.6,
+            19,
+            6.8
+          ],
+          "world_origin_mm": [
+            -48.3,
+            -7,
+            5.2
+          ]
+        }
+      },
+      "second": {
+        "kind": "mesh",
+        "reference": "led-faceplate",
+        "file": "led-faceplate.stl",
+        "pose_mm": [
+          -58,
+          0,
+          14.02
+        ]
+      }
+    }
+  ]
+}

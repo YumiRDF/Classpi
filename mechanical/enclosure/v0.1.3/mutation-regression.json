@@ -1,0 +1,298 @@
+{
+  "baseline_manifest_sha256": "70e30a03b027bc50730c42494ea3d294c4d846e0af84653aca2624ae82b3bed5",
+  "mutants": {
+    "hand_edited_pose": [
+      {
+        "command": [
+          "pose_manifest.py",
+          "check"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "POSE MANIFEST FAILED: pose manifest stale or tampered; source or mesh bytes differ. Rebuild with ./export.sh"
+      },
+      {
+        "command": [
+          "validate_meshes.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "POSE MANIFEST FAILED: pose manifest stale or tampered; source or mesh bytes differ. Rebuild with ./export.sh"
+      },
+      {
+        "command": [
+          "check_clearances.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "POSE MANIFEST FAILED: pose manifest stale or tampered; source or mesh bytes differ. Rebuild with ./export.sh"
+      },
+      {
+        "command": [
+          "check_plug_clearances.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "POSE MANIFEST FAILED: pose manifest stale or tampered; source or mesh bytes differ. Rebuild with ./export.sh"
+      },
+      {
+        "command": [
+          "preview.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "POSE MANIFEST FAILED: pose manifest stale or tampered; source or mesh bytes differ. Rebuild with ./export.sh"
+      },
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: pose manifest stale or tampered; source or mesh bytes differ. Rebuild with ./export.sh"
+      }
+    ],
+    "returned_sensor_y20": [
+      {
+        "command": [
+          "pose_manifest.py",
+          "inspect-source"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "POSE MANIFEST FAILED: source contract error: ERROR: Assertion '(((am_pose[1] + am_plug_origin[1]) > wall) && ((bme_pose[1] + bme_plug_origin[1]) > wall))' failed in file enclosure.scad, line 232"
+      },
+      {
+        "command": [
+          "pose_manifest.py",
+          "check"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "POSE MANIFEST FAILED: source contract error: ERROR: Assertion '(((am_pose[1] + am_plug_origin[1]) > wall) && ((bme_pose[1] + bme_plug_origin[1]) > wall))' failed in file enclosure.scad, line 232"
+      },
+      {
+        "command": [
+          "pose_manifest.py",
+          "build"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "POSE MANIFEST FAILED: source contract error: ERROR: Assertion '(((am_pose[1] + am_plug_origin[1]) > wall) && ((bme_pose[1] + bme_plug_origin[1]) > wall))' failed in file enclosure.scad, line 232"
+      }
+    ],
+    "changed_air_gap": {
+      "source_inspection": {
+        "air_gap_mm": 26,
+        "room_air_pod_pose_mm": [
+          10.9,
+          94.8,
+          0
+        ],
+        "bridge_dimensions_mm": [
+          10,
+          25.2,
+          3
+        ]
+      },
+      "old_manifest_checks": [
+        {
+          "command": [
+            "pose_manifest.py",
+            "check"
+          ],
+          "rc": 1,
+          "rejected": true,
+          "message": "POSE MANIFEST FAILED: pose manifest stale or tampered; source or mesh bytes differ. Rebuild with ./export.sh"
+        },
+        {
+          "command": [
+            "check_clearances.py"
+          ],
+          "rc": 1,
+          "rejected": true,
+          "message": "POSE MANIFEST FAILED: pose manifest stale or tampered; source or mesh bytes differ. Rebuild with ./export.sh"
+        },
+        {
+          "command": [
+            "preview.py"
+          ],
+          "rc": 1,
+          "rejected": true,
+          "message": "POSE MANIFEST FAILED: pose manifest stale or tampered; source or mesh bytes differ. Rebuild with ./export.sh"
+        }
+      ]
+    },
+    "stale_report_digest": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent bare comparison report Pi nominal board proxy vs electronics tray"
+      }
+    ],
+    "bare_nonempty_metrics": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent bare comparison report Pi nominal board proxy vs electronics tray"
+      }
+    ],
+    "plug_nonempty_metrics": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent plug comparison report AM2302 approximate attached plug vs pod"
+      }
+    ],
+    "mesh_topology_defects": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent topology report airgap-bridge.stl"
+      }
+    ],
+    "mesh_wrong_triangle_count": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent topology report airgap-bridge.stl"
+      }
+    ],
+    "mesh_nonpositive_volume": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent topology report airgap-bridge.stl"
+      }
+    ],
+    "mesh_wrong_components": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent topology report airgap-bridge.stl"
+      }
+    ],
+    "mesh_wrong_bounds": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent topology report airgap-bridge.stl"
+      }
+    ],
+    "bare_wrong_files": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent bare comparison report Pi nominal board proxy vs electronics tray"
+      }
+    ],
+    "bare_wrong_pose": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent bare comparison report Pi nominal board proxy vs electronics tray"
+      }
+    ],
+    "plug_wrong_reference": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent plug comparison report AM2302 approximate attached plug vs pod"
+      }
+    ],
+    "plug_wrong_local_sensor_summary": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent plug comparison report header"
+      }
+    ],
+    "triangle_boolean_not_integer": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent bare comparison report Pi nominal board proxy vs electronics tray"
+      }
+    ],
+    "pass_integer_not_boolean": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: stale or inconsistent plug comparison report AM2302 approximate attached plug vs pod"
+      }
+    ],
+    "duplicate_json_pass_key": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: duplicate JSON key pass"
+      }
+    ],
+    "nonfinite_json_nan": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: non-finite JSON token NaN"
+      }
+    ],
+    "nonfinite_json_exponent_overflow": [
+      {
+        "command": [
+          "check_reports.py"
+        ],
+        "rc": 1,
+        "rejected": true,
+        "message": "REPORT ELIGIBILITY FAILED: Out of range float values are not JSON compliant: inf"
+      }
+    ]
+  },
+  "pass": true
+}
