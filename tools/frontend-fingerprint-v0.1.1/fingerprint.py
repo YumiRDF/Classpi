@@ -8,11 +8,10 @@ import json
 import sys
 from pathlib import Path
 
-VERSION = "RITSU-FE-FP-001 v0.1.0"
+VERSION = "RITSU-FE-FP-001 v0.1.1"
+REFERENCE_VERSION = "RITSU-FE-FP-001 v0.1.0"
 REFERENCE = Path(__file__).with_name("reviewed-frontend.json")
-EXPECTED_REFERENCE_SHA256 = (
-    "e8e35b9dbae9694e34e4dd5d3f20022095032fdb0654d811c8dac37562f1a200"
-)
+EXPECTED_REFERENCE_SHA256 = "e8e35b9dbae9694e34e4dd5d3f20022095032fdb0654d811c8dac37562f1a200"
 CAPTURE_SCHEMA = "classpi-saved-frontend-v1"
 LIMITATION = (
     "Saved-byte identity only; capture provenance, live target, backend/API, "
@@ -21,9 +20,9 @@ LIMITATION = (
 
 
 def canonical(value):
-    return json.dumps(
-        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True
-    ).encode("ascii")
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+        "ascii"
+    )
 
 
 def sha256(data):
@@ -31,9 +30,7 @@ def sha256(data):
 
 
 def git_blob(data):
-    return hashlib.sha1(
-        b"blob " + str(len(data)).encode("ascii") + b"\0" + data
-    ).hexdigest()
+    return hashlib.sha1(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
 
 
 def read_json(path):
@@ -45,9 +42,7 @@ def read_json(path):
             result[key] = value
         return result
 
-    return json.loads(
-        path.read_text(encoding="utf-8"), object_pairs_hook=no_duplicate_keys
-    )
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=no_duplicate_keys)
 
 
 def reference():
@@ -56,7 +51,7 @@ def reference():
         raise ValueError("reviewed manifest fingerprint differs")
     if (
         manifest["schema"] != "classpi-reviewed-frontend-v1"
-        or manifest["reference_version"] != VERSION
+        or manifest["reference_version"] != REFERENCE_VERSION
     ):
         raise ValueError("unsupported reviewed manifest")
     return manifest
@@ -68,9 +63,7 @@ def inspect_source(source_root, manifest):
         try:
             data = (source_root / entry["source_path"]).read_bytes()
         except OSError:
-            result.append(
-                {"path": entry["request_path"], "result": "SOURCE_BODY_MISSING"}
-            )
+            result.append({"path": entry["request_path"], "result": "SOURCE_BODY_MISSING"})
             continue
         actual = sha256(data)
         match = (
@@ -148,8 +141,7 @@ def inspect_capture(capture_dir, manifest):
                 row.update(actual_sha256=sha256(saved), actual_bytes=len(saved))
                 row["result"] = (
                     "MATCH"
-                    if row["actual_sha256"] == entry["sha256"]
-                    and len(saved) == entry["bytes"]
+                    if row["actual_sha256"] == entry["sha256"] and len(saved) == entry["bytes"]
                     else "BODY_MISMATCH"
                 )
         rows.append(row)
@@ -207,8 +199,7 @@ def evaluate(source_root, capture_dir):
         )
     }
     incomplete = sum(
-        counts[state]
-        for state in ("MISSING_RESPONSE", "NON_200_RESPONSE", "MISSING_BODY")
+        counts[state] for state in ("MISSING_RESPONSE", "NON_200_RESPONSE", "MISSING_BODY")
     )
     state = (
         "MISMATCH_REVIEWED_FRONTEND"

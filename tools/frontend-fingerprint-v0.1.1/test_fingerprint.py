@@ -89,9 +89,7 @@ class FingerprintTests(unittest.TestCase):
         self.assertEqual(self.compare()["result"], "INVALID_CAPTURE")
 
     def test_unknown_encoding_refused(self):
-        self.change_metadata(
-            lambda m: m.update(body_representation="compressed_or_unknown")
-        )
+        self.change_metadata(lambda m: m.update(body_representation="compressed_or_unknown"))
         self.assertEqual(self.compare()["result"], "INVALID_CAPTURE")
 
     def test_changed_source_check_precedes_capture_identity(self):
@@ -128,9 +126,7 @@ class FingerprintTests(unittest.TestCase):
         self.assertFalse(report["reviewed_frontend_source_verified"])
 
     def test_capture_kind_cannot_claim_provenance(self):
-        self.change_metadata(
-            lambda m: m.update(capture_kind="saved_response_unverified_origin")
-        )
+        self.change_metadata(lambda m: m.update(capture_kind="saved_response_unverified_origin"))
         report = self.compare()
         self.assertEqual(report["result"], "MATCH_REVIEWED_FRONTEND")
         self.assertEqual(report["target_provenance"], "NOT VERIFIED")
@@ -157,9 +153,7 @@ class FingerprintTests(unittest.TestCase):
         p.write_bytes(p.read_bytes() + b"\n")
         mismatch = subprocess.run(command, capture_output=True, text=True, check=False)
         self.assertEqual(mismatch.returncode, 1)
-        self.assertEqual(
-            json.loads(mismatch.stdout)["result"], "MISMATCH_REVIEWED_FRONTEND"
-        )
+        self.assertEqual(json.loads(mismatch.stdout)["result"], "MISMATCH_REVIEWED_FRONTEND")
 
 
 if __name__ == "__main__":

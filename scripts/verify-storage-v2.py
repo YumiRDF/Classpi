@@ -50,11 +50,7 @@ def logical_hash(connection: sqlite3.Connection) -> str:
     ):
         sha.update((sql + "\n").encode())
         for row in connection.execute(sql):
-            sha.update(
-                (
-                    json.dumps(list(row), ensure_ascii=True, allow_nan=False) + "\n"
-                ).encode()
-            )
+            sha.update((json.dumps(list(row), ensure_ascii=True, allow_nan=False) + "\n").encode())
     return sha.hexdigest()
 
 
@@ -66,11 +62,7 @@ def raw_hash(connection: sqlite3.Connection) -> str:
         "SELECT * FROM settings ORDER BY singleton",
     ):
         for row in connection.execute(sql):
-            sha.update(
-                (
-                    json.dumps(list(row), ensure_ascii=True, allow_nan=False) + "\n"
-                ).encode()
-            )
+            sha.update((json.dumps(list(row), ensure_ascii=True, allow_nan=False) + "\n").encode())
     return sha.hexdigest()
 
 
@@ -80,26 +72,16 @@ def states(connection: sqlite3.Connection) -> dict:
     assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
     return {
         "context": dict(
-            connection.execute(
-                "SELECT trusted,COUNT(*) FROM sample_context GROUP BY trusted"
-            )
+            connection.execute("SELECT trusted,COUNT(*) FROM sample_context GROUP BY trusted")
         ),
         "pending": connection.execute(
             "SELECT COUNT(*) FROM sample_context WHERE pending=1"
         ).fetchone()[0],
-        "clock_rows": connection.execute("SELECT COUNT(*) FROM clock_state").fetchone()[
-            0
-        ],
-        "source_rows": connection.execute(
-            "SELECT COUNT(*) FROM source_state"
-        ).fetchone()[0],
-        "run_rows": connection.execute("SELECT COUNT(*) FROM collector_run").fetchone()[
-            0
-        ],
+        "clock_rows": connection.execute("SELECT COUNT(*) FROM clock_state").fetchone()[0],
+        "source_rows": connection.execute("SELECT COUNT(*) FROM source_state").fetchone()[0],
+        "run_rows": connection.execute("SELECT COUNT(*) FROM collector_run").fetchone()[0],
         "samples": connection.execute("SELECT COUNT(*) FROM samples").fetchone()[0],
-        "measurements": connection.execute(
-            "SELECT COUNT(*) FROM measurements"
-        ).fetchone()[0],
+        "measurements": connection.execute("SELECT COUNT(*) FROM measurements").fetchone()[0],
         "null_values": connection.execute(
             "SELECT COUNT(*) FROM measurements WHERE value IS NULL"
         ).fetchone()[0],
@@ -157,9 +139,7 @@ def local_stage(store, event, epoch, ready, *, bad_timestamp=False):
     assert inserted
     assert eligible == (ready and not bad_timestamp)
     if eligible:
-        assert store.confirm_local_event(
-            event, "mock", epoch=epoch, checked_at=captured
-        )
+        assert store.confirm_local_event(event, "mock", epoch=epoch, checked_at=captured)
     return eligible
 
 
@@ -195,9 +175,7 @@ def main():
                 )
                 assert ready
                 if minute:
-                    assert source.checkpoint_collector_run(
-                        "mock", "synthetic-run", epoch=epoch
-                    )
+                    assert source.checkpoint_collector_run("mock", "synthetic-run", epoch=epoch)
                 if minute == GLOBAL_QUARANTINE:
                     source.flag_clock_uncertain("mock", now)
                     epoch, ready = source.prepare_local_round(
@@ -230,15 +208,11 @@ def main():
                     assert result["metadata"]["measurements"] == days * DAY_MINUTES * 5
                     assert result["metadata"]["pending"] == 0
                     result["history"] = verify_history(source, minute + 1, values)
-                    result["time_quality"] = verify_quarantine(
-                        source, minute + 1, quarantined
-                    )
+                    result["time_quality"] = verify_quarantine(source, minute + 1, quarantined)
                     result["storage_path_elapsed_seconds"] = round(elapsed, 3)
                     report[f"day_{days}"] = result
             settings = source.patch_settings(settings[0], {"humidity_yellow_pct": 61})
-            assert source.checkpoint_collector_run(
-                "mock", "synthetic-run", epoch=epoch, clean=True
-            )
+            assert source.checkpoint_collector_run("mock", "synthetic-run", epoch=epoch, clean=True)
             with closing(read_connection(path)) as reader:
                 original = logical_hash(reader)
                 original_raw = raw_hash(reader)
@@ -257,9 +231,7 @@ def main():
                 assert restored.get_settings() == settings
                 after_minute = DAYS * DAY_MINUTES
                 after = START_MS + after_minute * MINUTE_MS
-                assert not restored.begin_collector_run(
-                    "mock", "synthetic-restored", after
-                )
+                assert not restored.begin_collector_run("mock", "synthetic-restored", after)
                 new_epoch, ready = restored.prepare_local_round(
                     "mock", after, discontinuity=False, recovery_ms=MINUTE_MS
                 )
@@ -269,18 +241,12 @@ def main():
                 with closing(read_connection(restored_path)) as reader:
                     after_state = states(reader)
                     assert after_state["samples"] == original_state["samples"] + 1
-                    assert (
-                        after_state["measurements"]
-                        == original_state["measurements"] + 2
-                    )
+                    assert after_state["measurements"] == original_state["measurements"] + 2
                     assert logical_hash(reader) != original
             finally:
                 restored.close()
             with closing(read_connection(path)) as reader:
-                assert (
-                    logical_hash(reader) == original
-                    and raw_hash(reader) == original_raw
-                )
+                assert logical_hash(reader) == original and raw_hash(reader) == original_raw
                 assert states(reader) == original_state
             report["backup"] = {
                 "source_and_backup_full_logical_sha256": original,
