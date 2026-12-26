@@ -1,0 +1,20 @@
+{
+  "candidate": "HW-FRESH-001 v0.1.0",
+  "status": "returned",
+  "mode": "deterministic isolated fixture only",
+  "observed_by": [
+    "Ritsu independent reviewer",
+    "Hotaru reproduction"
+  ],
+  "previous_exchange_end_ms": 4051,
+  "new_instance_first_exchange_start_ms": 4051,
+  "quiet_gap_ms": 0,
+  "required_minimum_gap_ms": 2000,
+  "prior_status": "ok",
+  "returned_status": "ok",
+  "returned_fixture_temperature_c": 22.2,
+  "failure": "new adapter instance has no preceding exchange end time; power-on timestamp alone is insufficient on already powered bus",
+  "interpretation": "provisional test fixture correctness failure; not observed on physical hardware",
+  "source_sha256": "08049705dffecf26b1dfda550191e40540eec74673489a68e8b69bac71c80c6f",
+  "tests_sha256": "eb48bfbcb47b7aef722186188ce8cd8a5ade32cd399525c8e6982a009954e010"
+}
