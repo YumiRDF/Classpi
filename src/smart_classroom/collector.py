@@ -12,6 +12,8 @@ import uuid
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from .acquisition_contract import AcquisitionAdapter, AcquisitionLease
+from .acquisition_supervisor import FakeAcquisitionSupervisor, FakeSupervisorPolicy
 from .clock_quality import CLOCK_JUMP_TOLERANCE_MS as CLOCK_JUMP_TOLERANCE_MS
 from .clock_quality import (
     clock_pair_continuous,
@@ -136,7 +138,19 @@ class Backend:
         *,
         clock_ms: Callable[[], int] = utc_ms,
         monotonic_clock_ms: Callable[[], int] | None = None,
+        fake_acquisition_adapters: Sequence[AcquisitionAdapter] | None = None,
+        fake_supervisor_policy: FakeSupervisorPolicy | None = None,
     ) -> None:
+        if fake_supervisor_policy is not None and (
+            fake_acquisition_adapters is None
+            or not isinstance(fake_supervisor_policy, FakeSupervisorPolicy)
+        ):
+            raise ValueError("Fake supervisor policy requires explicit fake adapters")
+        if fake_acquisition_adapters is not None and (
+            config.mode != "mock"
+            or [adapter.sensor_id for adapter in fake_acquisition_adapters] != list(SENSOR_REGISTRY)
+        ):
+            raise ValueError("Explicit fake adapters must match mock sensor registry/order")
         self.config = config
         self.store = store
         self.sensors = list(sensors)
@@ -199,6 +213,19 @@ class Backend:
         if self._clock_epoch is not None:
             self._signal_publisher_locked(self._clock_epoch, False)
         self._observe_clock_locked(initial)
+        self._fake_leases: dict[str, AcquisitionLease] = {}
+        self._fake_admission_closed = threading.Event()
+        self.fake_supervisor: FakeAcquisitionSupervisor | None = None
+        if fake_acquisition_adapters is not None:
+            policy = fake_supervisor_policy or FakeSupervisorPolicy(
+                dht_interval_ms=max(2_000, config.sample_interval_s * 1000),
+                bme_interval_ms=config.sample_interval_s * 1000,
+            )
+            self.fake_supervisor = FakeAcquisitionSupervisor(
+                self, list(fake_acquisition_adapters), policy
+            )
+        elif fake_supervisor_policy is not None:
+            raise ValueError("Fake supervisor policy requires explicit fake adapters")
 
     @property
     def stale_after_ms(self) -> int:
@@ -582,7 +609,14 @@ class Backend:
                     elapsed = self._elapsed_observed_locked(self._checkpoint_anchor, pair)
                     if elapsed >= self.config.sample_interval_s * 1000:
                         if not self.store.checkpoint_collector_run(
-                            self.config.mode, self._run_token, epoch=epoch
+                            self.config.mode,
+                            self._run_token,
+                            epoch=epoch,
+                            **(
+                                {"require_resolved": True}
+                                if self.fake_supervisor is not None
+                                else {}
+                            ),
                         ):
                             raise StorageError("collector_checkpoint_failed")
                         self._checkpoint_anchor = self._require_pair_locked()
@@ -801,7 +835,175 @@ class Backend:
             timestamp_untrusted=timestamp_untrusted,
         )
 
+    @property
+    def _fake_routing_closed(self) -> bool:
+        return self._fake_admission_closed.is_set()
+
+    def seal_fake_routing(self) -> None:
+        """Terminal memory-only admission barrier; never wait behind a writer."""
+        self._fake_admission_closed.set()
+
+    def fake_scheduler_pair(self) -> tuple[int | None, int | None] | None:
+        """Actual observed pair; a valid mono can expire a held lease even if UTC is unknown."""
+        with self.lock:
+            if self.fake_supervisor is None or self._fake_routing_closed:
+                return None
+            return self._observe_clock_locked()
+
+    def admit_fake_attempt(self, source_id: str, budget_ms: int) -> AcquisitionLease | None:
+        """Allocate retained local authorization once, before fake start."""
+        with self.lock:
+            if (
+                self.fake_supervisor is None
+                or self._fake_routing_closed
+                or self.stop_event.is_set()
+                or source_id not in SENSOR_REGISTRY
+                or not is_safe_clock_ms(budget_ms)
+                or budget_ms < 1
+                or any(lease.source_id == source_id for lease in self._fake_leases.values())
+            ):
+                return None
+            try:
+                epoch, ready = self._prepare_local_round()
+                pair = self._observe_clock_locked()
+                if not clock_pair_valid(*pair) or self._clock_pending:
+                    if is_safe_clock_ms(pair[0]):
+                        self._persist_clock_alarm_locked(pair[0])
+                    return None
+                lease = AcquisitionLease(
+                    source_id,
+                    str(uuid.uuid4()),
+                    epoch,
+                    ready,
+                    pair[0],
+                    pair[1],
+                    pair[1] + budget_ms,
+                )
+            except (StorageError, ValueError):
+                self._storage_failure_locked("clock_state_failed")
+                return None
+            if self._fake_routing_closed:
+                return None  # closure crossed preparation; no transport admission
+            self._fake_leases[lease.sample_id] = lease
+            return lease
+
+    def abandon_fake_attempt(self, lease: AcquisitionLease) -> None:
+        """Logical abandonment before/without a captured result; no raw row."""
+        with self.lock:
+            if self._fake_leases.get(lease.sample_id) == lease:
+                self._fake_leases.pop(lease.sample_id)
+
+    def close_fake_routing(self) -> None:
+        """Terminal local route closure: no callback or late result may write."""
+        self.seal_fake_routing()
+        with self.lock:
+            self._fake_leases.clear()
+
+    def _consume_fake_lease_locked(self, lease: AcquisitionLease) -> bool:
+        if (
+            self.fake_supervisor is None
+            or self._fake_routing_closed
+            or self._fake_leases.get(lease.sample_id) != lease
+        ):
+            return False
+        self._fake_leases.pop(lease.sample_id)
+        return True
+
+    def reject_fake_attempt(self, lease: AcquisitionLease) -> str:
+        """Malformed/mismatched terminal result, no fabricated capture."""
+        with self.lock:
+            if not self._consume_fake_lease_locked(lease):
+                return "rejected"
+            end = self._observe_clock_locked()
+            if self._clock_pending and is_safe_clock_ms(end[0]):
+                try:
+                    self._persist_clock_alarm_locked(end[0])
+                except StorageError:
+                    self._storage_failure_locked("clock_state_failed")
+            self._collector_failure_locked("invalid_sample", lease.source_id, checked_at=end[0])
+        self.dispatch_pending_led()
+        return "rejected"
+
+    def complete_fake_attempt(
+        self, lease: AcquisitionLease, sample: Any, *, timeout: bool = False
+    ) -> str:
+        """Exact local retained lease, not a public ingress or transport callback."""
+        with self.lock:
+            if not self._consume_fake_lease_locked(lease):
+                return "rejected"
+            end = self._observe_clock_locked()
+            checked = end[0]
+            if not is_safe_clock_ms(checked):
+                # No fabricated check/capture timestamp while UTC unavailable.
+                self._collector_failure_locked("clock_uncertain", lease.source_id, checked_at=None)
+                return "rejected"
+            start = (lease.started_utc_ms, lease.started_mono_ms)
+            clock_fault = not clock_pair_continuous(start, end)
+            # Actual receipt can cross the original deadline while waiting on
+            # another serialized application operation. Deadline still wins.
+            timeout = timeout or (is_safe_clock_ms(end[1]) and end[1] >= lease.deadline_mono_ms)
+            if timeout:
+                sample = failed_sample(lease.source_id, checked, "timeout")
+            try:
+                if type(sample) is not dict:
+                    raise SampleContractError("sample_shape")
+                event = make_event(copy.deepcopy(sample), self.config.mode, lease.sample_id)
+                if event["sample"]["sensor_id"] != lease.source_id:
+                    raise SampleContractError("adapter_id_mismatch")
+            except Exception:
+                # Malformed/un-copyable fake response is a rejected attempt,
+                # not a reason to crash the independent source scheduler.
+                if clock_fault:
+                    self._latch_clock_locked(checked)
+                if self._clock_pending:
+                    try:
+                        self._persist_clock_alarm_locked(checked)
+                    except StorageError:
+                        self._storage_failure_locked("clock_state_failed")
+                self._collector_failure_locked(
+                    "invalid_sample", lease.source_id, checked_at=checked
+                )
+                event = None
+        if event is None:
+            self.dispatch_pending_led()
+            return "rejected"
+        sample = event["sample"]
+        timestamp_untrusted = not start[0] <= sample["captured_at_ms"] <= checked
+        trusted = self._ingest_local_event(
+            event,
+            source_id=lease.source_id,
+            epoch=lease.epoch,
+            ready=lease.ready,
+            checked_at=checked,
+            clock_fault=clock_fault,
+            timestamp_untrusted=timestamp_untrusted,
+        )
+        with self.lock:
+            if self._clock_pending or self._clock_global_pending:
+                self.collector_health.update(status="degraded", last_error_code="clock_uncertain")
+            elif timeout or not trusted:
+                self.collector_health["status"] = "degraded"
+            elif not self.bad_sources:
+                self.collector_health.update(status="running", last_error_code=None)
+        return "timeout" if timeout else "result"
+
+    @property
+    def acquisition_drained(self) -> bool:
+        return self.fake_supervisor is None or bool(
+            self.fake_supervisor.stop_report and self.fake_supervisor.stop_report.clean
+        )
+
+    @property
+    def acquisition_clean_eligible(self) -> bool:
+        return self.fake_supervisor is None or self.fake_supervisor.clean_eligible
+
+    @property
+    def acquisition_application_drained(self) -> bool:
+        return self.fake_supervisor is None or self.fake_supervisor.application_drained
+
     async def collect_round(self) -> None:
+        if self.fake_supervisor is not None:
+            raise RuntimeError("Explicit fake supervisor owns acquisition")
         # Distinct adapters read independently; the next round starts only when
         # both bounded reads finish. No overlapping read of the same adapter.
         try:
@@ -856,6 +1058,8 @@ class Backend:
 
     def finish_run(self) -> bool:
         """Explicit orderly drained shutdown, never infer clean from DB close."""
+        if not self.acquisition_clean_eligible:
+            return False
         with self.led_lock, self.lock:
             # Even a direct drained caller must atomically quiesce before
             # claiming a clean run; normal app already made this idempotent call.
@@ -876,7 +1080,11 @@ class Backend:
                 if self._clock_epoch is None:
                     return False
                 return self.store.checkpoint_collector_run(
-                    self.config.mode, self._run_token, epoch=self._clock_epoch, clean=True
+                    self.config.mode,
+                    self._run_token,
+                    epoch=self._clock_epoch,
+                    clean=True,
+                    **({"require_resolved": True} if self.fake_supervisor is not None else {}),
                 )
             except StorageError:
                 # The durable active marker remains; next startup recovers
@@ -900,6 +1108,11 @@ class Backend:
 
     async def run(self) -> None:
         """Monotonic cadence, no catch-up burst, periodic independent stale check."""
+        if self.fake_supervisor is not None:
+            await self.fake_supervisor.run()
+            with self.lock:
+                self.collector_health["status"] = "stopped"
+            return
         loop = asyncio.get_running_loop()
         interval = self.config.sample_interval_s
         next_capture = loop.time() + interval

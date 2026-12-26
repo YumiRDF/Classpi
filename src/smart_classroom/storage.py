@@ -403,9 +403,15 @@ class Storage:
             raise StorageError("collector_run_failed") from None
 
     def checkpoint_collector_run(
-        self, mode: str, token: str, *, epoch: int, clean: bool = False
+        self,
+        mode: str,
+        token: str,
+        *,
+        epoch: int,
+        clean: bool = False,
+        require_resolved: bool = False,
     ) -> bool:
-        """Advance only for the actual active run under a still-trusted epoch."""
+        """Advance active trusted run; explicit fake supervisor also requires resolved context."""
         try:
             with self._transaction():
                 clock = self.conn.execute(
@@ -415,6 +421,18 @@ class Storage:
                     clock is None
                     or clock["epoch"] != epoch
                     or clock["confirm_since_ms"] is not None
+                ):
+                    return False
+                # Opt-in only: evaluate staged context in the SAME writer
+                # transaction as safe-sequence advancement, scoped to this mode.
+                if (
+                    require_resolved
+                    and self.conn.execute(
+                        """SELECT 1 FROM sample_context c JOIN samples s USING(sample_id)
+                       WHERE s.mode=? AND c.pending=1 LIMIT 1""",
+                        (mode,),
+                    ).fetchone()
+                    is not None
                 ):
                     return False
                 return (

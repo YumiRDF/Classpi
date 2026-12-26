@@ -18,8 +18,10 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .acquisition_contract import AcquisitionAdapter
+from .acquisition_supervisor import FakeSupervisorPolicy, await_owned_task, start_owned_operation
 from .collector import Backend, NullIntegrations, monotonic_ms, utc_ms
-from .models import ApiError, parse_history_query, validation_error
+from .models import SENSOR_REGISTRY, ApiError, parse_history_query, validation_error
 from .settings import AppConfig, validate_settings_patch
 from .storage import Storage, StorageError
 
@@ -143,11 +145,22 @@ def create_app(
     sensors_factory: Callable[[], Any] | None = None,
     led_factory: Callable[[], Any] | None = None,
     integrations_factory: Callable[[], Any] | None = None,
+    fake_acquisition_adapters: tuple[AcquisitionAdapter, ...] | None = None,
+    fake_supervisor_policy: FakeSupervisorPolicy | None = None,
 ) -> FastAPI:
     """Import-safe factory. Only approved mock adapters are enabled in MVP."""
     config = config or AppConfig.from_env()
     if config.mode != "mock":
         raise ValueError("Live mode is unavailable until real sensor adapters are approved.")
+    if fake_supervisor_policy is not None and (
+        fake_acquisition_adapters is None
+        or not isinstance(fake_supervisor_policy, FakeSupervisorPolicy)
+    ):
+        raise ValueError("Fake supervisor policy requires explicit fake adapters")
+    if fake_acquisition_adapters is not None and [
+        adapter.sensor_id for adapter in fake_acquisition_adapters
+    ] != list(SENSOR_REGISTRY):
+        raise ValueError("Explicit fake adapters must match mock sensor registry/order")
 
     api = FastAPI(
         title="Smart Classroom API v1",
@@ -166,6 +179,68 @@ def create_app(
             integration = None
             runtime = None
             task = None
+            lifespan_cancelled = False
+
+            async def startup_operation(function):
+                if fake_acquisition_adapters is None:
+                    return await asyncio.to_thread(function)
+                # Explicit fake lifespan owns this actual startup operation as
+                # well; cancellation must not release its state-dir lease early.
+                operation = start_owned_operation(function)
+                try:
+                    return await asyncio.shield(operation)
+                except asyncio.CancelledError:
+                    # If Backend exists (e.g. held startup LED operation),
+                    # close admission immediately, not only after worker drain.
+                    if runtime is not None:
+                        runtime.fake_supervisor.close_admission()
+                    return await await_owned_task(operation, cancellation_pending=True)
+                finally:
+                    if (
+                        runtime is not None
+                        and operation.done()
+                        and (operation.cancelled() or operation.exception() is not None)
+                    ):
+                        runtime.fake_supervisor.record_application_failure()
+
+            async def fake_shutdown():
+                # This owned cleanup task is shielded by the lifespan waiter.
+                # Do not release CollectorLease until the collector/application
+                # lane, finalization and actual store close all complete.
+                try:
+                    try:
+                        if task is not None:
+                            await task
+                    except asyncio.CancelledError:
+                        pass  # a directly canceled collector still owns its drain
+                    except BaseException:
+                        if runtime is not None:
+                            runtime.fake_supervisor.record_application_failure()
+                        raise
+                    finally:
+                        if runtime is not None:
+                            await runtime.fake_supervisor.stop()
+                finally:
+                    try:
+                        if runtime is not None:
+                            await startup_operation(runtime.quiesce_publisher)
+                        if integration is not None:
+                            await startup_operation(integration.stop)
+                    except Exception:
+                        logger.warning("Integration shutdown failed.")
+                    finally:
+                        try:
+                            if runtime is not None and runtime.acquisition_clean_eligible:
+                                await startup_operation(runtime.finish_run)
+                        finally:
+                            # This is reached only after the actual owned
+                            # application lane has drained, not at fake grace expiry.
+                            if runtime is not None and not runtime.acquisition_application_drained:
+                                raise RuntimeError("Fake application drain invariant violated")
+                            store.close()
+                            app.state.runtime = None
+                            api.state.runtime = None
+
             try:
                 # The default integration factory receives no transport injection
                 # or school credentials. Its default mode performs no network I/O.
@@ -181,12 +256,12 @@ def create_app(
                         )
                     else:
                         integration = integrations_factory()
-                    await asyncio.to_thread(integration.start)
+                    await startup_operation(integration.start)
                 except Exception:
                     logger.warning("Integration startup failed; local monitoring continues.")
                     if integration is not None:
                         try:
-                            await asyncio.to_thread(integration.stop)
+                            await startup_operation(integration.stop)
                         except Exception:
                             pass
                     integration = NullIntegrations(failure=True)
@@ -204,36 +279,54 @@ def create_app(
                     integration,
                     clock_ms=clock_ms,
                     monotonic_clock_ms=monotonic_clock_ms,
+                    fake_acquisition_adapters=fake_acquisition_adapters,
+                    fake_supervisor_policy=fake_supervisor_policy,
                 )
                 app.state.runtime = runtime
                 api.state.runtime = runtime
                 # Start with a real simulated acquisition, not static API fixtures.
-                await asyncio.to_thread(runtime.dispatch_pending_led)
-                await runtime.collect_round()
+                await startup_operation(runtime.dispatch_pending_led)
+                if runtime.fake_supervisor is None:
+                    await runtime.collect_round()
+                # Explicit test injection starts independent scheduler without
+                # awaiting a held fake adapter. The ordinary default is unchanged.
                 task = asyncio.create_task(runtime.run(), name="smart-classroom-collector")
                 yield
+            except asyncio.CancelledError:
+                lifespan_cancelled = True
+                raise
             finally:
-                drained = False
-                try:
+                if fake_acquisition_adapters is not None:
                     if runtime is not None:
-                        runtime.stop_event.set()
-                    if task is not None:
-                        await task
-                        drained = True
-                finally:
+                        runtime.fake_supervisor.close_admission()
+                    # No number of cancellations of the external lifespan
+                    # waiter cancels or detaches actual owned cleanup work.
+                    await await_owned_task(
+                        asyncio.create_task(fake_shutdown()),
+                        cancellation_pending=lifespan_cancelled,
+                    )
+                else:
+                    drained = False
                     try:
                         if runtime is not None:
-                            await asyncio.to_thread(runtime.quiesce_publisher)
-                        if integration is not None:
-                            await asyncio.to_thread(integration.stop)
-                    except Exception:
-                        logger.warning("Integration shutdown failed.")
+                            runtime.stop_event.set()
+                        if task is not None:
+                            await task
+                            drained = runtime is not None and runtime.acquisition_drained
                     finally:
-                        if drained and runtime is not None:
-                            await asyncio.to_thread(runtime.finish_run)
-                        store.close()
-                        app.state.runtime = None
-                        api.state.runtime = None
+                        try:
+                            if runtime is not None:
+                                await asyncio.to_thread(runtime.quiesce_publisher)
+                            if integration is not None:
+                                await asyncio.to_thread(integration.stop)
+                        except Exception:
+                            logger.warning("Integration shutdown failed.")
+                        finally:
+                            if drained and runtime is not None:
+                                await asyncio.to_thread(runtime.finish_run)
+                            store.close()
+                            app.state.runtime = None
+                            api.state.runtime = None
 
     app = FastAPI(
         title="Smart Classroom", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
