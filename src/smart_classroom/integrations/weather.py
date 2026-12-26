@@ -44,6 +44,8 @@ _ERROR_CODES = frozenset(
 )
 _MAX_RESPONSE_BYTES = 64 * 1024
 _MAX_FUTURE_MS = 900_000
+# Local observation heuristic, not evidence that the UTC clock is synchronized.
+_CLOCK_STEP_TOLERANCE_MS = 1000
 
 
 def clock_ms() -> int:
@@ -323,6 +325,14 @@ class WeatherCache:
         self._lock = threading.Lock()
         self._closed = threading.Event()
         self._snapshot: WeatherSnapshot | None = None
+        # These process-local continuity/age anchors deliberately do not persist
+        # across restart. Disk cache proves provenance, not elapsed age.
+        self._clock_pair: tuple[int, int] | None = None
+        self._clock_epoch = 0
+        self._snapshot_mono_ms: int | None = None
+        self._model_age_at_fetch_ms = 0
+        self._snapshot_stale = False
+        self._snapshot_clock_invalid = False
         self._error_code: str | None = None
         self._refreshing = False
         self._next_due_ms: int | None = None
@@ -373,6 +383,7 @@ class WeatherCache:
             )
             _validate_snapshot(snapshot)
             self._snapshot = snapshot
+            self._snapshot_stale = True
             if any(value is None for value in snapshot.values.values()):
                 self._error_code = "partial_response"
         except FileNotFoundError:
@@ -380,9 +391,10 @@ class WeatherCache:
         except (OSError, ValueError, TypeError, KeyError, WeatherFetchError):
             self._error_code = "cache_io_error"
 
-    def _persist(self, snapshot: WeatherSnapshot) -> None:
+    def _stage_cache(self, snapshot: WeatherSnapshot) -> Path | None:
+        """Write/fsync a temp file outside the status lock; do not replace cache yet."""
         if self._cache_path is None:
-            return
+            return None
         data = {
             "schema_version": 1,
             "mode": snapshot.mode,
@@ -406,119 +418,269 @@ class WeatherCache:
                 json.dump(data, f, allow_nan=False, separators=(",", ":"))
                 f.flush()
                 os.fsync(f.fileno())
-            os.replace(temp_path, self._cache_path)
-        finally:
+            return temp_path
+        except BaseException:
             if temp_path is not None:
-                temp_path.unlink(missing_ok=True)
+                try:
+                    temp_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            raise
 
-    def status(self, now_ms: int | None = None) -> dict:
+    def _reading(
+        self, utc_override: int | None = None, mono_override: int | None = None
+    ) -> tuple[int | None, int | None]:
+        # Clock pairing occurs under the lock so concurrent status/refresh
+        # calls cannot enqueue out-of-order local clock observations.
+        try:
+            utc = self._clock() if utc_override is None else utc_override
+            mono = self._monotonic() if mono_override is None else mono_override
+        except Exception:
+            return None, None
+        return utc, mono
+
+    def _observe_clock_locked(self, utc: int | None, mono: int | None) -> bool:
+        """Update process-local clock generation, not a wall-clock trust certificate."""
+        previous = self._clock_pair
+        valid = _timestamp(utc) and _timestamp(mono)
+        discontinuity = False
+        if valid and previous is not None:
+            wall_delta = utc - previous[0]
+            mono_delta = mono - previous[1]
+            discontinuity = (
+                wall_delta < 0
+                or mono_delta < 0
+                or abs(wall_delta - mono_delta) > _CLOCK_STEP_TOLERANCE_MS
+            )
+            if mono_delta < 0:
+                # A fixture or defective clock changed domains; do not wait
+                # on an impossible previous monotonic scheduling deadline.
+                self._next_due_ms = None
+        self._clock_pair = (utc, mono) if valid else None
+        if not valid or discontinuity:
+            if not _timestamp(mono):
+                self._next_due_ms = None
+            self._clock_epoch += 1
+            if self._snapshot is not None:
+                self._snapshot_stale = True
+                self._snapshot_clock_invalid = True
+            return False
+        return True
+
+    def _age_locked(self, utc: int | None, mono: int | None, clock_ok: bool) -> None:
+        """Latch expiry for this model snapshot; elapsed or invalid age cannot resurrect."""
+        snap = self._snapshot
+        if snap is None:
+            return
+        if (
+            not clock_ok
+            or not _timestamp(utc)
+            or not _timestamp(mono)
+            or utc < snap.fetched_at_ms
+            or utc + _MAX_FUTURE_MS < snap.observed_at_ms
+            or (self._snapshot_mono_ms is not None and mono < self._snapshot_mono_ms)
+        ):
+            self._snapshot_stale = True
+            self._snapshot_clock_invalid = True
+            return
+        if self._snapshot_mono_ms is None:
+            # Cache from a previous process has no proven monotonic age.
+            self._snapshot_stale = True
+            return
+        elapsed = mono - self._snapshot_mono_ms
+        age_limit = self.config.freshness_s * 1000
+        if (
+            elapsed > age_limit
+            or self._model_age_at_fetch_ms + elapsed > age_limit
+            or utc - snap.fetched_at_ms > age_limit
+            or max(0, utc - snap.observed_at_ms) > age_limit
+        ):
+            self._snapshot_stale = True
+
+    def _accept_snapshot_locked(self, snapshot: WeatherSnapshot, fetched_mono: int) -> None:
+        previous = self._snapshot
+        same_model = previous is not None and previous.observed_at_ms == snapshot.observed_at_ms
+        model_age = max(0, snapshot.fetched_at_ms - snapshot.observed_at_ms)
+        if same_model and self._snapshot_mono_ms is not None:
+            # A repeated observation may refresh retrieval time, but must
+            # never reduce its accumulated model age through a wall-clock step.
+            model_age = max(
+                model_age,
+                self._model_age_at_fetch_ms + max(0, fetched_mono - self._snapshot_mono_ms),
+            )
+        # Only a genuinely newer model observation can clear an expired
+        # or clock-invalid model latch; persistence restarts are conservative.
+        self._snapshot_stale = same_model and self._snapshot_stale
+        self._snapshot_clock_invalid = same_model and self._snapshot_clock_invalid
+        self._snapshot = snapshot
+        self._snapshot_mono_ms = fetched_mono
+        self._model_age_at_fetch_ms = model_age
+
+    def status(self, now_ms: int | None = None, *, monotonic_now_ms: int | None = None) -> dict:
         if self.config.enabled is False:
             return _empty_status(self.config, "disabled")
         error = self.config.error()
         if error is not None:
             return _empty_status(self.config, "unconfigured", error)
-        now = self._clock() if now_ms is None else now_ms
         with self._lock:
+            # Production receives the backend's earlier UTC request timestamp,
+            # not its monotonic clock. Use our own paired local observation for
+            # trust; only explicit *paired* fixture input overrides both.
+            utc, mono = self._reading(
+                now_ms if monotonic_now_ms is not None else None, monotonic_now_ms
+            )
+            clock_ok = self._observe_clock_locked(utc, mono)
+            self._age_locked(utc, mono, clock_ok)
             snapshot, latest_error = self._snapshot, self._error_code
-        if snapshot is None:
-            return _empty_status(self.config, "unavailable", latest_error)
-        clock_error = (
-            not _timestamp(now)
-            or now < snapshot.fetched_at_ms
-            or now + _MAX_FUTURE_MS < snapshot.observed_at_ms
-        )
-        age_limit = self.config.freshness_s * 1000
-        fresh = (
-            not clock_error
-            and now - snapshot.fetched_at_ms <= age_limit
-            and max(0, now - snapshot.observed_at_ms) <= age_limit
-        )
-        return {
-            "status": "fresh" if fresh else "stale",
-            "source": _PROVIDER,
-            "location": dict(snapshot.location),
-            "observed_at_ms": snapshot.observed_at_ms,
-            "fetched_at_ms": snapshot.fetched_at_ms,
-            "values": dict(snapshot.values),
-            "error_code": "clock_error" if clock_error else latest_error,
-        }
+            if snapshot is None:
+                return _empty_status(
+                    self.config, "unavailable", "clock_error" if not clock_ok else latest_error
+                )
+            requested_utc = utc if now_ms is None else now_ms
+            # A request that began before a new fetch completed may see an
+            # out-of-order request UTC. It cannot grant freshness or change
+            # the process-wide clock generation/latch.
+            request_clock_error = (
+                not _timestamp(requested_utc)
+                or requested_utc < snapshot.fetched_at_ms
+                or requested_utc + _MAX_FUTURE_MS < snapshot.observed_at_ms
+            )
+            age_limit = self.config.freshness_s * 1000
+            fresh = (
+                not self._snapshot_stale
+                and not request_clock_error
+                and requested_utc - snapshot.fetched_at_ms <= age_limit
+                and max(0, requested_utc - snapshot.observed_at_ms) <= age_limit
+            )
+            clock_error = self._snapshot_clock_invalid or request_clock_error
+            return {
+                "status": "fresh" if fresh else "stale",
+                "source": _PROVIDER,
+                "location": dict(snapshot.location),
+                "observed_at_ms": snapshot.observed_at_ms,
+                "fetched_at_ms": snapshot.fetched_at_ms,
+                "values": dict(snapshot.values),
+                "error_code": "clock_error" if clock_error else latest_error,
+            }
 
     def refresh(self, now_ms: int | None = None, *, monotonic_now_ms: int | None = None) -> bool:
         """Attempt one due refresh and schedule next; true means attempted, not succeeded.
 
         The live runtime omits arguments to use UTC and monotonic clocks.
-        Deterministic fixtures can pass now_ms; it also drives due timing unless
-        a separate monotonic value is supplied.
+        Deterministic fixtures can explicitly pass both time domains; a UTC
+        value never doubles as a monotonic scheduling timestamp.
         """
         if not self.active:
             return False
-        now = self._clock() if now_ms is None else now_ms
-        mono = (
-            monotonic_now_ms
-            if monotonic_now_ms is not None
-            else (self._monotonic() if now_ms is None else now_ms)
-        )
         with self._lock:
-            if self._refreshing or (self._next_due_ms is not None and mono < self._next_due_ms):
+            now, mono = self._reading(now_ms, monotonic_now_ms)
+            clock_ok = self._observe_clock_locked(now, mono)
+            self._age_locked(now, mono, clock_ok)
+            if (
+                self._closed.is_set()
+                or self._refreshing
+                or (_timestamp(mono) and self._next_due_ms is not None and mono < self._next_due_ms)
+            ):
                 return False
             self._refreshing = True
+            epoch = self._clock_epoch
+
         snapshot = None
+        fetched_mono = None
+        staged_cache = None
         error_code = None
         retry_after = None
         try:
-            if not _timestamp(now):
+            if not clock_ok:
                 raise WeatherFetchError("clock_error")
             fetch = self._fetch
             if fetch is None:
                 return False
             payload = fetch(self.config)
-            if self._closed.is_set():
-                # No late result may replace the cache after shutdown was requested.
-                return True
-            fetched_at = self._clock() if now_ms is None else now
-            if fetched_at < now:
-                raise WeatherFetchError("clock_error")
+            with self._lock:
+                if self._closed.is_set():
+                    # No late result may replace memory/cache after shutdown request.
+                    return True
+                fetched_at, fetched_mono = self._reading(now_ms, monotonic_now_ms)
+                receipt_ok = self._observe_clock_locked(fetched_at, fetched_mono)
+                self._age_locked(fetched_at, fetched_mono, receipt_ok)
+                if not receipt_ok or epoch != self._clock_epoch:
+                    raise WeatherFetchError("clock_error")
             snapshot = parse_open_meteo(payload, self.config, fetched_at, mode=self.mode)
             if any(value is None for value in snapshot.values.values()):
                 error_code = "partial_response"
             try:
                 if not self._closed.is_set():
-                    self._persist(snapshot)
+                    staged_cache = self._stage_cache(snapshot)
             except OSError:
                 error_code = "cache_io_error"
         except WeatherFetchError as exc:
+            snapshot = None
             error_code, retry_after = exc.code, exc.retry_after_s
         except TimeoutError:
+            snapshot = None
             error_code = "timeout"
         except OSError:
+            snapshot = None
             error_code = "network_error"
         except (ValueError, TypeError, KeyError):
+            snapshot = None
             error_code = "invalid_response"
         except Exception:
+            snapshot = None
             # Unknown local/provider adapter failures are not fabricated network errors.
             error_code = "worker_error"
         finally:
-            completed_mono = (
-                self._monotonic() if now_ms is None and monotonic_now_ms is None else mono
-            )
-            with self._lock:
-                self._refreshing = False
-                if not self._closed.is_set():
-                    if snapshot is not None:
-                        self._snapshot = snapshot
-                        self._retry_s = 30
-                        delay = self.config.refresh_s
-                    else:
-                        cap = self.config.refresh_s
-                        base = min(self._retry_s, cap)
-                        try:
-                            jitter = max(0.0, min(base * 0.1, float(self._jitter(base * 0.1))))
-                            if not math.isfinite(jitter):
+            try:
+                with self._lock:
+                    self._refreshing = False
+                    if not self._closed.is_set():
+                        completed_utc, completed_mono = self._reading(now_ms, monotonic_now_ms)
+                        completion_ok = self._observe_clock_locked(completed_utc, completed_mono)
+                        self._age_locked(completed_utc, completed_mono, completion_ok)
+                        if epoch != self._clock_epoch or not completion_ok:
+                            snapshot = None
+                            error_code = "clock_error"
+                        if (
+                            snapshot is not None
+                            and self._snapshot is not None
+                            and snapshot.observed_at_ms < self._snapshot.observed_at_ms
+                        ):
+                            # Provider time regression cannot replace newer last-good data.
+                            snapshot = None
+                            error_code = "invalid_response"
+                        if snapshot is not None:
+                            # Only a generation-stable, accepted response may atomically
+                            # replace cache. Temp write/flush/fsync happened outside lock.
+                            if staged_cache is not None and not self._closed.is_set():
+                                try:
+                                    os.replace(staged_cache, self._cache_path)
+                                except OSError:
+                                    error_code = "cache_io_error"
+                            if not self._closed.is_set():
+                                self._accept_snapshot_locked(snapshot, fetched_mono)
+                                self._age_locked(completed_utc, completed_mono, completion_ok)
+                            self._retry_s = 30
+                            delay = self.config.refresh_s
+                        else:
+                            cap = self.config.refresh_s
+                            base = min(self._retry_s, cap)
+                            try:
+                                jitter = max(0.0, min(base * 0.1, float(self._jitter(base * 0.1))))
+                                if not math.isfinite(jitter):
+                                    jitter = 0.0
+                            except (TypeError, ValueError, OverflowError):
                                 jitter = 0.0
-                        except (ValueError, TypeError, OverflowError):
-                            jitter = 0.0
-                        delay = max(min(cap, math.ceil(base + jitter)), retry_after or 0)
-                        self._retry_s = min(cap, base * 2)
-                    self._error_code = error_code
-                    self._next_due_ms = completed_mono + delay * 1000
+                            delay = max(min(cap, math.ceil(base + jitter)), retry_after or 0)
+                            self._retry_s = min(cap, base * 2)
+                        self._error_code = error_code
+                        self._next_due_ms = (
+                            completed_mono + delay * 1000 if _timestamp(completed_mono) else None
+                        )
+            finally:
+                if staged_cache is not None:
+                    try:
+                        staged_cache.unlink(missing_ok=True)
+                    except OSError:
+                        pass
         return True

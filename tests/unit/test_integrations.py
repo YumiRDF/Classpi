@@ -230,22 +230,22 @@ def test_weather_partial_snapshot_and_dual_freshness_boundary(tmp_path):
     payload = provider_fixture(NOW - 900_000)
     payload["current"]["precipitation"] = None
     cache = WeatherCache(LOCATION, state_dir=tmp_path, fetch=lambda _: payload)
-    assert cache.status(NOW)["status"] == "unavailable"
-    assert cache.refresh(NOW)
-    status = cache.status(NOW)
+    assert cache.status(NOW, monotonic_now_ms=NOW)["status"] == "unavailable"
+    assert cache.refresh(NOW, monotonic_now_ms=NOW)
+    status = cache.status(NOW, monotonic_now_ms=NOW)
     assert status["status"] == "fresh"
     assert status["error_code"] == "partial_response"
     assert status["values"]["precipitation_mm"] is None
     # Provider age alone can expire while fetch time is only 15 minutes old.
-    assert cache.status(NOW + 900_000)["status"] == "fresh"
-    assert cache.status(NOW + 900_001)["status"] == "stale"
-    assert cache.status(NOW - 1)["error_code"] == "clock_error"
+    assert cache.status(NOW + 900_000, monotonic_now_ms=NOW + 900_000)["status"] == "fresh"
+    assert cache.status(NOW + 900_001, monotonic_now_ms=NOW + 900_001)["status"] == "stale"
+    assert cache.status(NOW - 1, monotonic_now_ms=NOW + 900_002)["error_code"] == "clock_error"
 
     # Retrieval age can independently expire while model valid time is younger.
     later = WeatherCache(LOCATION, fetch=lambda _: provider_fixture(NOW + 900_000))
-    assert later.refresh(NOW)
-    assert later.status(NOW + 1_800_000)["status"] == "fresh"
-    assert later.status(NOW + 1_800_001)["status"] == "stale"
+    assert later.refresh(NOW, monotonic_now_ms=NOW)
+    assert later.status(NOW + 1_800_000, monotonic_now_ms=NOW + 1_800_000)["status"] == "fresh"
+    assert later.status(NOW + 1_800_001, monotonic_now_ms=NOW + 1_800_001)["status"] == "stale"
 
 
 def test_weather_retry_backoff_preserves_cache_and_no_fetch_on_status():
@@ -266,25 +266,31 @@ def test_weather_retry_backoff_preserves_cache_and_no_fetch_on_status():
             raise value
         return value
 
-    cache = WeatherCache(LOCATION, fetch=fetch, jitter_s=no_jitter)
-    assert cache.refresh(NOW)
-    assert not cache.refresh(NOW + 899_999)
+    cache = WeatherCache(replace(LOCATION, freshness_s=1000), fetch=fetch, jitter_s=no_jitter)
+    assert cache.refresh(NOW, monotonic_now_ms=NOW)
     for _ in range(10):
-        assert cache.status(NOW + 5_000)["status"] == "fresh"
+        assert cache.status(NOW + 5_000, monotonic_now_ms=NOW + 5_000)["status"] == "fresh"
     assert len(calls) == 1
-    assert cache.refresh(NOW + 900_000)
-    failed = cache.status(NOW + 900_000)
+    assert not cache.refresh(NOW + 899_999, monotonic_now_ms=NOW + 899_999)
+    assert cache.refresh(NOW + 900_000, monotonic_now_ms=NOW + 900_000)
+    failed = cache.status(NOW + 900_000, monotonic_now_ms=NOW + 900_000)
     assert failed["status"] == "fresh"
     assert failed["error_code"] == "timeout"
     assert failed["fetched_at_ms"] == NOW
-    assert not cache.refresh(NOW + 929_999)
-    assert cache.refresh(NOW + 930_000)
-    assert cache.status(NOW + 1_800_001)["status"] == "stale"
-    assert cache.status(NOW + 1_800_001)["error_code"] == "rate_limited"
-    assert not cache.refresh(NOW + 1_049_999)
-    assert cache.refresh(NOW + 1_050_000)
-    assert cache.status(NOW + 1_050_000)["error_code"] is None
-    assert cache.status(NOW + 1_050_000)["fetched_at_ms"] == NOW + 1_050_000
+    assert not cache.refresh(NOW + 929_999, monotonic_now_ms=NOW + 929_999)
+    assert cache.refresh(NOW + 930_000, monotonic_now_ms=NOW + 930_000)
+    assert cache.status(NOW + 1_000_001, monotonic_now_ms=NOW + 1_000_001)["status"] == "stale"
+    assert (
+        cache.status(NOW + 1_000_001, monotonic_now_ms=NOW + 1_000_001)["error_code"]
+        == "rate_limited"
+    )
+    assert not cache.refresh(NOW + 1_049_999, monotonic_now_ms=NOW + 1_049_999)
+    assert cache.refresh(NOW + 1_050_000, monotonic_now_ms=NOW + 1_050_000)
+    assert cache.status(NOW + 1_050_000, monotonic_now_ms=NOW + 1_050_000)["error_code"] is None
+    assert (
+        cache.status(NOW + 1_050_000, monotonic_now_ms=NOW + 1_050_000)["fetched_at_ms"]
+        == NOW + 1_050_000
+    )
     assert len(calls) == 4
 
 
@@ -292,28 +298,29 @@ def test_weather_cache_restart_and_location_mode_invalidation(tmp_path):
     first = WeatherCache(
         LOCATION, mode="live", state_dir=tmp_path, fetch=lambda _: provider_fixture()
     )
-    first.refresh(NOW)
+    first.refresh(NOW, monotonic_now_ms=NOW)
     assert (tmp_path / "weather-cache.json").exists()
     restarted = WeatherCache(LOCATION, mode="live", state_dir=tmp_path)
-    assert restarted.status(NOW + 1)["values"]["temperature_c"] == 6.4
-    assert restarted.status(NOW + 1_800_001)["status"] == "stale"
+    assert restarted.status(NOW + 1, monotonic_now_ms=NOW + 1)["values"]["temperature_c"] == 6.4
+    assert restarted.status(NOW + 1, monotonic_now_ms=NOW + 1)["status"] == "stale"
+    assert restarted.status(NOW + 1_800_001, monotonic_now_ms=NOW + 1_800_001)["status"] == "stale"
     changed = WeatherCache(replace(LOCATION, latitude=50.0), mode="live", state_dir=tmp_path)
-    assert changed.status(NOW)["values"] is None
+    assert changed.status(NOW, monotonic_now_ms=NOW)["values"] is None
     mock = WeatherCache(LOCATION, mode="mock", state_dir=tmp_path)
-    assert mock.status(NOW)["values"] is None
+    assert mock.status(NOW, monotonic_now_ms=NOW)["values"] is None
     (tmp_path / "weather-cache.json").write_text("bad cached JSON")
     corrupt = WeatherCache(LOCATION, mode="live", state_dir=tmp_path)
-    assert corrupt.status(NOW)["status"] == "unavailable"
-    assert corrupt.status(NOW)["error_code"] == "cache_io_error"
+    assert corrupt.status(NOW, monotonic_now_ms=NOW)["status"] == "unavailable"
+    assert corrupt.status(NOW, monotonic_now_ms=NOW)["error_code"] == "cache_io_error"
 
 
 def test_weather_cache_io_failure_keeps_memory_and_gate_defaults(tmp_path):
     bad_state = tmp_path / "not-a-directory"
     bad_state.write_text("fixture")
     cache = WeatherCache(LOCATION, state_dir=bad_state, fetch=lambda _: provider_fixture())
-    assert cache.refresh(NOW)
-    assert cache.status(NOW)["values"]["temperature_c"] == 6.4
-    assert cache.status(NOW)["error_code"] == "cache_io_error"
+    assert cache.refresh(NOW, monotonic_now_ms=NOW)
+    assert cache.status(NOW, monotonic_now_ms=NOW)["values"]["temperature_c"] == 6.4
+    assert cache.status(NOW, monotonic_now_ms=NOW)["error_code"] == "cache_io_error"
 
     def forbidden(_):
         pytest.fail("disabled/unconfigured weather attempted request")
@@ -334,17 +341,17 @@ def test_weather_overlapping_refresh_does_not_block_status():
         return provider_fixture()
 
     cache = WeatherCache(LOCATION, fetch=fetch)
-    thread = threading.Thread(target=lambda: cache.refresh(NOW), daemon=True)
+    thread = threading.Thread(target=lambda: cache.refresh(NOW, monotonic_now_ms=NOW), daemon=True)
     thread.start()
     try:
         assert entered.wait(1.0)
-        assert cache.status(NOW)["status"] == "unavailable"
-        assert not cache.refresh(NOW)
+        assert cache.status(NOW, monotonic_now_ms=NOW)["status"] == "unavailable"
+        assert not cache.refresh(NOW, monotonic_now_ms=NOW)
     finally:
         release.set()
         thread.join(1.0)
     assert not thread.is_alive()
-    assert cache.status(NOW)["status"] == "fresh"
+    assert cache.status(NOW, monotonic_now_ms=NOW)["status"] == "fresh"
 
 
 def test_open_meteo_transport_with_mock_httpx_only(monkeypatch):
