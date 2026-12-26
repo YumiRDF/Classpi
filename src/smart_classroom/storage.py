@@ -342,13 +342,35 @@ class Storage:
             raise StorageError("clock_state_failed") from None
 
     def _last_local_seq_unlocked(self, mode: str) -> int:
-        return int(
-            self.conn.execute(
-                """SELECT COALESCE(MAX(s.seq),0) FROM samples s
-               JOIN sample_context c USING(sample_id) WHERE s.mode=?""",
-                (mode,),
-            ).fetchone()[0]
-        )
+        """Last local-context sequence in the caller's existing transaction.
+
+        Enumerate actual historical sources with the existing
+        (mode,sensor_id,seq) index, then seek their newest context row. A
+        registered-source list would omit retired IDs. Archive-only rows have
+        no context and never advance the checkpoint; trust and pending flags
+        intentionally do not filter the local sequence. A long archive suffix
+        can still require scanning, but normal local history avoids a full MAX.
+        """
+        greatest: int | None = None
+        source = self.conn.execute(
+            "SELECT sensor_id FROM samples WHERE mode=? ORDER BY sensor_id LIMIT 1", (mode,)
+        ).fetchone()
+        while source is not None:
+            sensor_id = source[0]
+            local = self.conn.execute(
+                """SELECT s.seq FROM samples s JOIN sample_context c USING(sample_id)
+                   WHERE s.mode=? AND s.sensor_id=? ORDER BY s.seq DESC LIMIT 1""",
+                (mode, sensor_id),
+            ).fetchone()
+            if local is not None:
+                seq = int(local[0])
+                greatest = seq if greatest is None else max(greatest, seq)
+            source = self.conn.execute(
+                """SELECT sensor_id FROM samples WHERE mode=? AND sensor_id>?
+                   ORDER BY sensor_id LIMIT 1""",
+                (mode, sensor_id),
+            ).fetchone()
+        return 0 if greatest is None else greatest
 
     def begin_collector_run(self, mode: str, token: str, now: int) -> bool:
         """Durable active-run marker; recover an unclosed prior uncertainty window."""
