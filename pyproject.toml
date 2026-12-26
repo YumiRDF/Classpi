@@ -40,6 +40,21 @@ markers = [
 [tool.ruff]
 target-version = "py312"
 line-length = 100
+# Independently reviewed frozen mechanical helper sources are byte-pinned by CI.
+# Exact historical paths only; all other source remains in normal Ruff scope.
+extend-exclude = [
+  "mechanical/components/v0.1.1/check_clearance.py",
+  "mechanical/components/v0.1.1/preview_meshes.py",
+  "mechanical/components/v0.1.1/validate_meshes.py",
+  "mechanical/enclosure/v0.1.3/check_clearances.py",
+  "mechanical/enclosure/v0.1.3/check_plug_clearances.py",
+  "mechanical/enclosure/v0.1.3/check_reports.py",
+  "mechanical/enclosure/v0.1.3/pose_manifest.py",
+  "mechanical/enclosure/v0.1.3/preview.py",
+  "mechanical/enclosure/v0.1.3/test_pose_manifest.py",
+  "mechanical/enclosure/v0.1.3/validate_meshes.py",
+  "mechanical/studies/service-path-v0.1.0/study.py",
+]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]
